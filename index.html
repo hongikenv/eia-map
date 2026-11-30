@@ -396,6 +396,8 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 #toolBody .sec{display:none}
 #toolBody .sec.tshow{display:block}
 #toolBody .sec>h2{pointer-events:none}
+#toolBody .sec>h2 .hact{pointer-events:auto}
+#dLyr,#dLyrName,.dlyrRow{display:none!important}
 #toolBody .sec>h2 .tgl{display:none}
 #themeDock{width:390px;flex:none;height:100%;background:#f6f7f9;border-left:1px solid #99a;display:none;flex-direction:column;position:relative}
 #themeDock.open{display:flex}
@@ -412,7 +414,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.6.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.8.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -469,7 +471,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
     <div class="row"><span class="hint">빠른 설정</span>
       <button class="dpre" data-pre="dim" title="양쪽 화살표">⟷ 구간선</button><button class="dpre" data-pre="dimbar" title="양 끝 화살표+막대">|⟷| 구간선</button>
       <button class="dpre" data-pre="leader" title="한쪽 끝에 점">●─ 지시선</button><button class="dpre" data-pre="arrow">→ 화살표</button><button class="dpre" data-pre="line">─ 선</button></div>
-    <div class="row"><label>선 레이어</label><select id="dLyr"></select><input type="text" id="dLyrName" placeholder="새 레이어 이름 (비우면 선 레이어 1, 2…)" style="flex:1;min-width:110px"></div>
+    <div class="row dlyrRow"><label>선 레이어</label><select id="dLyr"></select><input type="text" id="dLyrName" placeholder="새 레이어 이름 (비우면 선 레이어 1, 2…)" style="flex:1;min-width:110px"></div>
     <div id="drawFormTitle">새 선 기본 설정</div>
     <div class="grid">
       <label>선</label><span><input type="color" id="dColor" value="#e60012"><input type="number" id="dW" value="2.5" step="0.5" min="0.5" max="20" title="굵기"><select id="dDash"></select><span title="점선·파선 사이 간격 배율 (1=기본)"> 간격×<input type="number" id="dGapK" value="1" min="0.3" max="8" step="0.25" style="width:56px"></span></span>
@@ -2415,13 +2417,14 @@ function selToolbar(box){
   const grp = layers.filter(isLyr); if (!grp.length) return;
   const n = grp.filter(o => o._sel).length, t = document.createElement('div'); t.className = 'seltools';
   t.innerHTML = `<button data-s="all">전체 선택</button><button data-s="none" ${n ? '' : 'disabled'}>선택 해제</button>
-    <button data-s="hide" ${n ? '' : 'disabled'}>선택 숨기기</button><button data-s="paste" ${n && styleClip ? '' : 'disabled'} title="${styleClip ? esc(`'${styleClip.from}' 스타일`) : '먼저 스타일 복사'}">선택에 스타일 붙여넣기</button>
+    <button data-s="hide" ${n ? '' : 'disabled'}>선택 숨기기</button><button data-s="dup" ${n ? '' : 'disabled'} title="선택한 레이어 복제 (Ctrl+C / Ctrl+V)">선택 복제</button><button data-s="paste" ${n && styleClip ? '' : 'disabled'} title="${styleClip ? esc(`'${styleClip.from}' 스타일`) : '먼저 스타일 복사'}">선택에 스타일 붙여넣기</button>
     <button data-s="group" ${n ? '' : 'disabled'} title="선택한 레이어를 폴더(그룹)로 묶기">📁 그룹으로 묶기</button>
     <button data-s="del" class="danger" ${n ? '' : 'disabled'}>선택 삭제${n ? ` (${n})` : ''}</button>`;
   t.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
     const a = b.dataset.s, sel = grp.filter(o => o._sel);
     if (a === 'all') grp.forEach(o => o._sel = true);
     else if (a === 'none') grp.forEach(o => o._sel = false);
+    else if (a === 'dup'){ clip = { kind: 'layers', data: sel }; pasteClip(); return; }
     else if (a === 'hide'){ sel.forEach(o => { o.visible = false; o._sel = false; }); refreshOrder(); renderLegendAll(); rebuildThemeLists(); }
     else if (a === 'del'){ if (!confirm(`선택한 레이어 ${sel.length}개를 지울까요?`)) return; deleteLayers(sel); return; }
     else if (a === 'paste'){ pasteStyle(sel); return; }
@@ -2570,6 +2573,7 @@ function buildPanel(){
     box.appendChild(groupBox(grpById(o.grp), list.filter(x => x.grp === o.grp), list));
   });
   try { renderDrawLyrPanel(box); } catch(e){}
+  try { renderAnnLyrPanel(box); } catch(e){}
   buildPanelEmpty();
   updateSelHL();
 }
@@ -3197,6 +3201,7 @@ function applyAnnVis(){
   markSel();
 }
 function buildAnnList(){
+  try { renderAnnLyrPanel(); } catch(e){}
   const box = $('#annList'); box.innerHTML = '';
   $('#annCount').textContent = anns.length ? `(${anns.length}개)` : '';
   anns.slice().reverse().forEach(a => {
@@ -3210,6 +3215,57 @@ function buildAnnList(){
     box.appendChild(d);
   });
 }
+/* 글자도 선처럼 '레이어' 한 줄로 */
+function renderAnnLyrPanel(box){
+  box = box || $('#layerList'); if (!box) return;
+  box.querySelectorAll('.alyr').forEach(x => x.remove());
+  anns.slice().reverse().forEach(a => {
+    const nm = String(a.text).replace(/[|\r\n]+/g, ' ');
+    const el = document.createElement('div'); el.className = 'alyr'; el.style.cssText = 'border:1px solid #cfe0cf;border-radius:6px;margin:5px 0;background:#f6fbf6' + (a === selAnn ? ';outline:2px solid #1d6b3a' : '');
+    el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${a.visible ? 'checked' : ''} title="보이기/숨기기"><span style="font-weight:700">✎</span>
+      <b class="anm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 글자를 선택">글자: ${esc(nm)}</b>
+      <button data-a="dup" title="복제 (Ctrl+C / Ctrl+V)">⧉</button><button data-a="zoom" title="이 글자로 이동">◎</button><button data-a="del" title="삭제">✕</button></div>`;
+    el.querySelector('input').onclick = e => { a.visible = e.target.checked; applyAnnVis(); };
+    el.querySelector('.anm').onclick = () => { selectAnn(a); map.panTo([a.lat, a.lng]); };
+    el.querySelector('[data-a="dup"]').onclick = () => { clip = { kind: 'ann', data: a }; pasteClip(); };
+    el.querySelector('[data-a="zoom"]').onclick = () => map.panTo([a.lat, a.lng]);
+    el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${nm}' 글자를 지울까요?`)) delAnn(a); };
+    box.appendChild(el);
+  });
+}
+/* 복사·붙여넣기 (글자 · 선 · 레이어) */
+let clip = null;
+const offLL = (ll, dx = 26, dy = 26) => { const p = Array.isArray(ll) ? L.latLng(ll[0], ll[1]) : L.latLng(ll.lat, ll.lng); return map.containerPointToLatLng(map.latLngToContainerPoint(p).add([dx, dy])); };
+function copySel(){
+  if (typeof selDraw !== 'undefined' && selDraw){ clip = { kind: 'draw', data: selDraw }; showToast('선을 복사했습니다. Ctrl+V로 붙여넣기'); return true; }
+  if (selAnn){ clip = { kind: 'ann', data: selAnn }; showToast('글자를 복사했습니다. Ctrl+V로 붙여넣기'); return true; }
+  const sel = layers.filter(o => isLyr(o) && o._sel);
+  if (sel.length){ clip = { kind: 'layers', data: sel }; showToast(`레이어 ${sel.length}개를 복사했습니다. Ctrl+V로 붙여넣기`); return true; }
+  return false;
+}
+function pasteClip(){
+  if (!clip) return false;
+  if (clip.kind === 'ann'){
+    const a = Object.assign({}, clip.data); delete a.marker; const ll = offLL([a.lat, a.lng]); a.lat = ll.lat; a.lng = ll.lng;
+    const n = addAnn(JSON.parse(JSON.stringify(a))); selectAnn(n); clip.data = n; return true;
+  }
+  if (clip.kind === 'draw'){
+    const d = Object.assign({}, clip.data); delete d.group; const c = JSON.parse(JSON.stringify(d));
+    c.pts = d.pts.map(p => { const q = offLL(p); return [q.lat, q.lng]; });
+    let i = 1; while (draws.some(x => x.lyr === '선 ' + i) || emptyDrawLyrs.has('선 ' + i)) i++; c.lyr = '선 ' + i; delete c.id;
+    const n = addDraw(c); selectDraw(n); clip.data = n; return true;
+  }
+  if (clip.kind === 'layers'){
+    const out = clip.data.filter(o => layers.includes(o)).map(o => addLayer(o.name + ' 복사', JSON.parse(JSON.stringify(o.gj)), { type: o.type, style: JSON.parse(JSON.stringify(o.style || {})) }));
+    layers.forEach(o => o._sel = false); out.forEach(o => o._sel = true); buildPanel(); showToast(`레이어 ${out.length}개를 붙여넣었습니다.`); return out.length > 0;
+  }
+  return false;
+}
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+  if (e.key === 'c' || e.key === 'C'){ if (copySel()) e.preventDefault(); }
+  else if (e.key === 'v' || e.key === 'V'){ if (clip && pasteClip()) e.preventDefault(); }
+});
 bindTsForm($('#annForm'), () => selAnn || annDraft, (k, o) => {
   if (o !== selAnn) return;
   refreshAnn(o);
@@ -3408,15 +3464,15 @@ function renderDrawLyrPanel(box){
     const el = document.createElement('div'); el.className = 'dlyr'; el.style.cssText = 'border:1px solid #cfd8ea;border-radius:6px;margin:5px 0;background:#f7faff';
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${mem.some(x => x.visible) ? 'checked' : ''} title="보이기/숨기기">
       <span style="color:${esc(mem[0] ? mem[0].color : '#e60012')};font-weight:700">╱</span><b class="dnm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 레이어의 선 목록 펴기/접기">${esc(label)}</b><small>선 ${mem.length}개</small>
-      <button data-a="add" title="이 레이어에 선 더 그리기">＋선</button><button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
+      <button data-a="dup" title="복제 (Ctrl+C / Ctrl+V)">⧉</button><button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
       <div class="dmem" style="display:${open ? 'block' : 'none'};padding:0 6px 5px 26px"></div>`;
     const mb = el.querySelector('.dmem');
     mem.forEach(d => { const k = rev.indexOf(d), r = document.createElement('div'); r.style.cssText = 'cursor:pointer;padding:2px 4px;border-radius:4px;font-size:12px;' + (d === selDraw ? 'background:#dbe7ff' : '');
       r.textContent = '╱ ' + (d.top || d.mid || d.bot ? lenText(d.top || d.mid || d.bot, d).replace(/\|/g, ' ') : '선 ' + (draws.length - k)) + ' · 점 ' + d.pts.length + '개';
       r.onclick = () => { selectDraw(d); map.fitBounds(L.latLngBounds(d.pts), { padding: [60, 60], maxZoom: map.getZoom() }); }; mb.appendChild(r); });
     el.querySelector('input').onclick = e => { mem.forEach(x => { x.visible = e.target.checked; renderDraw(x); }); buildDrawList(); };
-    el.querySelector('.dnm').onclick = () => { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); };
-    el.querySelector('[data-a="add"]').onclick = () => { fillDrawLyr(); $('#dLyr').value = nm; window.ensureTool && ensureTool('line'); if (!mapLocked && !drawing) setDrawing(true); };
+    el.querySelector('.dnm').onclick = () => { if (mem.length === 1){ selectDraw(mem[0]); map.fitBounds(L.latLngBounds(mem[0].pts), { padding: [60, 60], maxZoom: map.getZoom() }); } else { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); } };
+    el.querySelector('[data-a="dup"]').onclick = () => { if (mem.length){ clip = { kind: 'draw', data: mem[0] }; pasteClip(); } };
     el.querySelector('[data-a="zoom"]').onclick = () => { if (mem.length) map.fitBounds(L.latLngBounds(mem.flatMap(x => x.pts)), { padding: [60, 60] }); };
     el.querySelector('[data-a="ren"]').onclick = () => { const v = prompt('레이어 이름', nm); if (v != null && v.trim()){ if (dlyrOpen.delete(nm)) dlyrOpen.add(v.trim()); if (emptyDrawLyrs.delete(nm)) emptyDrawLyrs.add(v.trim()); mem.forEach(x => x.lyr = v.trim()); buildDrawList(); } };
     el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${label}'의 선 ${mem.length}개를 모두 지울까요?`)){ mem.forEach(x => { if (x.group) drawGroup.removeLayer(x.group); draws.splice(draws.indexOf(x), 1); if (selDraw === x) selDraw = null; }); emptyDrawLyrs.delete(nm); deselectDraw(); } };
@@ -3500,8 +3556,8 @@ function updateTemp(cur){
 }
 function finishDrawing(){
   drawDraft = Object.assign({}, drawDraft, drawFromForm());
-  let lyrName = $('#dLyr').value;
-  if (!lyrName && drawing && drawing.pts.length >= 2){ lyrName = $('#dLyrName').value.trim(); if (!lyrName){ let i = 1; while (draws.some(x => x.lyr === '선 레이어 ' + i)) i++; lyrName = '선 레이어 ' + i; } $('#dLyrName').value = ''; }
+  let lyrName = '';
+  if (drawing && drawing.pts.length >= 2){ let i = 1; while (draws.some(x => x.lyr === '선 ' + i) || emptyDrawLyrs.has('선 ' + i)) i++; lyrName = '선 ' + i; }
   if (!drawing) return;
   const pts = drawing.pts.filter((p, i, a) => i === 0 || map.latLngToContainerPoint(p).distanceTo(map.latLngToContainerPoint(a[i - 1])) > 2);
   setDrawing(false);
@@ -5688,8 +5744,6 @@ document.addEventListener('dblclick', e => {
       d.querySelector('button').onclick = () => goSec(t);
       host.appendChild(d);
     };
-    row('✎ 삽입한 글자', anns.length, $('#annShowAll'), '4. 글자 삽입');
-    row('╱ 삽입한 선·화살표', draws.length, $('#drawShowAll'), '5. 선');
   }
   window.buildInsRows = build;
   const wrap = n => { const f = window[n] || eval(n); const g = function(){ const r = f.apply(this, arguments); build(); return r; }; try { eval(n + ' = g'); } catch(e){} };
