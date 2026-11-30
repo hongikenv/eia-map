@@ -403,7 +403,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.1.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.2.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -490,6 +490,8 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   <div class="sec">
     <h2>6. 범례</h2>
     <div class="row"><label><input type="checkbox" id="legMaster"> 범례 항목 전체 넣기 / 빼기</label><span class="hint" id="legCnt"></span></div>
+    <div class="row"><b>추가 범례</b><button id="legExtraAdd" title="범례를 하나 더 만들어 항목을 나눠 담습니다">＋ 추가 범례 만들기</button></div>
+    <div id="legExtra"></div>
     <div id="legItems"></div>
     <div class="row"><button id="legAdd">＋ 직접 항목 추가</button><button id="legAllOn">모두 넣기</button><button id="legAllOff">모두 빼기</button><button id="legDelChk" title="체크된 항목을 범례에서 삭제">－ 체크 항목 삭제</button><button id="legDelAll" title="범례 항목 전체 삭제">－ 전체 삭제</button></div>
     <details><summary>범례 스타일</summary>
@@ -607,9 +609,6 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <div class="srch"><b>국가지하수정보센터 (GIMS)</b><span class="badge">실시간</span><div class="srcl">출처: 기후에너지환경부·한국수자원공사 국가지하수정보센터 지도 서비스(WFS)</div></div>
       <div id="gimsList"></div>
       <p class="hint" id="gimsMsg"></p>
-      <button class="btn" id="gimsProbe" type="button">🔎 GIMS 레이어 구조 점검 (현재 화면)</button>
-      <div style="margin-top:6px">관정번호로 찾기 <input id="gimsGen" value="725731" style="width:90px"> <button class="btn" id="gimsGenGo" type="button">찾기</button></div>
-      <textarea id="gimsProbeOut" readonly style="display:none;width:100%;height:220px;font:11px/1.35 monospace;margin-top:6px"></textarea>
     </div>
     <div class="src" id="fileBox">
       <div class="srch"><b>사이트에 올려 둔 자료 (data 폴더)</b><span class="badge gray">파일</span><div class="srcl">출처: 국립생물자원관·물환경정보시스템 등에서 받은 지도파일</div></div>
@@ -765,7 +764,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   <div id="dockGrip" title="끌어서 폭 조절"></div>
   <div class="wh">🗂 레이어 <small id="lyrWinN" style="font-weight:400;opacity:.8"></small>
     <span class="wbtns"><span class="newwrap"><button id="lyrNew" title="빈 레이어를 만들어 직접 그리기">＋ 새 레이어</button>
-      <span id="lyrNewMenu" hidden><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="arrow">↗ 선·화살표 (화살표·글자)</button><button data-nt="line">╱ 선 (단순)</button><button data-nt="point">● 점 (지점)</button></span></span>
+      <span id="lyrNewMenu" hidden style="min-width:230px"><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="dline">╱ 선 (선·화살표·글자)</button><button data-nt="arrow">↗ 화살표 (화살표 기본)</button><button data-nt="line">╱ 선 (GIS용: 버퍼·속성)</button><button data-nt="point">● 점 (지점)</button></span></span>
     <button id="lyrWinUp" title="SHP·DXF·GeoJSON 파일 올리기">＋ 파일</button><button id="lyrWinClose" title="레이어 창 닫기">✕</button></span></div>
   <div class="wb"><div id="layerList"></div>
     <p class="hint" style="margin-top:8px">· 줄을 잡고 <b>위아래로 끌어</b> 순서 바꾸기 (위쪽이 지도 위에 그려짐) · 📁 그룹 위에 놓으면 그룹 안으로<br>
@@ -1116,7 +1115,7 @@ function bindSymEditor(root, type, getSyms, setSyms, onChange, onRebuild, onlySt
 
 /* ================= 상태 ================= */
 const cfg = {
-  legend: { title: '범 례', showTitle: true, font: 'Malgun Gothic', size: 13, weight: 400, color: '#222222', frame: 'table', bgColor: '#ffffff', bgOp: 100, cols: 1, sym: 1, align: 'center' },
+  legend: { extra: [], title: '범 례', showTitle: true, font: 'Malgun Gothic', size: 13, weight: 400, color: '#222222', frame: 'table', bgColor: '#ffffff', bgOp: 100, cols: 1, sym: 1, align: 'center' },
   scale: { style: 'alt', unit: 'auto', ratio: false, frame: 'single', bgColor: '#ffffff', bgOp: 100, font: 'Malgun Gothic', size: 12, weight: 400, len: 230, divs: 4, custom: 0 },
   north: { style: 'compass', size: 64, stroke: '#000000', fill: '#000000', light: '#ffffff', sw: 1, halo: 0, haloColor: '#ffffff',
     nShow: true, nSize: 15, nFont: 'Arial', nColor: '#000000', frame: 'none', bgColor: '#ffffff', bgOp: 0 },
@@ -2667,7 +2666,7 @@ function itemVisible(it){
 }
 function renderLegend(){
   const c = cfg.legend, el = $('#legend');
-  const items = legendItems.filter(it => it.show && itemVisible(it) && itemObj(it));
+  const items = legendItems.filter(it => !it.lg && it.show && itemVisible(it) && itemObj(it));
   const cols = Math.max(1, +c.cols || 1);
   let rows = '';
   for (let i = 0; i < items.length; i += cols){
@@ -2679,7 +2678,42 @@ function renderLegend(){
   el.className = `ovl lg-${c.frame} al-${c.align}`;
   Object.assign(el.style, { fontFamily: fontStack(c.font), fontSize: c.size + 'px', fontWeight: c.weight, color: c.color, background: rgba(c.bgColor, c.bgOp) });
   el.style.display = (rows && $('.tg[data-t="legend"]').checked) ? '' : 'none';
+  renderExtraLegends();
 }
+function renderExtraLegends(){
+  const c = cfg.legend, ex = c.extra || [], cols = Math.max(1, +c.cols || 1), host = $('#mapbox');
+  host.querySelectorAll('.legx2').forEach(d => { if (!ex.some(e => 'legx_' + e.id === d.id)) d.remove(); });
+  ex.forEach((e, k) => {
+    let el = document.getElementById('legx_' + e.id);
+    if (!el){
+      el = document.createElement('div'); el.id = 'legx_' + e.id; host.appendChild(el); makeDrag(el);
+      el.addEventListener('pointerdown', () => { const f = () => { window.removeEventListener('pointerup', f); if (el.dataset.moved){ e.left = el.style.left; e.top = el.style.top; e.moved = true; schedCheckpoint(); } }; window.addEventListener('pointerup', f); }, true);
+    }
+    const items = legendItems.filter(it => it.lg === e.id && it.show && itemVisible(it) && itemObj(it));
+    let rows = '';
+    for (let i = 0; i < items.length; i += cols){
+      rows += '<tr>' + items.slice(i, i + cols).map(it => `<td class="s">${legendSym(itemObj(it), 'G', c.sym)}</td><td class="t">${esc(it.label)}</td>`).join('')
+        + (i + cols > items.length ? '<td></td><td></td>'.repeat(i + cols - items.length) : '') + '</tr>';
+    }
+    el.innerHTML = rows ? `<table>${c.showTitle ? `<tr><th colspan="${cols * 2}">${esc(e.title)}</th></tr>` : ''}${rows}</table>` : '';
+    el.className = `ovl legx2 lg-${c.frame} al-${c.align}`;
+    Object.assign(el.style, { fontFamily: fontStack(c.font), fontSize: c.size + 'px', fontWeight: c.weight, color: c.color, background: rgba(c.bgColor, c.bgOp) });
+    if (e.moved && e.left){ Object.assign(el.style, { left: e.left, top: e.top, right: 'auto', bottom: 'auto', transform: 'none' }); el.dataset.moved = '1'; }
+    else if (!el.dataset.moved) Object.assign(el.style, { left: '12px', top: (70 + k * 40) + 'px', right: 'auto', bottom: 'auto', transform: 'none' });
+    el.style.display = (rows && $('.tg[data-t="legend"]').checked) ? '' : 'none';
+  });
+}
+function buildLegExtra(){
+  const box = $('#legExtra'); if (!box) return; box.innerHTML = '';
+  (cfg.legend.extra || []).forEach(e => {
+    const d = document.createElement('div'); d.className = 'row';
+    d.innerHTML = `<span title="추가 범례">📋</span><input type="text" value="${esc(e.title)}" style="flex:1;min-width:90px"><small class="hint">${legendItems.filter(it => it.lg === e.id).length}개 항목</small><button title="이 추가 범례 삭제 (항목은 기본 범례로 돌아옴)">✕</button>`;
+    d.querySelector('input').oninput = ev => { e.title = ev.target.value; renderLegend(); schedCheckpoint(); };
+    d.querySelector('button').onclick = () => { legendItems.forEach(it => { if (it.lg === e.id) it.lg = ''; }); cfg.legend.extra = cfg.legend.extra.filter(x => x !== e); renderLegendAll(); schedCheckpoint(); };
+    box.appendChild(d);
+  });
+}
+$('#legExtraAdd').onclick = () => { const ex = cfg.legend.extra = cfg.legend.extra || []; ex.push({ id: 'X' + Date.now().toString(36), title: '추가 범례 ' + (ex.length + 1) }); renderLegendAll(); schedCheckpoint(); };
 let legDrag = null;
 function buildLegendEditor(){
   const box = $('#legItems'); box.innerHTML = '';
@@ -2693,6 +2727,7 @@ function buildLegendEditor(){
         <input type="checkbox" data-k="show" ${it.show ? 'checked' : ''} title="범례에 넣기">
         <span class="sym">${legendSym(o, 'E')}</span>
         <input class="nm" data-k="label" value="${esc(it.label)}" title="범례에 표시할 이름">
+        ${(cfg.legend.extra || []).length ? `<select data-k="lg" title="어느 범례에 넣을지"><option value="">기본</option>${cfg.legend.extra.map(e => `<option value="${e.id}" ${it.lg === e.id ? 'selected' : ''}>${esc(e.title)}</option>`).join('')}</select>` : ''}
         <button data-a="up">▲</button><button data-a="down">▼</button>
         ${it.lid == null ? '<button data-a="del" title="범례에서 삭제">✕</button>' : ''}
       </div>
@@ -2712,6 +2747,7 @@ function buildLegendEditor(){
     });
     d.querySelector('[data-k="show"]').onchange = e => { it.show = e.target.checked; renderLegend(); placeDefaults(); updLegMaster(); };
     d.querySelector('[data-k="label"]').oninput = e => { it.label = e.target.value; renderLegend(); };
+    const lgs = d.querySelector('[data-k="lg"]'); if (lgs) lgs.onchange = e => { it.lg = e.target.value; renderLegendAll(); schedCheckpoint(); };
     d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a;
       if (a === 'up' && i > 0) [legendItems[i - 1], legendItems[i]] = [legendItems[i], legendItems[i - 1]];
@@ -2728,7 +2764,7 @@ function buildLegendEditor(){
     box.appendChild(d);
   });
 }
-function renderLegendAll(){ renderLegend(); buildLegendEditor(); placeDefaults(); updLegMaster(); }
+function renderLegendAll(){ renderLegend(); buildLegExtra(); buildLegendEditor(); placeDefaults(); updLegMaster(); }
 function updLegMaster(){
   const m = $('#legMaster'); if (!m) return;
   const n = legendItems.filter(it => itemObj(it)).length, on = legendItems.filter(it => it.show && itemObj(it)).length;
@@ -4271,7 +4307,8 @@ document.addEventListener('click', () => { $('#lyrNewMenu').hidden = true; });
 $$('#lyrNewMenu [data-nt]').forEach(b => b.onclick = () => {
   const t = b.dataset.nt, nm = { polygon: '새 면 레이어', line: '새 선 레이어', point: '새 점 레이어' }[t];
   $('#lyrNewMenu').hidden = true;
-  if (t === 'arrow'){ let i = 1; while (draws.some(x => x.lyr === '선 레이어 ' + i) || emptyDrawLyrs.has('선 레이어 ' + i)) i++; const n = '선 레이어 ' + i; emptyDrawLyrs.add(n); fillDrawLyr(); $('#dLyr').value = n; renderDrawLyrPanel(); window.ensureTool && ensureTool('line'); if (!mapLocked) setDrawing(true); showToast(`'${n}'에 선을 그립니다. 지도를 클릭해 점을 찍고 더블클릭으로 마무리하세요. 그린 선을 누르면 왼쪽 도구창에서 바꿀 수 있습니다.`); return; }
+  if (t === 'arrow' || t === 'dline'){ const base = t === 'arrow' ? '화살표 레이어 ' : '선 레이어 '; let i = 1; while (draws.some(x => x.lyr === base + i) || emptyDrawLyrs.has(base + i)) i++; const n = base + i; emptyDrawLyrs.add(n);
+    drawDraft = Object.assign({}, drawDraft, DRAW_PRE[t === 'arrow' ? 'arrow' : 'line'], { top: '', mid: '', bot: '', lyr: '' }); formFromDraw(drawDraft); fillDrawLyr(); $('#dLyr').value = n; renderDrawLyrPanel(); window.ensureTool && ensureTool('line'); if (!mapLocked) setDrawing(true); showToast(`'${n}'에 그립니다. 지도를 클릭해 점을 찍고 더블클릭으로 마무리하세요. 그린 선을 누르면 왼쪽 도구창에서 화살표·막대·글자를 바꿀 수 있습니다.`); return; }
   const o = addLayer(nm, { type: 'FeatureCollection', features: [] }, { type: t });
   startSketch(o);
 });
@@ -4307,13 +4344,22 @@ window.addEventListener('blur', () => { if (spaceDown){ spaceDown = false; apply
 
 /* ===== 선택한 레이어를 지도에 파란 점선으로 표시 (도면 저장에는 안 나옴) ===== */
 const selHL = L.layerGroup().addTo(map);
+const selSvg = L.svg({ padding: 0.5, pane: 'drawPane' });
+function ensureSelHatch(){
+  const c = selSvg && selSvg._container; if (!c || c.querySelector('#selHatch')) return;
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  defs.innerHTML = '<pattern id="selHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(255,45,85,.10)"/><line x1="0" y1="0" x2="0" y2="9" stroke="#ff2d55" stroke-width="2.4"/></pattern>';
+  c.insertBefore(defs, c.firstChild);
+}
 function updateSelHL(){
-  selHL.clearLayers();
+  selHL.clearLayers(); if (!map.hasLayer(selSvg)) map.addLayer(selSvg);
   layers.filter(o => o._sel && o.visible && isLyr(o) && o.gj && o.gj.features.length).forEach(o => {
     const fc = { type: 'FeatureCollection', features: o.gj.features.slice(0, 4000) };
-    selHL.addLayer(L.geoJSON(fc, { renderer: drawRenderer, interactive: false, style: { color: '#0a64d0', weight: 2.5, dashArray: '6 4', fill: false, opacity: 0.9 },
-      pointToLayer: (f, ll) => L.circleMarker(ll, { renderer: drawRenderer, interactive: false, radius: 8, color: '#0a64d0', weight: 2.5, dashArray: '3 3', fill: false }) }));
+    const pt = (r, st) => (f, ll) => L.circleMarker(ll, Object.assign({ renderer: selSvg, interactive: false, radius: r, fill: false }, st));
+    selHL.addLayer(L.geoJSON(fc, { renderer: selSvg, interactive: false, style: { color: '#ffffff', weight: 8, opacity: 0.95, fill: false }, pointToLayer: pt(11, { color: '#ffffff', weight: 8, opacity: 0.95 }) }));
+    selHL.addLayer(L.geoJSON(fc, { renderer: selSvg, interactive: false, style: { color: '#ff2d55', weight: 4, opacity: 1, fill: true, fillColor: 'url(#selHatch)', fillOpacity: 1 }, pointToLayer: pt(11, { color: '#ff2d55', weight: 4, opacity: 1 }) }));
   });
+  ensureSelHatch();
 }
 /* 끌어서 사각형으로 여러 레이어 선택 (Shift·Ctrl: 기존 선택에 더하기) */
 function featHitsPoly(f, poly, pb){
@@ -5293,19 +5339,6 @@ var GIMS_GROUPS = [
     ['igis_WFS:WT_DREAM_NATIONAL', '국가관리측정망', '#1e3a8a', 'pt', 8]]],
 ];
 
-/* 지하수지도: 서버 레이어 이름(전국 N_ · 광역 W_ · 정밀 P_)으로 자동 구성 — 한글 이름은 영문 이름을 보고 붙인 것 */
-(function(){
-  const NAMES = ["N_ETC_LINEAMENTDENSITY_WEB_P", "N_ETC_LINEAMENT_WEB_L", "N_HG_BASN_WEB_P", "N_HG_FAULT_WEB_L", "N_HG_HYDROGEOLOGICUINT_WEB_P", "P_ETC_DEPTHGROUNDWATER_WEB_L", "P_ETC_DEPTHGROUNDWATER_WEB_P", "P_ETC_DIRECTIONOFFLOW_WEB_L", "P_ETC_EC_WEB_L", "P_ETC_EC_WEB_P", "P_ETC_FLOWSYSTEM_WEB_P", "P_ETC_LINEAMENTDENSITY_WEB_P", "P_ETC_LINEAMENT_WEB_L", "P_ETC_POLLUTIONSOURCE_WEB_T", "P_ETC_SCS_WEB_P", "P_ETC_SECTION_WEB_L", "P_ETC_SECTION_WEB_T", "P_ETC_STIFFDIAGRAM_WEB_P", "P_ETC_VULNERABILITY_WEB_P", "P_HG_AQUIFER_WEB_P", "P_HG_BASN_WEB_P", "P_HG_FAULT_WEB_L", "P_HG_HYDROGEOLOGICUINT_WEB_P", "P_HG_HYDROGEOLOGICUINT_WEB_P_1", "P_HG_HYDROGEOLOGICUINT_WEB_P_2", "P_HG_POTENTIONMETRIC_WEB_L", "P_SP_ETC_DEPTHGROUNDWATER_WEB_", "P_SP_ETC_DIRECTIONOFFLOW_WEB_L", "P_SP_ETC_EC_WEB_L", "P_SP_ETC_FLOWSYSTEM_WEB_P", "P_SP_ETC_LINEAMENTDENSITY_WEB_", "P_SP_ETC_LINEAMENT_WEB_L", "P_SP_ETC_POLLUTIONSOURCE_WEB_T", "P_SP_ETC_SCS_WEB_P", "P_SP_ETC_SECTION_WEB_L", "P_SP_ETC_SECTION_WEB_T", "P_SP_ETC_STIFFDIAGRAM_WEB_P", "P_SP_ETC_VULNERABILITY_WEB_P", "P_SP_HG_AQUIFER_WEB_P", "P_SP_HG_FAULT_WEB_L", "P_SP_HG_HYDROGEOLOGICUINT_WEB_", "P_SP_HG_POTENTIONMETRIC_WEB_L", "W_ETC_DEPTHGROUNDWATER_WEB_L", "W_ETC_DEPTHGROUNDWATER_WEB_P", "W_ETC_DIRECTIONOFFLOW_WEB_L", "W_ETC_EC_WEB_L", "W_ETC_FLOWSYSTEM_WEB_P", "W_ETC_LINEAMENTDENSITY_WEB_P", "W_ETC_LINEAMENT_WEB_L", "W_ETC_RIVER_WEB_P", "W_ETC_SCS_WEB_P", "W_ETC_SECTION_WEB_L", "W_ETC_SECTION_WEB_T", "W_ETC_STIFFDIAGRAM_WEB_P", "W_HG_FAULT_WEB_L", "W_HG_HYDROGEOLOGICUINT_WEB_", "W_HG_POTENTIONMETRIC_WEB_L"];
-  const KO = { HYDROGEOLOGICUINT: '수문지질단위', FAULT: '단층', LINEAMENTDENSITY: '선형구조 밀도', LINEAMENT: '선형구조', DEPTHGROUNDWATER: '지하수 심도', POTENTIONMETRIC: '지하수 등수위선', DIRECTIONOFFLOW: '지하수 흐름방향', EC: '전기전도도', FLOWSYSTEM: '지하수 흐름계', SCS: 'SCS', SECTION: '단면', STIFFDIAGRAM: '스티프 다이어그램', VULNERABILITY: '지하수 오염취약성', POLLUTIONSOURCE: '오염원', AQUIFER: '대수층', BASN: '유역(분지)', RIVER: '하천' };
-  const G = { N: ['전국지하수지도', []], W: ['광역지하수지도', []], P: ['정밀지하수지도', []], SP: ['정밀지하수지도 (SP)', []] };
-  NAMES.forEach(n => {
-    const m = /^(N|P|W)_(SP_)?(HG|ETC)_([A-Z]+)_WEB(?:_([PLT])(?:_(\d))?)?_?$/.exec(n); if (!m) return;
-    const key = m[2] ? 'SP' : m[1], geo = m[5], nm = (KO[m[4]] || m[4]) + (m[6] ? ' (' + m[6] + ')' : '') + (geo === 'T' ? ' 글자' : '');
-    const kind = geo === 'L' ? 'line' : geo === 'T' ? 'pt' : 'poly';
-    G[key][1].push(['igis_SUMUNJIJILDO_WEB:' + n, nm, kind === 'line' ? '#1971c2' : kind === 'pt' ? '#495057' : null, kind, 9]);
-  });
-  Object.values(G).forEach(([nm, it]) => { if (it.length) GIMS_GROUPS.push([nm, false, it.sort((a, b) => a[1].localeCompare(b[1], 'ko'))]); });
-})();
 var gimsFlat = arr => arr.reduce((a, x) => a.concat(Array.isArray(x) ? [x] : x.items), []);
 /* 개발이용관정: 허가공 / 신고공 / 기타공 구분 (속성값이 '허가공', '신고공', '기타공'으로 시작하는 항목을 찾음) */
 function gimsClass(pr){
@@ -5373,50 +5406,7 @@ function buildGimsList(){
 }
 buildGimsList();
 
-/* GIMS 레이어 점검: 현재 화면 범위에서 후보 레이어마다 개수·속성·구분 코드값을 모아 보여줌 */
-(function(){
-  const TNS = ['YHJS_WELL_2015','PUBLICWELL_WEB','TWN_WTR_SPLY_WEB','USEWELL','WT_PERMWELL_WGS_20260630','WT_DREAM_PERMWELL_PUBLIC','WT_DREAM_NATIONAL','WT_DREAM_SEC','WT_GENERAL_WGS','WT_GENERAL_WGS_20260810','WT_WRCCT_WGS','WT_PERMWELL_MIN','DRILL_KICT','WT_STRATUM','PRE_AREA'];
-  const btn = document.getElementById('gimsProbe'); if (!btn) return;
-  btn.onclick = async () => {
-    const out = document.getElementById('gimsProbeOut'); out.style.display = 'block'; out.value = '점검 중... (15개 레이어)\n'; btn.disabled = true;
-    const bb = map.getBounds(), b = [bb.getWest(), bb.getSouth(), bb.getEast(), bb.getNorth()];
-    let txt = '';
-    for (const t of TNS){
-      const url = GIMS_WFS + '?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=' + encodeURIComponent('igis_WFS:' + t) + '&bbox=' + b.join(',') + ',EPSG:4326&maxFeatures=3000';
-      let j = null, er = '';
-      for (const u of [url, relayUrl ? relayWrap(url) : null]){ if (!u) continue; try { const r = await fetch(u); if (!r.ok){ er = 'HTTP ' + r.status; continue; } j = JSON.parse(await r.text()); break; } catch(e){ er = '실패'; } }
-      if (!j){ txt += `[${t}] 받기 실패 ${er}\n`; out.value = txt; continue; }
-      const fs = j.features || []; txt += `[${t}] ${fs.length}개\n`;
-      if (fs.length){
-        const keys = Object.keys(fs[0].properties || {});
-        keys.forEach(k => {
-          const set = new Map(); fs.forEach(f => { const v = (f.properties || {})[k]; set.set(String(v), (set.get(String(v)) || 0) + 1); });
-          if (set.size <= 8) txt += `   ${k}: ` + [...set].map(([v, n]) => v + '(' + n + ')').join(' / ') + '\n';
-          else txt += `   ${k}: 예) ${[...set.keys()].slice(0, 2).join(' | ').slice(0, 40)}\n`;
-        });
-      }
-      out.value = txt;
-    }
-    out.value = txt + '\n끝. 이 내용을 전부 복사해서 보내주세요.'; btn.disabled = false;
-  };
-})();
 
-(function(){
-  const go = document.getElementById('gimsGenGo'); if (!go) return;
-  go.onclick = async () => {
-    const out = document.getElementById('gimsProbeOut'), n = document.getElementById('gimsGen').value.trim().replace(/\D/g, ''); if (!n) return;
-    out.style.display = 'block'; let txt = `관정번호(GENNUM) ${n} 찾는 중...\n`; out.value = txt;
-    for (const t of ['WT_DREAM_NATIONAL','WT_DREAM_SEC','WT_GENERAL_WGS_20260810','WT_GENERAL_WGS','WT_STRATUM']){
-      const url = GIMS_WFS + '?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&maxFeatures=5&typeName=' + encodeURIComponent('igis_WFS:' + t) + '&cql_filter=' + encodeURIComponent('GENNUM=' + n);
-      let j = null, er = '';
-      for (const u of [url, relayUrl ? relayWrap(url) : null]){ if (!u) continue; try { const r = await fetch(u); if (!r.ok){ er = 'HTTP ' + r.status; continue; } j = JSON.parse(await r.text()); break; } catch(e){ er = '실패'; } }
-      if (!j){ txt += `[${t}] 받기 실패 ${er}\n`; }
-      else { const fs = j.features || []; txt += `[${t}] ${fs.length}개\n`; fs.forEach(f => { txt += '   ' + Object.entries(f.properties || {}).map(([k, v]) => k + '=' + v).join(', ') + '\n'; }); }
-      out.value = txt;
-    }
-    out.value = txt + '\n끝.';
-  };
-})();
 
 /* ================= 📏 거리·면적 재기 (하나의 도구) ================= */
 (function(){
@@ -5695,7 +5685,7 @@ document.addEventListener('dblclick', e => {
     ['|'],
     ['meas', '📏 거리재기', '지도에서 거리·면적 재기'],
     ['text', '🔤 글자 삽입', '글자 넣기', '글자 삽입'],
-    ['line', '↗ 선·화살표', '선·화살표 그리기', '선 · 화살표'],
+    ['line', '↗ 선·화살표', '선·화살표 그리기', '선 · 화살표', true],
     ['buf', '⭕ 버퍼', '버퍼·대상지역 설정', '버퍼'],
     ['legend', '📋 범례', '범례 설정', '범례'],
     ['rot', '🧭 지도 회전', '지도 회전', '지도 회전'],
@@ -5706,6 +5696,7 @@ document.addEventListener('dblclick', e => {
   ];
   const secOf = key => { const t = TOOLS.find(x => x[0] === key); if (!t || !t[3]) return []; return $$('#side .sec').filter(sc => { const h = sc.querySelector(':scope>h2'); return h && h.textContent.includes(t[3]); }); };
   TOOLS.forEach(t => {
+    if (t[4]) return;
     if (t[0] === '|'){ const sp = document.createElement('span'); sp.className = 'sep'; r2.appendChild(sp); return; }
     const b = document.createElement('button'); b.type = 'button'; b.id = t[0] === 'meas' ? 'tbMeasure' : 'tb_' + t[0]; b.dataset.tool = t[0]; b.textContent = t[1]; b.title = t[2];
     b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else showTool(b.dataset.tool); };
