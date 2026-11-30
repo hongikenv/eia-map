@@ -357,7 +357,7 @@ body .hlp{display:none!important}
 </head>
 <body>
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.8</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.9</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -5160,23 +5160,18 @@ var GIMS_GROUPS = [
     ['igis_WFS:WT_PERMWELL_WGS_20260630#기타', '기타공', '#9c36b5', 'pt', 11, '기타', 'perm']]],
   ['공공관정', true, [
     ['igis_WFS:TWN_WTR_SPLY_WEB', '마을상수도', '#1c7ed6', 'pt', 10],
-    ['igis_WFS:PUBLICWELL_WEB#민방위', '민방위시설', '#2f9e44', 'pt', 10, '민방위', 'kw'],
+    ['igis_WFS:WT_PERMWELL_MIN', '민방위시설', '#2f9e44', 'pt', 10],
     ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC#허가', '기타공공관정(허가공)', '#1971c2', 'pt', 10, '허가', 'perm'],
     ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC#신고', '기타공공관정(신고공)', '#d9480f', 'pt', 10, '신고', 'perm']]],
-  ['약수터', false, [
-    ['igis_WFS:YHJS_WELL_2015', '약수터', '#0ca678', 'pt', 10]]],
+  ['약수터', true, [
+    ['igis_WFS:WT_WRCCT_WGS', '약수터', '#0ca678', 'pt', 10]]],
   ['측정망', true, [
-    ['igis_WFS:MON#국가관리측정망', '국가관리측정망', '#1e3a8a', 'pt', 8, '국가관리측정망', 'mon'],
-    ['igis_WFS:MON#국가오염측정망', '국가오염측정망', '#6d4c41', 'pt', 8, '국가오염측정망', 'mon'],
-    ['igis_WFS:MON#국가오염우려측정망', '국가오염우려측정망', '#c92a2a', 'pt', 8, '국가오염우려측정망', 'mon'],
-    ['igis_WFS:MON#국가장해측정망', '국가장해측정망', '#e6b800', 'pt', 8, '국가장해측정망', 'mon'],
-    ['igis_WFS:MON#보조수위측정망', '보조수위측정망', '#e8590c', 'pt', 8, '보조수위측정망', 'mon'],
-    ['igis_WFS:MON#보조수질측정망', '보조수질측정망', '#37b24d', 'pt', 8, '보조수질측정망', 'mon'],
-    ['igis_WFS:MON#농촌지하수측정망', '농촌지하수측정망', '#f06595', 'pt', 8, '농촌지하수측정망', 'mon'],
-    ['igis_WFS:MON#해수침투관측망', '해수침투관측망', '#748ffc', 'pt', 8, '해수침투관측망', 'mon']]],
-  ['조사시설', false, [
-    ['igis_WFS:DRILL_KICT', '시추조사', '#5f3dc4', 'pt', 10],
-    ['igis_WFS:WT_STRATUM', '기초시추', '#868e96', 'pt', 10]]],
+    ['igis_WFS:WT_DREAM_NATIONAL', '국가관리측정망', '#1e3a8a', 'pt', 8]]],
+  ['조사시설', true, [
+    ['igis_WFS:YHJS_WELL_2015', '영향조사', '#e03131', 'pt', 10],
+    ['igis_WFS:WT_GENERAL_WGS_20260810#102', '기초조사', '#f08c00', 'pt', 10, '102', 'jc'],
+    ['igis_WFS:WT_STRATUM', '기초시추', '#868e96', 'pt', 10],
+    ['igis_WFS:DRILL_KICT', '시추조사', '#5f3dc4', 'pt', 10]]],
   ['지하수지도', false, [
     ['igis_SUMUNJIJILDO_WEB:W_HG_HYDROGEOLOGICUINT_WEB_', '수문지질단위', null, 'poly', 9],
     ['igis_SUMUNJIJILDO_WEB:W_HG_FAULT_WEB_L', '단층', '#c92a2a', 'line', 9],
@@ -5204,6 +5199,7 @@ function gimsMon(pr){
 }
 function gimsOk(o, pr){
   const sp = o.src.split; if (!sp) return true;
+  if (o.src.cls === 'jc') return String((pr || {}).JOSACODE) === sp;
   if (o.src.cls === 'mon') return gimsMon(pr) === sp;
   if (o.src.cls === 'kw') return gimsStr(pr).some(v => v.includes(sp));
   return gimsClass(pr) === sp;
