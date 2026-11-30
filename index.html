@@ -358,7 +358,7 @@ body .hlp{display:none!important}
 </head>
 <body>
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.14.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -560,6 +560,11 @@ body .hlp{display:none!important}
       <div class="row"><button id="gwHere">지도 중심 위치로 채우기</button><button id="gwGo" class="pri">조회</button><button id="gwCopy" hidden>표 복사</button></div>
       <p class="hint" id="gwMsg"></p>
       <div id="gwRes"></div>
+    </div>
+    <div class="src" id="gimsBox">
+      <div class="srch"><b>국가지하수정보센터 (GIMS)</b><span class="badge">실시간</span><div class="srcl">출처: 기후에너지환경부·한국수자원공사 국가지하수정보센터 지도 서비스(WFS)</div></div>
+      <div id="gimsList"></div>
+      <p class="hint" id="gimsMsg"></p>
     </div>
     <div class="src" id="fileBox">
       <div class="srch"><b>사이트에 올려 둔 자료 (data 폴더)</b><span class="badge gray">파일</span><div class="srcl">출처: 국립생물자원관·물환경정보시스템 등에서 받은 지도파일</div></div>
@@ -2270,7 +2275,7 @@ function refreshOrder(){
   const t2 = $('#lyrWinN'); if (t2) t2.textContent = n ? `(${n})` : '';
 }
 const SRC_NAME = { file: '사이트 자료', vworld: '브이월드', ecowfs: '에코뱅크', egis: '환경공간정보', kei: 'KEI 산줄기', rim: '하천정보' };
-function rebuildThemeLists(){ if (typeof buildGeoList === 'function') buildGeoList(); if (typeof buildGsvList === 'function') buildGsvList(); buildThemeList(); buildEcoList(); buildEgisList(); buildKeiList(); buildRiverList(); if (typeof buildFileList === 'function') buildFileList(); if (typeof buildLcList === 'function') buildLcList(); if (typeof buildAsbList === 'function') buildAsbList(); }
+function rebuildThemeLists(){ if (typeof buildGimsList === 'function') buildGimsList(); if (typeof buildGeoList === 'function') buildGeoList(); if (typeof buildGsvList === 'function') buildGsvList(); buildThemeList(); buildEcoList(); buildEgisList(); buildKeiList(); buildRiverList(); if (typeof buildFileList === 'function') buildFileList(); if (typeof buildLcList === 'function') buildLcList(); if (typeof buildAsbList === 'function') buildAsbList(); }
 function pinLayer(o){
   if (!o || o.pinned) return;
   o.pinned = true; o.visible = true; o.grp = null;
@@ -4771,19 +4776,20 @@ async function updateGsv(){
   gsvBusy = true;
   try {
     for (const o of on){
-      if (map.getZoom() < (o.src.minZ || 9)){ $('#gsvMsg').textContent = '조금 더 확대하면 받아옵니다.'; continue; }
+      if (map.getZoom() < (o.src.minZ || 9)){ ($('#' + (o.src.wfs ? 'gimsMsg' : 'gsvMsg')) || {}).textContent = '조금 더 확대하면 받아옵니다.'; continue; }
       const v = map.getBounds().pad(0.05), b = snap02([v.getWest(), v.getSouth(), v.getEast(), v.getNorth()]);
       const lb = L.latLngBounds([b[1], b[0]], [b[3], b[2]]);
       o._fetched = o._fetched || [];
       if (o._fetched.some(fb => fb.contains(lb))) continue;
       o._keys = o._keys || new Set(o.gj.features.map(f => f._k).filter(Boolean));
       $('#gsvMsg').textContent = `'${o.name}' 받는 중…`;
-      const url = GSV + 'wfs?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=' + encodeURIComponent(o.src.code) + '&bbox=' + b.join(',') + ',EPSG:4326';
+      const url = (o.src.wfs || (GSV + 'wfs')) + '?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=' + encodeURIComponent(o.src.code) + '&bbox=' + b.join(',') + ',EPSG:4326' + (o.src.wfs ? '&maxFeatures=8000' : '');
       let j = null, err = '';
       for (const u of [url, relayUrl ? relayWrap(url) : null]){
         if (!u) continue;
         try { const r = await fetch(u); if (!r.ok){ err = 'HTTP ' + r.status; continue; } const t = await r.text(); try { j = JSON.parse(t); break; } catch(e){ err = '응답 형식 오류'; } } catch(e){ err = '연결 실패'; }
       }
+      if (!j && o.src.wfs){ o._fetched.push(lb); o.src.err = err || '연결 실패'; $('#gsvMsg').textContent = ''; if ($('#gimsMsg')) $('#gimsMsg').textContent = `'${o.name}' 자료를 받지 못했습니다: ${o.src.err}`; continue; }
       if (!j){ gsvToImage(o, err || '연결 실패'); $('#gsvMsg').textContent = ''; continue; }
       let added = 0;
       (j.features || []).forEach((f, i) => {
@@ -5187,6 +5193,61 @@ $('#gwCopy').onclick = () => {
   const t = gwRows.map(r => r.join('\t')).join('\n');
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast('표를 복사했습니다. 엑셀이나 한글에 붙여넣으세요.'), () => showToast('복사하지 못했습니다.'));
 };
+
+/* ================= 국가지하수정보센터(GIMS) WFS ================= */
+var GIMS_WFS = 'https://new.gims.go.kr/igis/gis-server/wfs';
+var GIMS_GROUPS = [
+  ['지하수시설', true, [
+    ['igis_WFS:WT_PERMWELL_WGS_20260630', '개발이용관정 (허가·신고·기타공)', '#e8590c', 'pt', 11],
+    ['igis_WFS:PUBLICWELL_WEB', '공공관정', '#1c7ed6', 'pt', 11],
+    ['igis_WFS:USEWELL', '이용관정 (USEWELL)', '#2f9e44', 'pt', 11],
+    ['igis_WFS:YHJS_WELL_2015', '약수터 (YHJS_WELL_2015)', '#0ca678', 'pt', 10],
+    ['igis_WFS:TWN_WTR_SPLY_WEB', '마을상수도 (TWN_WTR_SPLY_WEB)', '#7048e8', 'pt', 10]]],
+  ['측정망', false, [
+    ['igis_WFS:WT_DREAM_NATIONAL', '국가지하수측정망 (WT_DREAM_NATIONAL)', '#1e3a8a', 'pt', 8],
+    ['igis_WFS:WT_DREAM_SEC', '측정망 (WT_DREAM_SEC)', '#a61e4d', 'pt', 8],
+    ['igis_WFS:WT_GENERAL_WGS', '측정망 일반 (WT_GENERAL_WGS)', '#5c940d', 'pt', 8],
+    ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC', '공공관정 측정 (WT_DREAM_PERMWELL_PUBLIC)', '#e67700', 'pt', 8],
+    ['igis_WFS:WT_WRCCT_WGS', '수질측정 (WT_WRCCT_WGS)', '#0b7285', 'pt', 8]]],
+  ['지하수지도', false, [
+    ['igis_SUMUNJIJILDO_WEB:W_HG_HYDROGEOLOGICUINT_WEB_', '수문지질단위 (W_HG_HYDROGEOLOGICUINT)', null, 'poly', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_HG_FAULT_WEB_L', '단층 (W_HG_FAULT)', '#c92a2a', 'line', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_ETC_LINEAMENT_WEB_L', '선형구조 (W_ETC_LINEAMENT)', '#495057', 'line', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_ETC_DEPTHGROUNDWATER_WEB_P', '지하수 심도 (W_ETC_DEPTHGROUNDWATER)', null, 'poly', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_HG_POTENTIONMETRIC_WEB_L', '지하수 등수위선 (W_HG_POTENTIONMETRIC)', '#1971c2', 'line', 9]]]
+];
+function gimsToggle(code, name, on, col, kind, minZ, batch){
+  let o = gsvLayerOf(code);
+  if (o){ o.visible = on; if (on){ o._fetched = []; o.src.err = ''; } }
+  else if (on){
+    const color = col || PALETTE[layers.length % PALETTE.length], pt = kind === 'pt';
+    const st = pt ? { symbols: [S('marker', { shape: 'circle', size: 7, fill: color, stroke: '#ffffff', sw: 1 })], label: labelDefaults() }
+      : kind === 'line' ? { symbols: [S('stroke', { color, w: 1.6, dash: 'solid' })], label: labelDefaults() } : themeStyle('polygon', color);
+    addLayer(name, { type: 'FeatureCollection', features: [] }, { type: pt ? 'point' : kind === 'line' ? 'line' : 'polygon', style: st, pinned: false, quiet: true,
+      src: { kind: 'gsv', code, wfs: GIMS_WFS, color, minZ } });
+  }
+  if (!batch){ refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (on) updateGsv(); }
+}
+function buildGimsList(){
+  const box = $('#gimsList'); if (!box) return; box.innerHTML = '';
+  GIMS_GROUPS.forEach(([g, open, arr]) => {
+    const det = document.createElement('details'); det.className = 'thgrp'; det.open = open;
+    const n = arr.filter(([c]) => { const o = gsvLayerOf(c); return o && o.visible; }).length;
+    det.innerHTML = `<summary><input type="checkbox" title="전체 켜기/끄기"> ${esc(g)} <small class="hint">(${n}/${arr.length})</small></summary>`;
+    const mc = det.querySelector('summary input'); mc.checked = n === arr.length; mc.indeterminate = n > 0 && n < arr.length;
+    mc.onclick = e => e.stopPropagation();
+    mc.onchange = e => { arr.forEach(([c, nm, col, kd, mz]) => gimsToggle(c, nm, e.target.checked, col, kd, mz, true)); refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (e.target.checked) updateGsv(); };
+    arr.forEach(([c, nm, col, kd, mz]) => {
+      const o = gsvLayerOf(c), on = !!(o && o.visible), d = document.createElement('div'); d.className = 'thi' + (o && o.src.err ? ' err' : '');
+      d.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}><span class="sw" style="background:${col || '#aaa'};border-color:${col || '#888'}${kd === 'pt' ? ';border-radius:50%;width:11px;height:11px' : ''}"></span><label class="tn" title="두 번 클릭: 레이어로 잡기">${esc(nm)}</label>${pinTag(o)}${o && o.src.err ? `<small title="${esc(o.src.err)}">⚠ 받기 실패</small>` : ''}`;
+      d.querySelector('input').onchange = e => gimsToggle(c, nm, e.target.checked, col, kd, mz);
+      bindPinRow(d, () => gsvLayerOf(c), () => gimsToggle(c, nm, true, col, kd, mz));
+      det.appendChild(d);
+    });
+    box.appendChild(det);
+  });
+}
+buildGimsList();
 
 buildLcList();
 
