@@ -322,7 +322,6 @@ body .hlp{display:none!important}
 .scanbox{border:1px solid #cfd8dc;border-radius:6px;padding:6px 8px;margin:6px 0;background:#f7fafc}
 #scanRes table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}#scanRes td,#scanRes th{border-bottom:1px solid #e3e8ec;padding:2px 4px;text-align:left;vertical-align:top}#scanRes td small{color:#888}
 #scanRes tr.none td{color:#999}
-#gwRes table{width:100%;border-collapse:collapse;font-size:11.5px;margin:4px 0}#gwRes td,#gwRes th{border-bottom:1px solid #e3e8ec;padding:2px 4px;text-align:right}#gwRes td:first-child,#gwRes th:first-child{text-align:left}#gwRes caption{text-align:left;font-weight:700;padding:3px 0}
 .srch .srcl{font-size:10px;color:#888;margin:1px 0 2px;line-height:1.3}
 .hi{display:inline-block;margin-left:4px;width:15px;height:15px;line-height:15px;border-radius:50%;background:#e8eef7;color:#2a5db0;font:700 10px/15px sans-serif;text-align:center;cursor:help;vertical-align:middle;font-style:normal}
 #hiTip{position:fixed;z-index:99999;max-width:300px;background:#222;color:#fff;font-size:12px;line-height:1.45;padding:7px 9px;border-radius:6px;box-shadow:0 2px 8px #0005;pointer-events:none;display:none}
@@ -358,7 +357,7 @@ body .hlp{display:none!important}
 </head>
 <body>
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -549,17 +548,6 @@ body .hlp{display:none!important}
       <div class="srch"><b>지질도</b><span class="badge gray">한국지질자원연구원</span><div class="srcl">출처: 한국지질자원연구원 지오빅데이터 오픈플랫폼</div><div class="hint hlp">한국지질자원연구원 지오빅데이터 오픈플랫폼의 지질도를 그림으로 겹쳐 보여줍니다. 설정(⚙)에 지질도 인증키를 넣어야 합니다.</div></div>
       <div id="geoList"></div>
       <p class="hint" id="geoMsg"></p>
-    </div>
-    <div class="src" id="gwBox">
-      <div class="srch"><b>지하수 이용현황 (시군구별 통계)</b><span class="badge gray">한국수자원공사</span><div class="srcl">출처: 한국수자원공사 지하수 유형별 이용 현황 (공공데이터포털)</div></div>
-      <div class="grid">
-        <label>시도</label><input type="text" id="gwSido" placeholder="예: 서울특별시">
-        <label>시군구</label><input type="text" id="gwSgg" placeholder="예: 성동구">
-        <label>용도</label><select id="gwKind"><option value="lifList">생활용</option><option value="indstryList">공업용</option><option value="agrtList">농업용</option><option value="etcList">기타용</option></select>
-      </div>
-      <div class="row"><button id="gwHere">지도 중심 위치로 채우기</button><button id="gwGo" class="pri">조회</button><button id="gwCopy" hidden>표 복사</button></div>
-      <p class="hint" id="gwMsg"></p>
-      <div id="gwRes"></div>
     </div>
     <div class="src" id="gimsBox">
       <div class="srch"><b>국가지하수정보센터 (GIMS)</b><span class="badge">실시간</span><div class="srcl">출처: 기후에너지환경부·한국수자원공사 국가지하수정보센터 지도 서비스(WFS)</div></div>
@@ -4794,6 +4782,7 @@ async function updateGsv(){
       let added = 0;
       (j.features || []).forEach((f, i) => {
         if (!f.geometry) return;
+        if (o.src.split && gimsClass(f.properties) !== o.src.split) return;
         const k = f.id != null ? String(f.id) : JSON.stringify(f.properties || {}).slice(0, 160) + i;
         if (o._keys.has(k)) return; o._keys.add(k);
         o.gj.features.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {}, _k: k }); added++;
@@ -5139,84 +5128,42 @@ $('#addrGo').onclick = async () => {
   if (!bad.length && ok.length) $('#addrIn').value = '';
 };
 
-/* ================= 지하수 이용현황 (한국수자원공사, 시군구별 통계) ================= */
-var GW_EP = 'https://apis.data.go.kr/B500001/ngw/ugrwtrUtztnTy/';
-var GW_LIF = [['가정용', 1], ['일반용', 2], ['학교용', 3], ['민방위용', 4], ['공동주택용', 5], ['간이상수도용', 6], ['상수도용', 7], ['농생활겸용', 8]];
-var gwRows = [];
-$('#gwSido').value = store.get('gwSido', ''); $('#gwSgg').value = store.get('gwSgg', '');
-$('#gwHere').onclick = async () => {
-  const msg = $('#gwMsg'), c = map.getCenter();
-  if (!getKey()){ msg.textContent = '브이월드 키가 필요합니다. 시도·시군구를 직접 입력하셔도 됩니다.'; return; }
-  try {
-    const url = 'https://api.vworld.kr/req/address?service=address&request=getAddress&version=2.0&crs=epsg:4326&format=json'
-      + `&point=${c.lng.toFixed(7)},${c.lat.toFixed(7)}&type=parcel&simple=false&key=${encodeURIComponent(getKey())}`;
-    const d = await Promise.race([jsonp(url), sleep(8000).then(() => { throw new Error('응답 시간 초과'); })]), r = d && d.response;
-    const st = r && r.status === 'OK' && r.result && r.result[0] && r.result[0].structure;
-    if (!st){ msg.textContent = '이 위치의 주소를 찾지 못했습니다.'; return; }
-    $('#gwSido').value = st.level1 || ''; $('#gwSgg').value = st.level2 || ''; msg.textContent = '채웠습니다. 조회를 눌러 주세요. (시군구 표기가 다르면 직접 고쳐 주세요)';
-  } catch(e){ msg.textContent = '주소를 가져오지 못했습니다: ' + e.message; }
-};
-function gwFmt(v){ const n = Number(v); return isFinite(n) ? n.toLocaleString('ko-KR') : String(v == null ? '' : v); }
-$('#gwGo').onclick = async () => {
-  const msg = $('#gwMsg'), res = $('#gwRes'), kind = $('#gwKind').value, sido = $('#gwSido').value.trim(), sgg = $('#gwSgg').value.trim();
-  if (!getDataKey()){ msg.textContent = '⚙ 설정에 공공데이터포털 인증키를 넣어주세요.'; return; }
-  if (!sido){ msg.textContent = '시도를 입력해 주세요.'; return; }
-  store.set('gwSido', sido); store.set('gwSgg', sgg);
-  msg.textContent = '조회 중…'; res.innerHTML = ''; $('#gwCopy').hidden = true; gwRows = [];
-  const url = GW_EP + kind + `?serviceKey=${ecoKey()}&pageNo=1&numOfRows=100&_type=json&ctpv=${encodeURIComponent(sido)}` + (sgg ? `&sgg=${encodeURIComponent(sgg)}` : '');
-  try {
-    const r = await fetch(url); const txt = await r.text();
-    let j; try { j = JSON.parse(txt); } catch(e){ throw new Error(txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || ('HTTP ' + r.status)); }
-    const root = j.response || j, hd = root.header || {}, bd = root.body || {};
-    if (hd.resultCode && !/^0+$/.test(String(hd.resultCode))) throw new Error((hd.resultMsg || '오류') + ' (' + hd.resultCode + ')');
-    let items = bd.items && (bd.items.item || bd.items); if (items && !Array.isArray(items)) items = [items];
-    if (!items || !items.length || (items.length === 1 && !Object.keys(items[0] || {}).length)){ msg.textContent = '조회된 자료가 없습니다. 시도·시군구 표기(예: 서울특별시 / 성동구)를 확인해 주세요.'; return; }
-    msg.textContent = `${items.length}건`;
-    let h = '';
-    items.forEach(it => {
-      const cap = [it.ctpv, it.sgg, it.se].filter(Boolean).join(' · ');
-      const rows = [];
-      if (kind === 'lifList'){
-        rows.push(['총계', it.totalPlcCo != null ? it.totalPlcCo : it.totalPlCo, it.totalUtztnQy]);
-        GW_LIF.forEach(([nm, n]) => rows.push([nm, it['plcCo' + n] != null ? it['plcCo' + n] : it['plCo' + n], it['utztnQy' + n]]));
-        rows.push(['기타', it.etcPlcCo != null ? it.etcPlcCo : it.etcPlCo, it.etcUtztnQy]);
-      } else Object.keys(it).filter(k => !['ctpv', 'sgg', 'se'].includes(k)).forEach(k => rows.push([k, it[k], '']));
-      gwRows.push([cap], ...(kind === 'lifList' ? [['용도', '개소수', '이용량']] : [['항목', '값']]), ...rows);
-      h += `<table><caption>${esc(cap)}</caption>` + (kind === 'lifList' ? '<tr><th>용도</th><th>개소수</th><th>이용량</th></tr>' : '<tr><th>항목(원문 그대로)</th><th>값</th><th></th></tr>')
-        + rows.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(gwFmt(x[1]))}</td><td>${esc(gwFmt(x[2]))}</td></tr>`).join('') + '</table>';
-    });
-    res.innerHTML = h + '<p class="hint">개소수는 개소, 이용량은 데이터포털 원자료 단위 그대로입니다. 단위와 기준연도는 원자료 설명을 확인해 주세요.</p>';
-    $('#gwCopy').hidden = false;
-  } catch(e){ msg.textContent = '조회하지 못했습니다: ' + e.message; }
-};
-$('#gwCopy').onclick = () => {
-  const t = gwRows.map(r => r.join('\t')).join('\n');
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => showToast('표를 복사했습니다. 엑셀이나 한글에 붙여넣으세요.'), () => showToast('복사하지 못했습니다.'));
-};
-
 /* ================= 국가지하수정보센터(GIMS) WFS ================= */
 var GIMS_WFS = 'https://new.gims.go.kr/igis/gis-server/wfs';
 var GIMS_GROUPS = [
   ['지하수시설', true, [
-    ['igis_WFS:WT_PERMWELL_WGS_20260630', '개발이용관정 (허가·신고·기타공)', '#e8590c', 'pt', 11],
+    { sub: '개발이용관정', items: [
+      ['igis_WFS:WT_PERMWELL_WGS_20260630#허가', '허가공', '#e8590c', 'pt', 11, '허가'],
+      ['igis_WFS:WT_PERMWELL_WGS_20260630#신고', '신고공', '#1c7ed6', 'pt', 11, '신고'],
+      ['igis_WFS:WT_PERMWELL_WGS_20260630#기타', '기타공', '#9c36b5', 'pt', 11, '기타']] },
     ['igis_WFS:PUBLICWELL_WEB', '공공관정', '#1c7ed6', 'pt', 11],
-    ['igis_WFS:USEWELL', '이용관정 (USEWELL)', '#2f9e44', 'pt', 11],
-    ['igis_WFS:YHJS_WELL_2015', '약수터 (YHJS_WELL_2015)', '#0ca678', 'pt', 10],
-    ['igis_WFS:TWN_WTR_SPLY_WEB', '마을상수도 (TWN_WTR_SPLY_WEB)', '#7048e8', 'pt', 10]]],
-  ['측정망', false, [
-    ['igis_WFS:WT_DREAM_NATIONAL', '국가지하수측정망 (WT_DREAM_NATIONAL)', '#1e3a8a', 'pt', 8],
-    ['igis_WFS:WT_DREAM_SEC', '측정망 (WT_DREAM_SEC)', '#a61e4d', 'pt', 8],
-    ['igis_WFS:WT_GENERAL_WGS', '측정망 일반 (WT_GENERAL_WGS)', '#5c940d', 'pt', 8],
-    ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC', '공공관정 측정 (WT_DREAM_PERMWELL_PUBLIC)', '#e67700', 'pt', 8],
-    ['igis_WFS:WT_WRCCT_WGS', '수질측정 (WT_WRCCT_WGS)', '#0b7285', 'pt', 8]]],
+    ['igis_WFS:YHJS_WELL_2015', '약수터', '#0ca678', 'pt', 10],
+    { sub: '측정망', items: [
+      ['igis_WFS:WT_DREAM_NATIONAL', '국가지하수측정망 (WT_DREAM_NATIONAL)', '#1e3a8a', 'pt', 8],
+      ['igis_WFS:WT_DREAM_SEC', '측정망 (WT_DREAM_SEC)', '#a61e4d', 'pt', 8],
+      ['igis_WFS:WT_GENERAL_WGS', '측정망 일반 (WT_GENERAL_WGS)', '#5c940d', 'pt', 8],
+      ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC', '공공관정 측정 (WT_DREAM_PERMWELL_PUBLIC)', '#e67700', 'pt', 8],
+      ['igis_WFS:WT_WRCCT_WGS', '수질측정 (WT_WRCCT_WGS)', '#0b7285', 'pt', 8]] }]],
   ['지하수지도', false, [
-    ['igis_SUMUNJIJILDO_WEB:W_HG_HYDROGEOLOGICUINT_WEB_', '수문지질단위 (W_HG_HYDROGEOLOGICUINT)', null, 'poly', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_HG_FAULT_WEB_L', '단층 (W_HG_FAULT)', '#c92a2a', 'line', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_ETC_LINEAMENT_WEB_L', '선형구조 (W_ETC_LINEAMENT)', '#495057', 'line', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_ETC_DEPTHGROUNDWATER_WEB_P', '지하수 심도 (W_ETC_DEPTHGROUNDWATER)', null, 'poly', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_HG_POTENTIONMETRIC_WEB_L', '지하수 등수위선 (W_HG_POTENTIONMETRIC)', '#1971c2', 'line', 9]]]
+    ['igis_SUMUNJIJILDO_WEB:W_HG_HYDROGEOLOGICUINT_WEB_', '수문지질단위', null, 'poly', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_HG_FAULT_WEB_L', '단층', '#c92a2a', 'line', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_ETC_LINEAMENT_WEB_L', '선형구조', '#495057', 'line', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_ETC_DEPTHGROUNDWATER_WEB_P', '지하수 심도', null, 'poly', 9],
+    ['igis_SUMUNJIJILDO_WEB:W_HG_POTENTIONMETRIC_WEB_L', '지하수 등수위선', '#1971c2', 'line', 9]] ]
 ];
-function gimsToggle(code, name, on, col, kind, minZ, batch){
+var gimsFlat = arr => arr.reduce((a, x) => a.concat(Array.isArray(x) ? [x] : x.items), []);
+/* 개발이용관정: 허가공 / 신고공 / 기타공 구분 (속성값이 '허가공', '신고공', '기타공'으로 시작하는 항목을 찾음) */
+function gimsClass(pr){
+  for (const v of Object.values(pr || {})){
+    if (typeof v !== 'string') continue;
+    const t = v.trim(); if (t.length > 8) continue;
+    if (/^허가/.test(t)) return '허가';
+    if (/^신고/.test(t)) return '신고';
+    if (/^기타/.test(t)) return '기타';
+  }
+  return '기타';
+}
+function gimsToggle(code, name, on, col, kind, minZ, batch, split){
   let o = gsvLayerOf(code);
   if (o){ o.visible = on; if (on){ o._fetched = []; o.src.err = ''; } }
   else if (on){
@@ -5224,25 +5171,34 @@ function gimsToggle(code, name, on, col, kind, minZ, batch){
     const st = pt ? { symbols: [S('marker', { shape: 'circle', size: 7, fill: color, stroke: '#ffffff', sw: 1 })], label: labelDefaults() }
       : kind === 'line' ? { symbols: [S('stroke', { color, w: 1.6, dash: 'solid' })], label: labelDefaults() } : themeStyle('polygon', color);
     addLayer(name, { type: 'FeatureCollection', features: [] }, { type: pt ? 'point' : kind === 'line' ? 'line' : 'polygon', style: st, pinned: false, quiet: true,
-      src: { kind: 'gsv', code, wfs: GIMS_WFS, color, minZ } });
+      src: { kind: 'gsv', code, tn: code.split('#')[0], split: split || '', wfs: GIMS_WFS, color, minZ } });
   }
   if (!batch){ refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (on) updateGsv(); }
 }
 function buildGimsList(){
   const box = $('#gimsList'); if (!box) return; box.innerHTML = '';
-  GIMS_GROUPS.forEach(([g, open, arr]) => {
+  const setMany = (list, on) => { list.forEach(([c, nm, col, kd, mz, sp]) => gimsToggle(c, nm, on, col, kd, mz, true, sp)); refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (on) updateGsv(); };
+  const cnt = list => list.filter(([c]) => { const o = gsvLayerOf(c); return o && o.visible; }).length;
+  const row = ([c, nm, col, kd, mz, sp]) => {
+    const o = gsvLayerOf(c), on = !!(o && o.visible), d = document.createElement('div'); d.className = 'thi' + (o && o.src.err ? ' err' : '');
+    d.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}><span class="sw" style="background:${col || '#aaa'};border-color:${col || '#888'}${kd === 'pt' ? ';border-radius:50%;width:11px;height:11px' : ''}"></span><label class="tn" title="두 번 클릭: 레이어로 잡기">${esc(nm)}</label>${pinTag(o)}${o && o.src.err ? `<small title="${esc(o.src.err)}">⚠ 받기 실패</small>` : ''}`;
+    d.querySelector('input').onchange = e => gimsToggle(c, nm, e.target.checked, col, kd, mz, false, sp);
+    bindPinRow(d, () => gsvLayerOf(c), () => gimsToggle(c, nm, true, col, kd, mz, false, sp));
+    return d;
+  };
+  const head = (title, list, open) => {
     const det = document.createElement('details'); det.className = 'thgrp'; det.open = open;
-    const n = arr.filter(([c]) => { const o = gsvLayerOf(c); return o && o.visible; }).length;
-    det.innerHTML = `<summary><input type="checkbox" title="전체 켜기/끄기"> ${esc(g)} <small class="hint">(${n}/${arr.length})</small></summary>`;
-    const mc = det.querySelector('summary input'); mc.checked = n === arr.length; mc.indeterminate = n > 0 && n < arr.length;
-    mc.onclick = e => e.stopPropagation();
-    mc.onchange = e => { arr.forEach(([c, nm, col, kd, mz]) => gimsToggle(c, nm, e.target.checked, col, kd, mz, true)); refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (e.target.checked) updateGsv(); };
-    arr.forEach(([c, nm, col, kd, mz]) => {
-      const o = gsvLayerOf(c), on = !!(o && o.visible), d = document.createElement('div'); d.className = 'thi' + (o && o.src.err ? ' err' : '');
-      d.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}><span class="sw" style="background:${col || '#aaa'};border-color:${col || '#888'}${kd === 'pt' ? ';border-radius:50%;width:11px;height:11px' : ''}"></span><label class="tn" title="두 번 클릭: 레이어로 잡기">${esc(nm)}</label>${pinTag(o)}${o && o.src.err ? `<small title="${esc(o.src.err)}">⚠ 받기 실패</small>` : ''}`;
-      d.querySelector('input').onchange = e => gimsToggle(c, nm, e.target.checked, col, kd, mz);
-      bindPinRow(d, () => gsvLayerOf(c), () => gimsToggle(c, nm, true, col, kd, mz));
-      det.appendChild(d);
+    const n = cnt(list);
+    det.innerHTML = `<summary><input type="checkbox" title="전체 켜기/끄기"> ${esc(title)} <small class="hint">(${n}/${list.length})</small></summary>`;
+    const mc = det.querySelector('summary input'); mc.checked = n === list.length; mc.indeterminate = n > 0 && n < list.length;
+    mc.onclick = e => e.stopPropagation(); mc.onchange = e => setMany(list, e.target.checked);
+    return det;
+  };
+  GIMS_GROUPS.forEach(([g, open, arr]) => {
+    const det = head(g, gimsFlat(arr), open);
+    arr.forEach(x => {
+      if (Array.isArray(x)) det.appendChild(row(x));
+      else { const sd = head(x.sub, x.items, true); sd.style.marginLeft = '10px'; x.items.forEach(it => sd.appendChild(row(it))); det.appendChild(sd); }
     });
     box.appendChild(det);
   });
