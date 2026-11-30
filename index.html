@@ -394,8 +394,6 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 #themeDock .wh2 button{margin-left:auto;background:transparent;color:#fff;border-color:rgba(255,255,255,.6);padding:0 7px}
 #themeBody{flex:1;overflow-y:auto}
 #themeBody .sheet{display:block!important}
-#themeBody .sec>h2 .tgl{display:none}
-#themeBody .sec>h2{pointer-events:none}
 #themeGrip{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:30}
 #themeHandle{position:absolute;right:0;top:46%;z-index:1500;width:22px;height:54px;border-radius:6px 0 0 6px;background:#12356b;color:#fff;border:none;font-size:15px;padding:0;cursor:pointer;box-shadow:-1px 1px 5px rgba(0,0,0,.35)}
 #themeHandle:hover{background:#1d57b3}
@@ -405,7 +403,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.0.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.1.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -527,12 +525,14 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
         <td><input type="checkbox" class="admN" value="lt_c_adsigg"></td><td><button class="stb" data-ed="name" data-lv="lt_c_adsigg">스타일</button></td></tr>
       <tr><td>읍면동</td><td><input type="checkbox" class="admB" value="lt_c_ademd"></td><td><button class="stb" data-ed="line" data-lv="lt_c_ademd">스타일</button></td>
         <td><input type="checkbox" class="admN" value="lt_c_ademd"></td><td><button class="stb" data-ed="name" data-lv="lt_c_ademd">스타일</button></td></tr>
+      <tr><td>리</td><td><input type="checkbox" class="admB" value="lt_c_adri"></td><td><button class="stb" data-ed="line" data-lv="lt_c_adri">스타일</button></td>
+        <td><input type="checkbox" class="admN" value="lt_c_adri"></td><td><button class="stb" data-ed="name" data-lv="lt_c_adri">스타일</button></td></tr>
     </table>
     <div id="admEd"></div>
     <div class="row" id="admHiddenRow" style="display:none"><span class="hint" id="admHiddenTxt"></span><button id="admShowAll2">숨긴 이름 모두 다시 보이기</button></div>
     <div class="row"><button id="admResetPos">옮긴 이름 위치 되돌리기</button><button id="anToAnn">화면의 이름을 '글자'로 옮기기</button></div>
     <div class="row"><button id="admToLyr">📌 켜진 경계를 레이어로 추가</button><span class="hint">화면 안의 구역을 레이어로 만듭니다. 지도에서 우클릭해 한 구역만 추가할 수도 있습니다.</span></div>
-    <p class="hint">출처: 브이월드 2D데이터 API (행정구역 시도·시군구·읍면동, 실시간 조회)<br>이름은 자기 구역 안에서, 켜진 경계선에 닿지 않는 자리에만 표시됩니다. 끌어서 옮기고, 우클릭하면 숨깁니다.</p>
+    <p class="hint">출처: 브이월드 2D데이터 API (행정구역 시도·시군구·읍면동·리, 실시간 조회)<br>이름은 자기 구역 안에서, 켜진 경계선에 닿지 않는 자리에만 표시됩니다. 끌어서 옮기고, 우클릭하면 숨깁니다.</p>
   </div>
 
   <div class="sec">
@@ -765,7 +765,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   <div id="dockGrip" title="끌어서 폭 조절"></div>
   <div class="wh">🗂 레이어 <small id="lyrWinN" style="font-weight:400;opacity:.8"></small>
     <span class="wbtns"><span class="newwrap"><button id="lyrNew" title="빈 레이어를 만들어 직접 그리기">＋ 새 레이어</button>
-      <span id="lyrNewMenu" hidden><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="line">╱ 선</button><button data-nt="point">● 점 (지점)</button></span></span>
+      <span id="lyrNewMenu" hidden><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="arrow">↗ 선·화살표 (화살표·글자)</button><button data-nt="line">╱ 선 (단순)</button><button data-nt="point">● 점 (지점)</button></span></span>
     <button id="lyrWinUp" title="SHP·DXF·GeoJSON 파일 올리기">＋ 파일</button><button id="lyrWinClose" title="레이어 창 닫기">✕</button></span></div>
   <div class="wb"><div id="layerList"></div>
     <p class="hint" style="margin-top:8px">· 줄을 잡고 <b>위아래로 끌어</b> 순서 바꾸기 (위쪽이 지도 위에 그려짐) · 📁 그룹 위에 놓으면 그룹 안으로<br>
@@ -1335,20 +1335,23 @@ function buildBaseList(){
 const ADM = {
   lt_c_adsido: { data: 'LT_C_ADSIDO_INFO', nm: 'ctp_kor_nm', minZ: 5, label: '시도 경계', short: '시도' },
   lt_c_adsigg: { data: 'LT_C_ADSIGG_INFO', nm: 'sig_kor_nm', minZ: 7, label: '시군구 경계', short: '시군구' },
-  lt_c_ademd: { data: 'LT_C_ADEMD_INFO', nm: 'emd_kor_nm', minZ: 10, label: '읍면동 경계', short: '읍면동' }
+  lt_c_ademd: { data: 'LT_C_ADEMD_INFO', nm: 'emd_kor_nm', minZ: 10, label: '읍면동 경계', short: '읍면동' },
+  lt_c_adri: { data: 'LT_C_ADRI_INFO', nm: 'li_kor_nm', full: true, minZ: 12, label: '리 경계', short: '리' }
 };
 const ADM_LINE_DEF = {
   lt_c_adsido: [S('stroke', { color: '#ffffff', w: 4.5, dash: 'solid', op: 80 }), S('stroke', { color: '#333333', w: 2.5, dash: 'solid' })],
   lt_c_adsigg: [S('stroke', { color: '#555555', w: 1.5, dash: 'dashdot' })],
-  lt_c_ademd: [S('stroke', { color: '#777777', w: 1, dash: 'dash' })]
+  lt_c_ademd: [S('stroke', { color: '#777777', w: 1, dash: 'dash' })],
+  lt_c_adri: [S('stroke', { color: '#999999', w: 0.8, dash: 'dot' })]
 };
 let admLineSyms = JSON.parse(JSON.stringify(ADM_LINE_DEF));
 const ADM_TS_DEF = {
   lt_c_adsido: () => Object.assign(tsDefaults('text'), { size: 18, weight: 800, haloW: 2 }),
   lt_c_adsigg: () => Object.assign(tsDefaults('text'), { size: 15, weight: 700, haloW: 2 }),
-  lt_c_ademd: () => Object.assign(tsDefaults('text'), { size: 12, weight: 500, haloW: 1.5 })
+  lt_c_ademd: () => Object.assign(tsDefaults('text'), { size: 12, weight: 500, haloW: 1.5 }),
+  lt_c_adri: () => Object.assign(tsDefaults('text'), { size: 11, weight: 500, haloW: 1.5 })
 };
-let admTsLv = { lt_c_adsido: ADM_TS_DEF.lt_c_adsido(), lt_c_adsigg: ADM_TS_DEF.lt_c_adsigg(), lt_c_ademd: ADM_TS_DEF.lt_c_ademd() };
+let admTsLv = { lt_c_adsido: ADM_TS_DEF.lt_c_adsido(), lt_c_adsigg: ADM_TS_DEF.lt_c_adsigg(), lt_c_ademd: ADM_TS_DEF.lt_c_ademd(), lt_c_adri: ADM_TS_DEF.lt_c_adri() };
 const admStyleOf = (level, text) => Object.assign({}, admTsLv[level], { text, _t: undefined });
 let admPos = {}, admHidden = new Set();
 const admCache = {}, admFetched = {}, admLineGroups = {}, admNameGroups = {}, admDrawn = {};
@@ -1426,9 +1429,9 @@ async function fetchAdm(level){
   let added = false;
   await vwData(A.data, b, f => {
       const p = f.properties || {};
-      const name = p[A.nm] || p[A.nm.toUpperCase()];
+      const name = p[A.nm] || p[A.nm.toUpperCase()] || (A.full ? String(p.full_nm || p.FULL_NM || '').trim().split(/\s+/).pop() : '');
       if (!name) return;
-      const id = p.full_nm || p.FULL_NM || (name + '_' + (p.sig_cd || p.emd_cd || p.ctprvn_cd || p.SIG_CD || p.EMD_CD || p.CTPRVN_CD || ''));
+      const id = p.full_nm || p.FULL_NM || (name + '_' + (p.li_cd || p.LI_CD || p.sig_cd || p.emd_cd || p.ctprvn_cd || p.SIG_CD || p.EMD_CD || p.CTPRVN_CD || ''));
       if (cache.has(id)) return;
       const pt = labelPoint(f.geometry);
       cache.set(id, { id, name, lat: pt ? pt[1] : null, lng: pt ? pt[0] : null, geom: f.geometry });
@@ -1931,7 +1934,8 @@ const EGIS = [
   ['eg_water', '상수원보호구역 (환경부)', 'polygon', '#1565C0', { tn: 'me:wa_plg_quality_restrict', cql: "district='상수원보호구역'" }],
   ['eg_special', '상수원 수질보전 특별대책지역', 'polygon', '#00897B', { tn: 'me:wa_plg_quality_restrict', cql: "district='수질보전특별대책지역'" }],
   ['eg_discharge', '폐수배출시설 설치제한지역', 'polygon', '#F4511E', { tn: 'me:wa_plg_quality_restrict', cql: "district='배출시설설치제한지역'" }],
-  ['eg_air', '대기환경규제지역', 'polygon', '#FFB300', { tn: 'me:ca_plg_air_restrict' }]
+  ['eg_air', '대기환경규제지역', 'polygon', '#FFB300', { tn: 'me:ca_plg_air_restrict' }],
+  ['eg_fishery', '수산자원보호구역', 'polygon', '#00A9E6', { tn: 'EGIS:K65UQQ500', ows: true, minZ: 9 }]
 ];
 const RIVER = [
   ['riv_nat', '국가하천', 'line', '#1A237E', { rim: true, tn: 'rimgis:tb_riverlist_1', byList: true, minZ: 8, w: 3 }],
@@ -3291,7 +3295,7 @@ function renderVertices(){
 }
 function selectDraw(d){
   if (selAnn) deselectAnn();
-  selDraw = d; formFromDraw(d);
+  selDraw = d; formFromDraw(d); if (window.ensureTool) ensureTool('line');
   $('#drawFormTitle').textContent = '선택한 선 수정 중'; $('#drawFormTitle').classList.add('editing');
   renderVertices(); buildDrawList();
 }
@@ -3307,17 +3311,17 @@ function addDraw(d, skip){
 }
 const CAP_ICON = { none: '', arrow: '▶', open: '>', arrowbar: '▶|', bar: '|', dot: '●' };
 /* 오른쪽 레이어 창에 '선 레이어' 줄 만들기 */
-const dlyrOpen = new Set();
+const dlyrOpen = new Set(), emptyDrawLyrs = new Set();
 function renderDrawLyrPanel(box){
   box = box || $('#layerList'); if (!box) return;
   box.querySelectorAll('.dlyr').forEach(x => x.remove());
-  const rev = draws.slice().reverse(), names = [...new Set(rev.map(d => d.lyr || ''))];
+  const rev = draws.slice().reverse(), names = [...new Set([...emptyDrawLyrs, ...rev.map(d => d.lyr || '')])];
   names.forEach(nm => {
     const mem = rev.filter(d => (d.lyr || '') === nm), label = nm || '(레이어 없음)', open = dlyrOpen.has(nm);
     const el = document.createElement('div'); el.className = 'dlyr'; el.style.cssText = 'border:1px solid #cfd8ea;border-radius:6px;margin:5px 0;background:#f7faff';
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${mem.some(x => x.visible) ? 'checked' : ''} title="보이기/숨기기">
-      <span style="color:${esc(mem[0].color)};font-weight:700">╱</span><b class="dnm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 레이어의 선 목록 펴기/접기">${esc(label)}</b><small>선 ${mem.length}개</small>
-      <button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
+      <span style="color:${esc(mem[0] ? mem[0].color : '#e60012')};font-weight:700">╱</span><b class="dnm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 레이어의 선 목록 펴기/접기">${esc(label)}</b><small>선 ${mem.length}개</small>
+      <button data-a="add" title="이 레이어에 선 더 그리기">＋선</button><button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
       <div class="dmem" style="display:${open ? 'block' : 'none'};padding:0 6px 5px 26px"></div>`;
     const mb = el.querySelector('.dmem');
     mem.forEach(d => { const k = rev.indexOf(d), r = document.createElement('div'); r.style.cssText = 'cursor:pointer;padding:2px 4px;border-radius:4px;font-size:12px;' + (d === selDraw ? 'background:#dbe7ff' : '');
@@ -3325,15 +3329,17 @@ function renderDrawLyrPanel(box){
       r.onclick = () => { selectDraw(d); map.fitBounds(L.latLngBounds(d.pts), { padding: [60, 60], maxZoom: map.getZoom() }); }; mb.appendChild(r); });
     el.querySelector('input').onclick = e => { mem.forEach(x => { x.visible = e.target.checked; renderDraw(x); }); buildDrawList(); };
     el.querySelector('.dnm').onclick = () => { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); };
-    el.querySelector('[data-a="zoom"]').onclick = () => map.fitBounds(L.latLngBounds(mem.flatMap(x => x.pts)), { padding: [60, 60] });
-    el.querySelector('[data-a="ren"]').onclick = () => { const v = prompt('레이어 이름', nm); if (v != null && v.trim()){ if (dlyrOpen.delete(nm)) dlyrOpen.add(v.trim()); mem.forEach(x => x.lyr = v.trim()); buildDrawList(); } };
-    el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${label}'의 선 ${mem.length}개를 모두 지울까요?`)){ mem.forEach(x => { if (x.group) drawGroup.removeLayer(x.group); draws.splice(draws.indexOf(x), 1); if (selDraw === x) selDraw = null; }); deselectDraw(); } };
+    el.querySelector('[data-a="add"]').onclick = () => { fillDrawLyr(); $('#dLyr').value = nm; window.ensureTool && ensureTool('line'); if (!mapLocked && !drawing) setDrawing(true); };
+    el.querySelector('[data-a="zoom"]').onclick = () => { if (mem.length) map.fitBounds(L.latLngBounds(mem.flatMap(x => x.pts)), { padding: [60, 60] }); };
+    el.querySelector('[data-a="ren"]').onclick = () => { const v = prompt('레이어 이름', nm); if (v != null && v.trim()){ if (dlyrOpen.delete(nm)) dlyrOpen.add(v.trim()); if (emptyDrawLyrs.delete(nm)) emptyDrawLyrs.add(v.trim()); mem.forEach(x => x.lyr = v.trim()); buildDrawList(); } };
+    el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${label}'의 선 ${mem.length}개를 모두 지울까요?`)){ mem.forEach(x => { if (x.group) drawGroup.removeLayer(x.group); draws.splice(draws.indexOf(x), 1); if (selDraw === x) selDraw = null; }); emptyDrawLyrs.delete(nm); deselectDraw(); } };
     box.appendChild(el);
   });
   if (names.length && box.querySelector('.hint')) box.querySelectorAll(':scope>p.hint').forEach(x => { if (/아직 레이어가 없습니다/.test(x.textContent)) x.remove(); });
 }
 function fillDrawLyr(){
   const sel = $('#dLyr'), cur = sel.value, names = [...new Set(draws.map(d => d.lyr).filter(Boolean))];
+  names.push(...[...emptyDrawLyrs].filter(n => !names.includes(n)));
   sel.innerHTML = '<option value="">(새 레이어 만들기)</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}에 추가</option>`).join('');
   if (names.includes(cur)) sel.value = cur;
 }
@@ -3522,7 +3528,7 @@ async function getRoadAddr(ll){
 }
 function admNameAt(ll){
   const out = [];
-  ['lt_c_adsido', 'lt_c_adsigg', 'lt_c_ademd'].forEach(lv => {
+  ['lt_c_adsido', 'lt_c_adsigg', 'lt_c_ademd', 'lt_c_adri'].forEach(lv => {
     if (!admCache[lv]) return;
     for (const en of admCache[lv].values()){
       if (!en.geom) continue;
@@ -4265,6 +4271,7 @@ document.addEventListener('click', () => { $('#lyrNewMenu').hidden = true; });
 $$('#lyrNewMenu [data-nt]').forEach(b => b.onclick = () => {
   const t = b.dataset.nt, nm = { polygon: '새 면 레이어', line: '새 선 레이어', point: '새 점 레이어' }[t];
   $('#lyrNewMenu').hidden = true;
+  if (t === 'arrow'){ let i = 1; while (draws.some(x => x.lyr === '선 레이어 ' + i) || emptyDrawLyrs.has('선 레이어 ' + i)) i++; const n = '선 레이어 ' + i; emptyDrawLyrs.add(n); fillDrawLyr(); $('#dLyr').value = n; renderDrawLyrPanel(); window.ensureTool && ensureTool('line'); if (!mapLocked) setDrawing(true); showToast(`'${n}'에 선을 그립니다. 지도를 클릭해 점을 찍고 더블클릭으로 마무리하세요. 그린 선을 누르면 왼쪽 도구창에서 바꿀 수 있습니다.`); return; }
   const o = addLayer(nm, { type: 'FeatureCollection', features: [] }, { type: t });
   startSketch(o);
 });
@@ -5284,13 +5291,21 @@ var GIMS_GROUPS = [
     ['igis_WFS:WT_WRCCT_WGS', '약수터', '#0ca678', 'pt', 10]]],
   ['측정망', true, [
     ['igis_WFS:WT_DREAM_NATIONAL', '국가관리측정망', '#1e3a8a', 'pt', 8]]],
-  ['지하수지도', false, [
-    ['igis_SUMUNJIJILDO_WEB:W_HG_HYDROGEOLOGICUINT_WEB_', '수문지질단위', null, 'poly', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_HG_FAULT_WEB_L', '단층', '#c92a2a', 'line', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_ETC_LINEAMENT_WEB_L', '선형구조', '#495057', 'line', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_ETC_DEPTHGROUNDWATER_WEB_P', '지하수 심도', null, 'poly', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_HG_POTENTIONMETRIC_WEB_L', '지하수 등수위선', '#1971c2', 'line', 9]]]
 ];
+
+/* 지하수지도: 서버 레이어 이름(전국 N_ · 광역 W_ · 정밀 P_)으로 자동 구성 — 한글 이름은 영문 이름을 보고 붙인 것 */
+(function(){
+  const NAMES = ["N_ETC_LINEAMENTDENSITY_WEB_P", "N_ETC_LINEAMENT_WEB_L", "N_HG_BASN_WEB_P", "N_HG_FAULT_WEB_L", "N_HG_HYDROGEOLOGICUINT_WEB_P", "P_ETC_DEPTHGROUNDWATER_WEB_L", "P_ETC_DEPTHGROUNDWATER_WEB_P", "P_ETC_DIRECTIONOFFLOW_WEB_L", "P_ETC_EC_WEB_L", "P_ETC_EC_WEB_P", "P_ETC_FLOWSYSTEM_WEB_P", "P_ETC_LINEAMENTDENSITY_WEB_P", "P_ETC_LINEAMENT_WEB_L", "P_ETC_POLLUTIONSOURCE_WEB_T", "P_ETC_SCS_WEB_P", "P_ETC_SECTION_WEB_L", "P_ETC_SECTION_WEB_T", "P_ETC_STIFFDIAGRAM_WEB_P", "P_ETC_VULNERABILITY_WEB_P", "P_HG_AQUIFER_WEB_P", "P_HG_BASN_WEB_P", "P_HG_FAULT_WEB_L", "P_HG_HYDROGEOLOGICUINT_WEB_P", "P_HG_HYDROGEOLOGICUINT_WEB_P_1", "P_HG_HYDROGEOLOGICUINT_WEB_P_2", "P_HG_POTENTIONMETRIC_WEB_L", "P_SP_ETC_DEPTHGROUNDWATER_WEB_", "P_SP_ETC_DIRECTIONOFFLOW_WEB_L", "P_SP_ETC_EC_WEB_L", "P_SP_ETC_FLOWSYSTEM_WEB_P", "P_SP_ETC_LINEAMENTDENSITY_WEB_", "P_SP_ETC_LINEAMENT_WEB_L", "P_SP_ETC_POLLUTIONSOURCE_WEB_T", "P_SP_ETC_SCS_WEB_P", "P_SP_ETC_SECTION_WEB_L", "P_SP_ETC_SECTION_WEB_T", "P_SP_ETC_STIFFDIAGRAM_WEB_P", "P_SP_ETC_VULNERABILITY_WEB_P", "P_SP_HG_AQUIFER_WEB_P", "P_SP_HG_FAULT_WEB_L", "P_SP_HG_HYDROGEOLOGICUINT_WEB_", "P_SP_HG_POTENTIONMETRIC_WEB_L", "W_ETC_DEPTHGROUNDWATER_WEB_L", "W_ETC_DEPTHGROUNDWATER_WEB_P", "W_ETC_DIRECTIONOFFLOW_WEB_L", "W_ETC_EC_WEB_L", "W_ETC_FLOWSYSTEM_WEB_P", "W_ETC_LINEAMENTDENSITY_WEB_P", "W_ETC_LINEAMENT_WEB_L", "W_ETC_RIVER_WEB_P", "W_ETC_SCS_WEB_P", "W_ETC_SECTION_WEB_L", "W_ETC_SECTION_WEB_T", "W_ETC_STIFFDIAGRAM_WEB_P", "W_HG_FAULT_WEB_L", "W_HG_HYDROGEOLOGICUINT_WEB_", "W_HG_POTENTIONMETRIC_WEB_L"];
+  const KO = { HYDROGEOLOGICUINT: '수문지질단위', FAULT: '단층', LINEAMENTDENSITY: '선형구조 밀도', LINEAMENT: '선형구조', DEPTHGROUNDWATER: '지하수 심도', POTENTIONMETRIC: '지하수 등수위선', DIRECTIONOFFLOW: '지하수 흐름방향', EC: '전기전도도', FLOWSYSTEM: '지하수 흐름계', SCS: 'SCS', SECTION: '단면', STIFFDIAGRAM: '스티프 다이어그램', VULNERABILITY: '지하수 오염취약성', POLLUTIONSOURCE: '오염원', AQUIFER: '대수층', BASN: '유역(분지)', RIVER: '하천' };
+  const G = { N: ['전국지하수지도', []], W: ['광역지하수지도', []], P: ['정밀지하수지도', []], SP: ['정밀지하수지도 (SP)', []] };
+  NAMES.forEach(n => {
+    const m = /^(N|P|W)_(SP_)?(HG|ETC)_([A-Z]+)_WEB(?:_([PLT])(?:_(\d))?)?_?$/.exec(n); if (!m) return;
+    const key = m[2] ? 'SP' : m[1], geo = m[5], nm = (KO[m[4]] || m[4]) + (m[6] ? ' (' + m[6] + ')' : '') + (geo === 'T' ? ' 글자' : '');
+    const kind = geo === 'L' ? 'line' : geo === 'T' ? 'pt' : 'poly';
+    G[key][1].push(['igis_SUMUNJIJILDO_WEB:' + n, nm, kind === 'line' ? '#1971c2' : kind === 'pt' ? '#495057' : null, kind, 9]);
+  });
+  Object.values(G).forEach(([nm, it]) => { if (it.length) GIMS_GROUPS.push([nm, false, it.sort((a, b) => a[1].localeCompare(b[1], 'ko'))]); });
+})();
 var gimsFlat = arr => arr.reduce((a, x) => a.concat(Array.isArray(x) ? [x] : x.items), []);
 /* 개발이용관정: 허가공 / 신고공 / 기타공 구분 (속성값이 '허가공', '신고공', '기타공'으로 시작하는 항목을 찾음) */
 function gimsClass(pr){
@@ -5716,6 +5731,7 @@ document.addEventListener('dblclick', e => {
   const hd = document.createElement('button'); hd.id = 'themeHandle'; hd.type = 'button'; hd.textContent = '‹'; hd.title = '주제도 열기/닫기'; work.appendChild(hd);
   /* 접기 표시 없애기 */
   $$('.sec.folded').forEach(x => x.classList.remove('folded'));
+  $$('#themeBody .sec').forEach(sc => { const b = sc.querySelector('.tgl'); if (b){ b.textContent = '∧'; b.title = '접기'; } });
   /* 도구 열기 */
   let cur = '';
   window.showTool = function(key){
@@ -5729,6 +5745,7 @@ document.addEventListener('dblclick', e => {
     if (lk && typeof stopSketch === 'function') stopSketch();
     requestAnimationFrame(layoutFrame);
   };
+  window.ensureTool = key => { if (cur !== key) showTool(key); };
   window.openToolFor = sc => { const t = TOOLS.find(x => x[3] && secOf(x[0]).includes(sc)); if (t && cur !== t[0]) showTool(t[0]); };
   $('#toolClose').onclick = () => { if (cur) showTool(cur); };
   /* 주제도 창 */
