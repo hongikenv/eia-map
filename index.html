@@ -357,7 +357,7 @@ body .hlp{display:none!important}
 </head>
 <body>
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.15.4</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -4771,18 +4771,32 @@ async function updateGsv(){
       if (o._fetched.some(fb => fb.contains(lb))) continue;
       o._keys = o._keys || new Set(o.gj.features.map(f => f._k).filter(Boolean));
       $('#gsvMsg').textContent = `'${o.name}' 받는 중…`;
-      const url = (o.src.wfs || (GSV + 'wfs')) + '?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=' + encodeURIComponent(o.src.code) + '&bbox=' + b.join(',') + ',EPSG:4326' + (o.src.wfs ? '&maxFeatures=8000' : '');
+      const mk = tn => (o.src.wfs || (GSV + 'wfs')) + '?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=' + encodeURIComponent(tn) + '&bbox=' + b.join(',') + ',EPSG:4326' + (o.src.wfs ? '&maxFeatures=8000' : '');
+      const one = async tn => {
+        const url = mk(tn); window._gsvCache = window._gsvCache || {};
+        if (window._gsvCache[url]) return window._gsvCache[url];
+        const pr = (async () => {
+          let jj = null, er = '';
+          for (const u of [url, relayUrl ? relayWrap(url) : null]){
+            if (!u) continue;
+            try { const r = await fetch(u); if (!r.ok){ er = 'HTTP ' + r.status; continue; } const t = await r.text(); try { jj = JSON.parse(t); break; } catch(e){ er = '응답 형식 오류'; } } catch(e){ er = '연결 실패'; }
+          }
+          return { j: jj, err: er };
+        })();
+        window._gsvCache[url] = pr; return pr;
+      };
       let j = null, err = '';
-      for (const u of [url, relayUrl ? relayWrap(url) : null]){
-        if (!u) continue;
-        try { const r = await fetch(u); if (!r.ok){ err = 'HTTP ' + r.status; continue; } const t = await r.text(); try { j = JSON.parse(t); break; } catch(e){ err = '응답 형식 오류'; } } catch(e){ err = '연결 실패'; }
-      }
+      const tnl = o.src.tns || [o.src.tn || o.src.code], res = await Promise.all(tnl.map(one));
+      res.forEach(x => { if (x.j){ j = j || { features: [] }; j.features = j.features.concat(x.j.features || []); } else err = x.err; });
+      if (!res.some(x => !x.j)) err = '';
+      else if (j) err = '';   // 일부 레이어만 실패해도 받은 것은 보여줌
+      if (res.every(x => !x.j)){ tnl.forEach(t => {}); Object.keys(window._gsvCache).forEach(k => { const p0 = window._gsvCache[k]; p0.then(v => { if (!v.j) delete window._gsvCache[k]; }); }); }
       if (!j && o.src.wfs){ o._fetched.push(lb); o.src.err = err || '연결 실패'; $('#gsvMsg').textContent = ''; if ($('#gimsMsg')) $('#gimsMsg').textContent = `'${o.name}' 자료를 받지 못했습니다: ${o.src.err}`; continue; }
       if (!j){ gsvToImage(o, err || '연결 실패'); $('#gsvMsg').textContent = ''; continue; }
       let added = 0;
       (j.features || []).forEach((f, i) => {
         if (!f.geometry) return;
-        if (o.src.split && gimsClass(f.properties) !== o.src.split) return;
+        if (!gimsOk(o, f.properties)) return;
         const k = f.id != null ? String(f.id) : JSON.stringify(f.properties || {}).slice(0, 160) + i;
         if (o._keys.has(k)) return; o._keys.add(k);
         o.gj.features.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {}, _k: k }); added++;
@@ -5130,26 +5144,37 @@ $('#addrGo').onclick = async () => {
 
 /* ================= 국가지하수정보센터(GIMS) WFS ================= */
 var GIMS_WFS = 'https://new.gims.go.kr/igis/gis-server/wfs';
+var GIMS_MON_TNS = ['igis_WFS:WT_DREAM_NATIONAL','igis_WFS:WT_DREAM_SEC','igis_WFS:WT_GENERAL_WGS','igis_WFS:WT_WRCCT_WGS'];
 var GIMS_GROUPS = [
-  ['지하수시설', true, [
-    { sub: '개발이용관정', items: [
-      ['igis_WFS:WT_PERMWELL_WGS_20260630#허가', '허가공', '#e8590c', 'pt', 11, '허가'],
-      ['igis_WFS:WT_PERMWELL_WGS_20260630#신고', '신고공', '#1c7ed6', 'pt', 11, '신고'],
-      ['igis_WFS:WT_PERMWELL_WGS_20260630#기타', '기타공', '#9c36b5', 'pt', 11, '기타']] },
-    ['igis_WFS:PUBLICWELL_WEB', '공공관정', '#1c7ed6', 'pt', 11],
-    ['igis_WFS:YHJS_WELL_2015', '약수터', '#0ca678', 'pt', 10],
-    { sub: '측정망', items: [
-      ['igis_WFS:WT_DREAM_NATIONAL', '국가지하수측정망 (WT_DREAM_NATIONAL)', '#1e3a8a', 'pt', 8],
-      ['igis_WFS:WT_DREAM_SEC', '측정망 (WT_DREAM_SEC)', '#a61e4d', 'pt', 8],
-      ['igis_WFS:WT_GENERAL_WGS', '측정망 일반 (WT_GENERAL_WGS)', '#5c940d', 'pt', 8],
-      ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC', '공공관정 측정 (WT_DREAM_PERMWELL_PUBLIC)', '#e67700', 'pt', 8],
-      ['igis_WFS:WT_WRCCT_WGS', '수질측정 (WT_WRCCT_WGS)', '#0b7285', 'pt', 8]] }]],
+  ['개발이용관정', true, [
+    ['igis_WFS:WT_PERMWELL_WGS_20260630#허가', '허가공', '#e8590c', 'pt', 11, '허가', 'perm'],
+    ['igis_WFS:WT_PERMWELL_WGS_20260630#신고', '신고공', '#1c7ed6', 'pt', 11, '신고', 'perm'],
+    ['igis_WFS:WT_PERMWELL_WGS_20260630#기타', '기타공', '#9c36b5', 'pt', 11, '기타', 'perm']]],
+  ['공공관정', true, [
+    ['igis_WFS:TWN_WTR_SPLY_WEB', '마을상수도', '#1c7ed6', 'pt', 10],
+    ['igis_WFS:PUBLICWELL_WEB#민방위', '민방위시설', '#2f9e44', 'pt', 10, '민방위', 'kw'],
+    ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC#허가', '기타공공관정(허가공)', '#1971c2', 'pt', 10, '허가', 'perm'],
+    ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC#신고', '기타공공관정(신고공)', '#d9480f', 'pt', 10, '신고', 'perm']]],
+  ['약수터', false, [
+    ['igis_WFS:YHJS_WELL_2015', '약수터', '#0ca678', 'pt', 10]]],
+  ['측정망', true, [
+    ['igis_WFS:MON#국가관리측정망', '국가관리측정망', '#1e3a8a', 'pt', 8, '국가관리측정망', 'mon'],
+    ['igis_WFS:MON#국가오염측정망', '국가오염측정망', '#6d4c41', 'pt', 8, '국가오염측정망', 'mon'],
+    ['igis_WFS:MON#국가오염우려측정망', '국가오염우려측정망', '#c92a2a', 'pt', 8, '국가오염우려측정망', 'mon'],
+    ['igis_WFS:MON#국가장해측정망', '국가장해측정망', '#e6b800', 'pt', 8, '국가장해측정망', 'mon'],
+    ['igis_WFS:MON#보조수위측정망', '보조수위측정망', '#e8590c', 'pt', 8, '보조수위측정망', 'mon'],
+    ['igis_WFS:MON#보조수질측정망', '보조수질측정망', '#37b24d', 'pt', 8, '보조수질측정망', 'mon'],
+    ['igis_WFS:MON#농촌지하수측정망', '농촌지하수측정망', '#f06595', 'pt', 8, '농촌지하수측정망', 'mon'],
+    ['igis_WFS:MON#해수침투관측망', '해수침투관측망', '#748ffc', 'pt', 8, '해수침투관측망', 'mon']]],
+  ['조사시설', false, [
+    ['igis_WFS:DRILL_KICT', '시추조사', '#5f3dc4', 'pt', 10],
+    ['igis_WFS:WT_STRATUM', '기초시추', '#868e96', 'pt', 10]]],
   ['지하수지도', false, [
     ['igis_SUMUNJIJILDO_WEB:W_HG_HYDROGEOLOGICUINT_WEB_', '수문지질단위', null, 'poly', 9],
     ['igis_SUMUNJIJILDO_WEB:W_HG_FAULT_WEB_L', '단층', '#c92a2a', 'line', 9],
     ['igis_SUMUNJIJILDO_WEB:W_ETC_LINEAMENT_WEB_L', '선형구조', '#495057', 'line', 9],
     ['igis_SUMUNJIJILDO_WEB:W_ETC_DEPTHGROUNDWATER_WEB_P', '지하수 심도', null, 'poly', 9],
-    ['igis_SUMUNJIJILDO_WEB:W_HG_POTENTIONMETRIC_WEB_L', '지하수 등수위선', '#1971c2', 'line', 9]] ]
+    ['igis_SUMUNJIJILDO_WEB:W_HG_POTENTIONMETRIC_WEB_L', '지하수 등수위선', '#1971c2', 'line', 9]]]
 ];
 var gimsFlat = arr => arr.reduce((a, x) => a.concat(Array.isArray(x) ? [x] : x.items), []);
 /* 개발이용관정: 허가공 / 신고공 / 기타공 구분 (속성값이 '허가공', '신고공', '기타공'으로 시작하는 항목을 찾음) */
@@ -5163,7 +5188,22 @@ function gimsClass(pr){
   }
   return '기타';
 }
-function gimsToggle(code, name, on, col, kind, minZ, batch, split){
+function gimsStr(pr){ return Object.values(pr || {}).filter(v => typeof v === 'string').map(v => v.trim()); }
+function gimsMon(pr){
+  const vs = gimsStr(pr).filter(v => v.length <= 40), has = w => vs.some(v => v.includes(w));
+  if (has('오염우려')) return '국가오염우려측정망'; if (has('장해')) return '국가장해측정망'; if (has('국가오염') || has('오염측정')) return '국가오염측정망';
+  if (has('해수침투')) return '해수침투관측망'; if (has('농촌')) return '농촌지하수측정망';
+  if (has('보조') && has('수위')) return '보조수위측정망'; if (has('보조') && has('수질')) return '보조수질측정망';
+  if (has('국가관리') || has('관리측정')) return '국가관리측정망';
+  return '';
+}
+function gimsOk(o, pr){
+  const sp = o.src.split; if (!sp) return true;
+  if (o.src.cls === 'mon') return gimsMon(pr) === sp;
+  if (o.src.cls === 'kw') return gimsStr(pr).some(v => v.includes(sp));
+  return gimsClass(pr) === sp;
+}
+function gimsToggle(code, name, on, col, kind, minZ, batch, split, cls){
   let o = gsvLayerOf(code);
   if (o){ o.visible = on; if (on){ o._fetched = []; o.src.err = ''; } }
   else if (on){
@@ -5171,19 +5211,19 @@ function gimsToggle(code, name, on, col, kind, minZ, batch, split){
     const st = pt ? { symbols: [S('marker', { shape: 'circle', size: 7, fill: color, stroke: '#ffffff', sw: 1 })], label: labelDefaults() }
       : kind === 'line' ? { symbols: [S('stroke', { color, w: 1.6, dash: 'solid' })], label: labelDefaults() } : themeStyle('polygon', color);
     addLayer(name, { type: 'FeatureCollection', features: [] }, { type: pt ? 'point' : kind === 'line' ? 'line' : 'polygon', style: st, pinned: false, quiet: true,
-      src: { kind: 'gsv', code, tn: code.split('#')[0], split: split || '', wfs: GIMS_WFS, color, minZ } });
+      src: { kind: 'gsv', code, tn: code.split('#')[0], tns: cls === 'mon' ? GIMS_MON_TNS : null, split: split || '', cls: cls || '', wfs: GIMS_WFS, color, minZ } });
   }
   if (!batch){ refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (on) updateGsv(); }
 }
 function buildGimsList(){
   const box = $('#gimsList'); if (!box) return; box.innerHTML = '';
-  const setMany = (list, on) => { list.forEach(([c, nm, col, kd, mz, sp]) => gimsToggle(c, nm, on, col, kd, mz, true, sp)); refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (on) updateGsv(); };
+  const setMany = (list, on) => { list.forEach(([c, nm, col, kd, mz, sp, cl]) => gimsToggle(c, nm, on, col, kd, mz, true, sp, cl)); refreshOrder(); buildPanel(); renderLegendAll(); buildGimsList(); if (on) updateGsv(); };
   const cnt = list => list.filter(([c]) => { const o = gsvLayerOf(c); return o && o.visible; }).length;
-  const row = ([c, nm, col, kd, mz, sp]) => {
+  const row = ([c, nm, col, kd, mz, sp, cl]) => {
     const o = gsvLayerOf(c), on = !!(o && o.visible), d = document.createElement('div'); d.className = 'thi' + (o && o.src.err ? ' err' : '');
     d.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}><span class="sw" style="background:${col || '#aaa'};border-color:${col || '#888'}${kd === 'pt' ? ';border-radius:50%;width:11px;height:11px' : ''}"></span><label class="tn" title="두 번 클릭: 레이어로 잡기">${esc(nm)}</label>${pinTag(o)}${o && o.src.err ? `<small title="${esc(o.src.err)}">⚠ 받기 실패</small>` : ''}`;
-    d.querySelector('input').onchange = e => gimsToggle(c, nm, e.target.checked, col, kd, mz, false, sp);
-    bindPinRow(d, () => gsvLayerOf(c), () => gimsToggle(c, nm, true, col, kd, mz, false, sp));
+    d.querySelector('input').onchange = e => gimsToggle(c, nm, e.target.checked, col, kd, mz, false, sp, cl);
+    bindPinRow(d, () => gsvLayerOf(c), () => gimsToggle(c, nm, true, col, kd, mz, false, sp, cl));
     return d;
   };
   const head = (title, list, open) => {
