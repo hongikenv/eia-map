@@ -415,7 +415,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.11.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.12.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -3170,7 +3170,10 @@ function addAnn(a, skipList){
   a = Object.assign(tsDefaults(a.type || 'text'), { visible: true }, migrateAnn(a));
   delete a.marker; a.id = ++annSeq;
   a.marker = L.marker([a.lat, a.lng], { draggable: true, keyboard: false, icon: annIcon(a) });
-  a.marker.on('dragend', () => { const p = a.marker.getLatLng(); a.lat = p.lat; a.lng = p.lng; });
+  let mgS = null, mgP = null;
+  a.marker.on('dragstart', () => { mgS = mgSnapOthers(a); mgP = a.marker.getLatLng(); });
+  a.marker.on('drag', () => { if (mgS && mgS.length){ const c = a.marker.getLatLng(); mgShift(mgS, c.lat - mgP.lat, c.lng - mgP.lng); } });
+  a.marker.on('dragend', () => { const p = a.marker.getLatLng(); a.lat = p.lat; a.lng = p.lng; if (mgS && mgS.length){ updateSelHL(); buildDrawList(); } mgS = null; });
   a.marker.on('click', e => { if (placing) return; if (e && e.originalEvent && e.originalEvent.shiftKey){ mselToggle(a); return; } selectAnn(a); mgExpand(a); });
   a.marker.on('dblclick', e => { L.DomEvent.stop(e); if (!placing) editAnnText(a); });
   a.marker.on('contextmenu', e => { L.DomEvent.preventDefault(e.originalEvent); if (confirm(`'${a.text}' 글자를 지울까요?`)) delAnn(a); });
@@ -3231,17 +3234,18 @@ function renderAnnLyrPanel(box){
   box.querySelectorAll('.alyr').forEach(x => x.remove());
   anns.slice().reverse().forEach(a => {
     const nm = String(a.text).replace(/[|\r\n]+/g, ' ');
-    const el = document.createElement('div'); el.className = 'alyr'; el.style.cssText = 'border:1px solid #cfe0cf;border-radius:6px;margin:5px 0;background:#f6fbf6' + (a === selAnn ? ';outline:2px solid #1d6b3a' : '');
+    const el = document.createElement('div'); el.className = 'alyr'; if (a.mg) el.dataset.mg = a.mg; el.style.cssText = 'border:1px solid #cfe0cf;border-radius:6px;margin:5px 0;background:#f6fbf6' + (a === selAnn ? ';outline:2px solid #1d6b3a' : '');
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${a.visible ? 'checked' : ''} title="보이기/숨기기"><span style="font-weight:700">✎</span>
       <b class="anm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 글자를 선택">${a.mg ? '🔗 ' : ''}글자: ${esc(nm)}</b>
       <button data-a="zoom" title="이 글자로 이동">◎</button><button data-a="del" title="삭제">✕</button></div>`;
     el.querySelector('input').onclick = e => { a.visible = e.target.checked; applyAnnVis(); };
-    el.querySelector('.anm').onclick = () => { selectAnn(a); map.panTo([a.lat, a.lng]); };
+    el.querySelector('.anm').onclick = () => { selectAnn(a); mgExpand(a); map.panTo([a.lat, a.lng]); };
     el.querySelector('.row').ondblclick = e => { if (e.target.closest('button,input')) return; editAnnText(a); };
     el.querySelector('[data-a="zoom"]').onclick = () => map.panTo([a.lat, a.lng]);
     el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${nm}' 글자를 지울까요?`)) delAnn(a); };
     box.appendChild(el);
   });
+  arrangeMgFolders(box);
 }
 /* 복사·붙여넣기 (글자 · 선 · 레이어) */
 let clip = null;
@@ -3426,10 +3430,10 @@ function renderDraw(d){
   hit.on('mousedown', e => {
     if (drawing || sketch || mapLocked || (e.originalEvent && (e.originalEvent.button !== 0 || e.originalEvent.shiftKey))) return;
     L.DomEvent.stop(e); if (selDraw !== d) selectDraw(d);
-    const start = e.latlng, orig = d.pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.lat, p.lng]); let moved = false;
+    const start = e.latlng, orig = d.pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.lat, p.lng]), others = mgSnapOthers(d); let moved = false;
     map.dragging.disable();
-    const mv = ev => { const dl = ev.latlng.lat - start.lat, dn = ev.latlng.lng - start.lng; if (!moved && Math.abs(dl) + Math.abs(dn) < 1e-9) return; moved = true; d.pts = orig.map(p => [p[0] + dl, p[1] + dn]); vtxGroup.clearLayers(); renderDraw(d); };
-    const up = () => { map.off('mousemove', mv); map.off('mouseup', up); document.removeEventListener('mouseup', up); map.dragging.enable(); if (moved){ renderVertices(); buildDrawList(); if (typeof schedCheckpoint === 'function') schedCheckpoint(); } };
+    const mv = ev => { const dl = ev.latlng.lat - start.lat, dn = ev.latlng.lng - start.lng; if (!moved && Math.abs(dl) + Math.abs(dn) < 1e-9) return; moved = true; d.pts = orig.map(p => [p[0] + dl, p[1] + dn]); vtxGroup.clearLayers(); renderDraw(d); mgShift(others, dl, dn); };
+    const up = () => { map.off('mousemove', mv); map.off('mouseup', up); document.removeEventListener('mouseup', up); map.dragging.enable(); if (moved){ renderVertices(); buildDrawList(); if (others.length){ updateSelHL(); buildAnnList(); } if (typeof schedCheckpoint === 'function') schedCheckpoint(); } };
     map.on('mousemove', mv); map.on('mouseup', up); document.addEventListener('mouseup', up);
   });
   g.addLayer(hit);
@@ -3470,6 +3474,41 @@ function mselToggle(o){
   drawMsel(); showToast(msel.size >= 2 ? `${msel.size}개를 한 덩어리로 잡았습니다. 모서리 점을 끌면 같이 크기가 바뀌고, 가운데 점을 끌면 같이 움직입니다. (Shift+클릭으로 더 추가/빼기, Esc 해제)` : 'Shift를 누른 채 다른 선·글자를 더 클릭하세요.');
 }
 const mgMembers = id => [...draws, ...anns, ...layers.filter(isLyr)].filter(o => o.mg === id);
+const mgOpen = new Set();
+function arrangeMgFolders(box){
+  if (!box) return;
+  const rows = [...box.querySelectorAll('.dlyr,.alyr')];
+  box.querySelectorAll('.mgf').forEach(f => f.remove());
+  rows.forEach(r => box.appendChild(r));
+  const ids = [...new Set(rows.map(r => r.dataset.mg).filter(Boolean))];
+  ids.forEach(id => {
+    const mem = rows.filter(r => r.dataset.mg === id), all = mgMembers(+id);
+    if (!all.length) return;
+    const open = !mgOpen.has('c' + id), f = document.createElement('div'); f.className = 'mgf';
+    f.style.cssText = 'border:1px solid #9ab;border-radius:6px;margin:5px 0;background:#eef3f8';
+    const nm = (all.find(o => o.mgn) || {}).mgn || ('그룹 ' + id);
+    f.innerHTML = `<div class="row" style="padding:5px 6px;gap:5px;align-items:center;background:#dde7f1;border-radius:6px 6px 0 0"><span class="mgc" style="cursor:pointer">${open ? '▾' : '▸'}</span><input type="checkbox" ${all.some(o => o.visible !== false) ? 'checked' : ''} title="그룹 전체 보이기/숨기기"><span>📁</span><b class="mgn" style="flex:1;cursor:pointer" title="두 번 누르면 이름 바꾸기">${esc(nm)} <small>${all.length}개</small></b><button data-a="sel" title="그룹 전체 선택">◎</button><button data-a="un" title="그룹 풀기 (안의 것은 남음)">풀기</button></div><div class="mgb" style="padding:0 5px 3px 14px;display:${open ? 'block' : 'none'}"></div>`;
+    const body = f.querySelector('.mgb'); mem.forEach(r => body.appendChild(r));
+    f.querySelector('.mgc').onclick = () => { if (open) mgOpen.add('c' + id); else mgOpen.delete('c' + id); arrangeMgFolders(box); };
+    f.querySelector('input').onclick = e => { const v = e.target.checked; all.forEach(o => { o.visible = v; if (o.pts) renderDraw(o); else if (o.marker) { } else renderLayer(o); }); applyAnnVis(); refreshOrder(); buildPanel(); };
+    f.querySelector('.mgn').ondblclick = () => { const v = prompt('그룹 이름', nm); if (v != null && v.trim()){ all.forEach(o => o.mgn = v.trim()); buildPanel(); schedCheckpoint(); } };
+    f.querySelector('[data-a="sel"]').onclick = () => mgExpand(all[0]);
+    f.querySelector('[data-a="un"]').onclick = () => { all.forEach(o => { delete o.mg; delete o.mgn; }); msel.clear(); updateSelHL(); buildPanel(); schedCheckpoint(); };
+    box.appendChild(f);
+  });
+}
+function mgSnapOthers(src){
+  const mem = src.mg ? mgMembers(src.mg).filter(o => o !== src) : [];
+  return mem.map(o => o.pts ? { o, pts: o.pts.map(p => Array.isArray(p) ? p.slice() : [p.lat, p.lng]) } : o.marker ? { o, lat: o.lat, lng: o.lng } : { o, gj: JSON.parse(JSON.stringify(o.gj)) });
+}
+function mgShift(snap, dl, dn){
+  const sh = c => typeof c[0] === 'number' ? [c[0] + dn, c[1] + dl].concat(c.slice(2)) : c.map(sh);
+  snap.forEach(r => {
+    if (r.pts){ r.o.pts = r.pts.map(p => [p[0] + dl, p[1] + dn]); renderDraw(r.o); }
+    else if (r.gj){ r.o.gj.features.forEach((ft, i) => { const g0 = r.gj.features[i].geometry; if (g0 && g0.coordinates) ft.geometry.coordinates = sh(g0.coordinates); }); renderLayer(r.o); }
+    else { r.o.lat = r.lat + dl; r.o.lng = r.lng + dn; r.o.marker.setLatLng([r.o.lat, r.o.lng]); }
+  });
+}
 function mgExpand(o){   // 묶음에 속한 것을 누르면 묶음 전체가 잡힘
   if (!o || !o.mg) return;
   const mem = mgMembers(o.mg); if (mem.length < 2) return;
@@ -3538,7 +3577,7 @@ function renderDrawLyrPanel(box){
   const rev = draws.slice().reverse(), names = [...new Set([...emptyDrawLyrs, ...rev.map(d => d.lyr || '')])];
   names.forEach(nm => {
     const mem = rev.filter(d => (d.lyr || '') === nm), label = nm || '(레이어 없음)', open = dlyrOpen.has(nm);
-    const el = document.createElement('div'); el.className = 'dlyr'; el.style.cssText = 'border:1px solid #cfd8ea;border-radius:6px;margin:5px 0;background:#f7faff';
+    const el = document.createElement('div'); el.className = 'dlyr'; if (mem[0] && mem[0].mg) el.dataset.mg = mem[0].mg; el.style.cssText = 'border:1px solid #cfd8ea;border-radius:6px;margin:5px 0;background:#f7faff';
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${mem.some(x => x.visible) ? 'checked' : ''} title="보이기/숨기기">
       <span style="color:${esc(mem[0] ? mem[0].color : '#e60012')};font-weight:700">╱</span><b class="dnm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 레이어의 선 목록 펴기/접기">${esc(label)}</b><small>선 ${mem.length}개</small>
       <button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
@@ -3549,12 +3588,13 @@ function renderDrawLyrPanel(box){
       r.onclick = () => { selectDraw(d); map.fitBounds(L.latLngBounds(d.pts), { padding: [60, 60], maxZoom: map.getZoom() }); }; mb.appendChild(r); });
     el.querySelector('input').onclick = e => { mem.forEach(x => { x.visible = e.target.checked; renderDraw(x); }); buildDrawList(); };
     el.querySelector('.row').ondblclick = e => { if (e.target.closest('button,input')) return; if (mem.length){ selectDraw(mem[0]); map.fitBounds(L.latLngBounds(mem[0].pts), { padding: [60, 60], maxZoom: map.getZoom() }); } };
-    el.querySelector('.dnm').onclick = () => { if (mem.length === 1){ selectDraw(mem[0]); map.fitBounds(L.latLngBounds(mem[0].pts), { padding: [60, 60], maxZoom: map.getZoom() }); } else { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); } };
+    el.querySelector('.dnm').onclick = () => { if (mem.length === 1){ selectDraw(mem[0]); mgExpand(mem[0]); map.fitBounds(L.latLngBounds(mem[0].pts), { padding: [60, 60], maxZoom: map.getZoom() }); } else { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); } };
     el.querySelector('[data-a="zoom"]').onclick = () => { if (mem.length) map.fitBounds(L.latLngBounds(mem.flatMap(x => x.pts)), { padding: [60, 60] }); };
     el.querySelector('[data-a="ren"]').onclick = () => { const v = prompt('레이어 이름', nm); if (v != null && v.trim()){ if (dlyrOpen.delete(nm)) dlyrOpen.add(v.trim()); if (emptyDrawLyrs.delete(nm)) emptyDrawLyrs.add(v.trim()); mem.forEach(x => x.lyr = v.trim()); buildDrawList(); } };
     el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${label}'의 선 ${mem.length}개를 모두 지울까요?`)){ mem.forEach(x => { if (x.group) drawGroup.removeLayer(x.group); draws.splice(draws.indexOf(x), 1); if (selDraw === x) selDraw = null; }); emptyDrawLyrs.delete(nm); deselectDraw(); } };
     box.appendChild(el);
   });
+  arrangeMgFolders(box);
   if (names.length && box.querySelector('.hint')) box.querySelectorAll(':scope>p.hint').forEach(x => { if (/아직 레이어가 없습니다/.test(x.textContent)) x.remove(); });
 }
 function fillDrawLyr(){
