@@ -412,7 +412,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.5.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.5.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1130,7 +1130,7 @@ const cfg = {
   north: { style: 'compass', size: 64, stroke: '#000000', fill: '#000000', light: '#ffffff', sw: 1, halo: 0, haloColor: '#ffffff',
     nShow: true, nSize: 15, nFont: 'Arial', nColor: '#000000', frame: 'none', bgColor: '#ffffff', bgOp: 0 },
   title: { font: 'Malgun Gothic', size: 20, weight: 700, color: '#222222', frame: 'single', bgColor: '#ffffff', bgOp: 100 },
-  inset: { lyr: true, view: null, frame: 'single', mode: 'auto', img: '', size: 150, labels: [], showTitle: false, titleText: 'KEY MAP', titleSize: 11, titleColor: '#ffffff', titleBg: '#444444', titleBorder: true },
+  inset: { lyr: false, view: null, frame: 'single', mode: 'auto', img: '', size: 150, labels: [], showTitle: false, titleText: 'KEY MAP', titleSize: 11, titleColor: '#ffffff', titleBg: '#444444', titleBorder: true },
   doguk: { style: 'double', width: 5 },
   paper: { w: 297, h: 420, margin: 10, dpi: 200 },
   map: { bearing: 0 }
@@ -5741,7 +5741,7 @@ document.addEventListener('dblclick', e => {
     if (t[4]) return;
     if (t[0] === '|'){ const sp = document.createElement('span'); sp.className = 'sep'; r2.appendChild(sp); return; }
     const b = document.createElement('button'); b.type = 'button'; b.id = t[0] === 'meas' ? 'tbMeasure' : 'tb_' + t[0]; b.dataset.tool = t[0]; b.textContent = t[1]; b.title = t[2];
-    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else showTool(b.dataset.tool); };
+    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else { showTool(b.dataset.tool); if (t[0] === 'line' && b.classList.contains('on')) setDrawing(true); } };
     r2.appendChild(b);
   });
   /* 열기 / 저장 / 도움말 등 기존 버튼은 그대로 쓰고, 도움말·설정 글자 색 */
@@ -5749,53 +5749,6 @@ document.addEventListener('dblclick', e => {
   const cols = document.createElement('div'); cols.id = 'cols';
   body.insertBefore(top, side); body.insertBefore(cols, side);
   cols.append(side, work);
-  /* 키맵 작업창 (오른쪽에 나란히 열리는 두 번째 작업창) */
-  (function(){
-    const pane = document.createElement('div'); pane.id = 'kmPane'; pane.hidden = true;
-    pane.innerHTML = '<div id="kmHead"><b>🗺 키맵 작업창</b><span style="font-size:11.5px;opacity:.85">끌고 확대해서 빨간 칸 안을 맞추면 도면의 키맵에 바로 반영됩니다</span><button id="kmClose" title="닫기">✕</button></div>'
-      + '<div id="kmTools"><label><input type="checkbox" id="kmLyr"> 내 레이어 표시</label><button id="kmKorea">한국 전체</button><button id="kmHere">도면 위치로</button>'
-      + '<label>키맵 크기 <input type="range" id="kmSize" min="80" max="700" step="5" style="width:90px"></label></div>'
-      + '<div id="kmWrap"><div id="kmMap"></div><div id="kmBox"><span>도면에 들어가는 키맵 범위</span></div></div>';
-    cols.appendChild(pane);
-    let km = null, kmBase = null, kmRect = null, kmOv = null, busy = false;
-    const boxW = () => { const w = $('#kmWrap'); return Math.min(w.clientWidth * 0.8, w.clientHeight * 0.82 * 150 / 190); };
-    const sizeBox = () => { const bw = boxW(); Object.assign($('#kmBox').style, { width: bw + 'px', height: Math.round(bw * 190 / 150) + 'px' }); return bw; };
-    function put(){   // 저장된 보기를 작업창에 반영
-      const bw = sizeBox(), v = cfg.inset.view || { c: [36.0, 127.8], z: 5.3 };
-      busy = true; km.setView(v.c, v.z + Math.log2(bw / 150), { animate: false }); busy = false;
-    }
-    function open(){
-      pane.hidden = false; $('#tb_km') && $('#tb_km').classList.add('on');
-      if (!km){
-        km = L.map('kmMap', { zoomSnap: 0, zoomDelta: 0.5, attributionControl: false });
-        const key = getKey();
-        kmBase = (key ? L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${key}/white/{z}/{y}/{x}.png`, { maxNativeZoom: 18 }) : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19 })).addTo(km);
-        kmOv = L.layerGroup().addTo(km);
-        km.on('moveend', () => {
-          if (busy) return; const c = km.getCenter();
-          cfg.inset.view = { c: [c.lat, c.lng], z: km.getZoom() - Math.log2(boxW() / 150) };
-          if (cfg.inset.mode === 'image') cfg.inset.mode = 'auto';
-          const cb = $('.tg[data-t="inset"]'); if (cb && !cb.checked){ cb.checked = true; cb.dispatchEvent(new Event('change')); }
-          applyCfg(); updateInset(false); schedCheckpoint();
-        });
-        map.on('moveend zoomend', () => { if (kmRect) kmRect.setBounds(map.getBounds()); });
-      }
-      setTimeout(() => { km.invalidateSize(); layoutFrame(); put(); delete ovSig.k; kmOverlay(kmOv, 'k');
-        if (kmRect) kmRect.setBounds(map.getBounds()); else kmRect = L.rectangle(map.getBounds(), { color: '#0a64d0', weight: 2, fill: false, dashArray: '5 4', interactive: false }).addTo(km);
-        $('#kmLyr').checked = !!cfg.inset.lyr; $('#kmSize').value = cfg.inset.size || 150; }, 60);
-    }
-    function close(){ pane.hidden = true; $('#tb_km') && $('#tb_km').classList.remove('on'); setTimeout(layoutFrame, 30); }
-    window.kmRefresh = () => { if (kmOv && !pane.hidden) kmOverlay(kmOv, 'k'); if (insetOv) kmOverlay(insetOv, 'i'); };
-    $('#kmClose').onclick = close;
-    $('#kmLyr').onchange = e => { cfg.inset.lyr = e.target.checked; kmOverlay(kmOv, 'k'); if (insetOv) kmOverlay(insetOv, 'i'); schedCheckpoint(); };
-    $('#kmSize').oninput = e => { cfg.inset.size = +e.target.value; syncCfgUI(); applyCfg(); updateInset(false); schedCheckpoint(); };
-    $('#kmKorea').onclick = () => { cfg.inset.view = null; put(); const c = km.getCenter(); km.fire('moveend'); };
-    $('#kmHere').onclick = () => { const c = map.getCenter(); busy = true; km.setView(c, km.getZoom(), { animate: false }); busy = false; km.fire('moveend'); };
-    window.addEventListener('resize', () => { if (!pane.hidden && km){ km.invalidateSize(); put(); } });
-    const kb = document.createElement('button'); kb.type = 'button'; kb.id = 'tb_km'; kb.textContent = '🗺 키맵 작업창'; kb.title = '도면 옆에 키맵 작업창을 나란히 열기';
-    kb.onclick = () => pane.hidden ? open() : close();
-    r2.insertBefore(kb, $('#tb_save') || null);
-  })();
   /* 왼쪽: 레이어 + 도구창 */
   side.insertBefore(dock, side.firstChild); dock.classList.remove('off');
   const vs = document.createElement('div'); vs.id = 'vSplit'; vs.hidden = true;
@@ -5823,6 +5776,7 @@ document.addEventListener('dblclick', e => {
     if (cur){ const t = TOOLS.find(x => x[0] === cur); $('#toolTitle').textContent = t[1]; $('#toolBody').scrollTop = 0; }
     const lk = ['size', 'items', 'save'].includes(cur); setMapLock(lk);
     if (lk && typeof stopSketch === 'function') stopSketch();
+    if (cur !== 'line' && typeof drawing !== 'undefined' && drawing) setDrawing(false);
     requestAnimationFrame(layoutFrame);
   };
   window.ensureTool = key => { if (cur !== key) showTool(key); };
