@@ -414,7 +414,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.8.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.9.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -2417,14 +2417,13 @@ function selToolbar(box){
   const grp = layers.filter(isLyr); if (!grp.length) return;
   const n = grp.filter(o => o._sel).length, t = document.createElement('div'); t.className = 'seltools';
   t.innerHTML = `<button data-s="all">전체 선택</button><button data-s="none" ${n ? '' : 'disabled'}>선택 해제</button>
-    <button data-s="hide" ${n ? '' : 'disabled'}>선택 숨기기</button><button data-s="dup" ${n ? '' : 'disabled'} title="선택한 레이어 복제 (Ctrl+C / Ctrl+V)">선택 복제</button><button data-s="paste" ${n && styleClip ? '' : 'disabled'} title="${styleClip ? esc(`'${styleClip.from}' 스타일`) : '먼저 스타일 복사'}">선택에 스타일 붙여넣기</button>
+    <button data-s="hide" ${n ? '' : 'disabled'}>선택 숨기기</button><button data-s="paste" ${n && styleClip ? '' : 'disabled'} title="${styleClip ? esc(`'${styleClip.from}' 스타일`) : '먼저 스타일 복사'}">선택에 스타일 붙여넣기</button>
     <button data-s="group" ${n ? '' : 'disabled'} title="선택한 레이어를 폴더(그룹)로 묶기">📁 그룹으로 묶기</button>
     <button data-s="del" class="danger" ${n ? '' : 'disabled'}>선택 삭제${n ? ` (${n})` : ''}</button>`;
   t.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
     const a = b.dataset.s, sel = grp.filter(o => o._sel);
     if (a === 'all') grp.forEach(o => o._sel = true);
     else if (a === 'none') grp.forEach(o => o._sel = false);
-    else if (a === 'dup'){ clip = { kind: 'layers', data: sel }; pasteClip(); return; }
     else if (a === 'hide'){ sel.forEach(o => { o.visible = false; o._sel = false; }); refreshOrder(); renderLegendAll(); rebuildThemeLists(); }
     else if (a === 'del'){ if (!confirm(`선택한 레이어 ${sel.length}개를 지울까요?`)) return; deleteLayers(sel); return; }
     else if (a === 'paste'){ pasteStyle(sel); return; }
@@ -2487,6 +2486,11 @@ function layerRow(o, list){
         <div class="row"><label>위치 미세조정</label><span><button type="button" data-nudge="l">◀</button><button type="button" data-nudge="u">▲</button><button type="button" data-nudge="d">▼</button><button type="button" data-nudge="r">▶</button> <input type="number" data-ldx value="${+o.style.label.dx||0}" style="width:54px" title="가로(px)"> <input type="number" data-ldy value="${+o.style.label.dy||0}" style="width:54px" title="세로(px)"> px <button type="button" data-nudge="0">처음 위치</button></span></div>
         <div class="row"><label>직접 옮긴 이름</label><span><button type="button" data-lreset>끌어 옮기거나 돌린 이름 모두 되돌리기</button> <small class="hint">이름을 누르면 위쪽 파란 점이 나타나 끌어서 돌릴 수 있습니다</small></span></div>
         <div class="lts">${tsFormHtml(false)}</div></details>`;
+    d.querySelector('.lh').addEventListener('dblclick', e => {
+      if (e.target.closest('button,input,select')) return;
+      const sk = d.querySelector('[data-a="sketch"]'); if (sk){ sk.click(); showToast('이 레이어를 수정할 수 있습니다. 점을 끌어 옮기고, 지도를 눌러 추가하세요. 끝내려면 ✏를 다시 누르세요.'); }
+      else { o._openSym = true; const ds = d.querySelector('.dsym'); if (ds) ds.open = true; }
+    });
     d.querySelector('.dsym').addEventListener('toggle', e => { o._openSym = e.target.open; });
     d.querySelector('.dlbl').addEventListener('toggle', e => { o._openLbl = e.target.open; });
     const redraw = () => { renderLayer(o); refreshOrder(); renderLegendAll(); d.querySelector('.sym').innerHTML = legendSym(layerSymObj(o), 'P'); };
@@ -3166,12 +3170,19 @@ function addAnn(a, skipList){
   delete a.marker; a.id = ++annSeq;
   a.marker = L.marker([a.lat, a.lng], { draggable: true, keyboard: false, icon: annIcon(a) });
   a.marker.on('dragend', () => { const p = a.marker.getLatLng(); a.lat = p.lat; a.lng = p.lng; });
-  a.marker.on('click', () => { if (!placing) selectAnn(a); });
+  a.marker.on('click', e => { if (placing) return; if (e && e.originalEvent && e.originalEvent.shiftKey){ mselToggle(a); return; } selectAnn(a); });
+  a.marker.on('dblclick', e => { L.DomEvent.stop(e); if (!placing) editAnnText(a); });
   a.marker.on('contextmenu', e => { L.DomEvent.preventDefault(e.originalEvent); if (confirm(`'${a.text}' 글자를 지울까요?`)) delAnn(a); });
   anns.push(a);
   applyAnnVis();
   if (!skipList) buildAnnList();
   return a;
+}
+function editAnnText(a){
+  selectAnn(a);
+  const t = prompt('글자 수정 (| 는 줄바꿈)', String(a.text));
+  if (t == null || !t.trim()) return;
+  a.text = t.trim(); refreshAnn(a); fillTsForm($('#annForm'), a); buildAnnList(); if (typeof schedCheckpoint === 'function') schedCheckpoint();
 }
 function markSel(){ anns.forEach(x => { const el = x.marker.getElement(); if (el) el.classList.toggle('ann-sel', x === selAnn); }); }
 function refreshAnn(a){ a.marker.setIcon(annIcon(a)); markSel(); }
@@ -3224,10 +3235,10 @@ function renderAnnLyrPanel(box){
     const el = document.createElement('div'); el.className = 'alyr'; el.style.cssText = 'border:1px solid #cfe0cf;border-radius:6px;margin:5px 0;background:#f6fbf6' + (a === selAnn ? ';outline:2px solid #1d6b3a' : '');
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${a.visible ? 'checked' : ''} title="보이기/숨기기"><span style="font-weight:700">✎</span>
       <b class="anm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 글자를 선택">글자: ${esc(nm)}</b>
-      <button data-a="dup" title="복제 (Ctrl+C / Ctrl+V)">⧉</button><button data-a="zoom" title="이 글자로 이동">◎</button><button data-a="del" title="삭제">✕</button></div>`;
+      <button data-a="zoom" title="이 글자로 이동">◎</button><button data-a="del" title="삭제">✕</button></div>`;
     el.querySelector('input').onclick = e => { a.visible = e.target.checked; applyAnnVis(); };
     el.querySelector('.anm').onclick = () => { selectAnn(a); map.panTo([a.lat, a.lng]); };
-    el.querySelector('[data-a="dup"]').onclick = () => { clip = { kind: 'ann', data: a }; pasteClip(); };
+    el.querySelector('.row').ondblclick = e => { if (e.target.closest('button,input')) return; editAnnText(a); };
     el.querySelector('[data-a="zoom"]').onclick = () => map.panTo([a.lat, a.lng]);
     el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${nm}' 글자를 지울까요?`)) delAnn(a); };
     box.appendChild(el);
@@ -3411,9 +3422,9 @@ function renderDraw(d){
   lineTextMarkers(d).forEach(m => g.addLayer(m));
   /* 클릭하기 쉽게 투명한 굵은 선을 위에 깔아 둠 */
   const hit = L.polyline(d.pts, { renderer: drawRenderer, interactive: true, color: '#000', opacity: 0, weight: Math.max(12, d.w + 8), bubblingMouseEvents: false });
-  hit.on('click', e => { if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); selectDraw(d); });
+  hit.on('click', e => { if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); if (e.originalEvent && e.originalEvent.shiftKey){ mselToggle(d); return; } selectDraw(d); });
   hit.on('mousedown', e => {
-    if (drawing || sketch || mapLocked || (e.originalEvent && e.originalEvent.button !== 0)) return;
+    if (drawing || sketch || mapLocked || (e.originalEvent && (e.originalEvent.button !== 0 || e.originalEvent.shiftKey))) return;
     L.DomEvent.stop(e); if (selDraw !== d) selectDraw(d);
     const start = e.latlng, orig = d.pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.lat, p.lng]); let moved = false;
     map.dragging.disable();
@@ -3448,6 +3459,45 @@ function deselectDraw(){
   renderVertices(); buildDrawList();
 }
 function delDraw(d){ if (d.group) drawGroup.removeLayer(d.group); draws.splice(draws.indexOf(d), 1); if (selDraw === d) deselectDraw(); else buildDrawList(); }
+/* Shift+클릭으로 선·글자를 여러 개 잡아 한 덩어리로 크기 조정 / 이동 */
+const msel = new Set(), mselGroup = L.layerGroup().addTo(map);
+map.boxZoom.disable();
+const mselPts = o => o.pts ? o.pts.map(p => Array.isArray(p) ? p : [p.lat, p.lng]) : [[o.lat, o.lng]];
+function mselClear(){ msel.clear(); mselGroup.clearLayers(); }
+function mselToggle(o){
+  if (!msel.size){ if (typeof selDraw !== 'undefined' && selDraw) msel.add(selDraw); else if (selAnn) msel.add(selAnn); }
+  if (msel.has(o)) msel.delete(o); else msel.add(o);
+  drawMsel(); showToast(msel.size >= 2 ? `${msel.size}개를 한 덩어리로 잡았습니다. 모서리 점을 끌면 같이 크기가 바뀌고, 가운데 점을 끌면 같이 움직입니다. (Shift+클릭으로 더 추가/빼기, Esc 해제)` : 'Shift를 누른 채 다른 선·글자를 더 클릭하세요.');
+}
+function drawMsel(){
+  mselGroup.clearLayers(); if (msel.size < 2) return;
+  const items = [...msel], b = L.latLngBounds(items.flatMap(mselPts)).pad(0.04);
+  const rect = L.rectangle(b, { color: '#0a64d0', weight: 1.5, dashArray: '6 4', fill: false, interactive: false }); mselGroup.addLayer(rect);
+  const z = () => map.getZoom(), pj = ll => map.project(L.latLng(ll[0] != null ? ll : [ll.lat, ll.lng]), z()), up = pt => map.unproject(pt, z());
+  const snap = () => items.map(o => ({ o, pts: o.pts ? mselPts(o).map(x => x.slice()) : null, lat: o.lat, lng: o.lng, size: o.size }));
+  const apply = (orig, f) => orig.forEach(r => {
+    if (r.pts){ r.o.pts = r.pts.map(p => { const q = f(pj(p)); const u = up(q); return [u.lat, u.lng]; }); renderDraw(r.o); }
+    else { const u = up(f(pj([r.lat, r.lng]))); r.o.lat = u.lat; r.o.lng = u.lng; r.o.marker.setLatLng(u); }
+  });
+  const handle = (ll, cls, onDrag) => {
+    const m = L.marker(ll, { draggable: true, keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: cls, iconSize: [12, 12], iconAnchor: [6, 6] }) });
+    let orig, start;
+    m.on('dragstart', () => { orig = snap(); start = m.getLatLng(); });
+    m.on('drag', () => onDrag(orig, start, m.getLatLng()));
+    m.on('dragend', () => { items.forEach(o => { if (o.marker) refreshAnn(o); }); drawMsel(); buildDrawList(); buildAnnList(); if (typeof schedCheckpoint === 'function') schedCheckpoint(); });
+    mselGroup.addLayer(m); return m;
+  };
+  const NE = b.getNorthEast(), SW = b.getSouthWest(), NW = b.getNorthWest(), SE = b.getSouthEast();
+  [[NE, SW], [NW, SE], [SW, NE], [SE, NW]].forEach(([corner, anchor]) => {
+    handle(corner, 'vtx', (orig, start, cur) => {
+      const A = pj(anchor), C0 = pj(start), C1 = pj(cur), d0 = Math.hypot(C0.x - A.x, C0.y - A.y) || 1;
+      const sc = Math.max(0.05, Math.hypot(C1.x - A.x, C1.y - A.y) / d0);
+      apply(orig, q => L.point(A.x + (q.x - A.x) * sc, A.y + (q.y - A.y) * sc));
+      orig.forEach(r => { if (!r.pts && r.size) r.o.size = Math.max(6, Math.round(r.size * sc)); });
+    });
+  });
+  handle(b.getCenter(), 'vtx', (orig, start, cur) => { const S = pj(start), C = pj(cur); apply(orig, q => L.point(q.x + C.x - S.x, q.y + C.y - S.y)); });
+}
 function addDraw(d, skip){
   d = Object.assign({}, DRAW_PRE.line, { visible: true }, d); d.id = ++drawSeq; delete d.group; d.pts = d.pts.map(p => Array.isArray(p) ? p : [p.lat, p.lng]);
   draws.push(d); renderDraw(d); if (!skip) buildDrawList(); return d;
@@ -3464,15 +3514,15 @@ function renderDrawLyrPanel(box){
     const el = document.createElement('div'); el.className = 'dlyr'; el.style.cssText = 'border:1px solid #cfd8ea;border-radius:6px;margin:5px 0;background:#f7faff';
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${mem.some(x => x.visible) ? 'checked' : ''} title="보이기/숨기기">
       <span style="color:${esc(mem[0] ? mem[0].color : '#e60012')};font-weight:700">╱</span><b class="dnm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 레이어의 선 목록 펴기/접기">${esc(label)}</b><small>선 ${mem.length}개</small>
-      <button data-a="dup" title="복제 (Ctrl+C / Ctrl+V)">⧉</button><button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
+      <button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
       <div class="dmem" style="display:${open ? 'block' : 'none'};padding:0 6px 5px 26px"></div>`;
     const mb = el.querySelector('.dmem');
     mem.forEach(d => { const k = rev.indexOf(d), r = document.createElement('div'); r.style.cssText = 'cursor:pointer;padding:2px 4px;border-radius:4px;font-size:12px;' + (d === selDraw ? 'background:#dbe7ff' : '');
       r.textContent = '╱ ' + (d.top || d.mid || d.bot ? lenText(d.top || d.mid || d.bot, d).replace(/\|/g, ' ') : '선 ' + (draws.length - k)) + ' · 점 ' + d.pts.length + '개';
       r.onclick = () => { selectDraw(d); map.fitBounds(L.latLngBounds(d.pts), { padding: [60, 60], maxZoom: map.getZoom() }); }; mb.appendChild(r); });
     el.querySelector('input').onclick = e => { mem.forEach(x => { x.visible = e.target.checked; renderDraw(x); }); buildDrawList(); };
+    el.querySelector('.row').ondblclick = e => { if (e.target.closest('button,input')) return; if (mem.length){ selectDraw(mem[0]); map.fitBounds(L.latLngBounds(mem[0].pts), { padding: [60, 60], maxZoom: map.getZoom() }); } };
     el.querySelector('.dnm').onclick = () => { if (mem.length === 1){ selectDraw(mem[0]); map.fitBounds(L.latLngBounds(mem[0].pts), { padding: [60, 60], maxZoom: map.getZoom() }); } else { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); } };
-    el.querySelector('[data-a="dup"]').onclick = () => { if (mem.length){ clip = { kind: 'draw', data: mem[0] }; pasteClip(); } };
     el.querySelector('[data-a="zoom"]').onclick = () => { if (mem.length) map.fitBounds(L.latLngBounds(mem.flatMap(x => x.pts)), { padding: [60, 60] }); };
     el.querySelector('[data-a="ren"]').onclick = () => { const v = prompt('레이어 이름', nm); if (v != null && v.trim()){ if (dlyrOpen.delete(nm)) dlyrOpen.add(v.trim()); if (emptyDrawLyrs.delete(nm)) emptyDrawLyrs.add(v.trim()); mem.forEach(x => x.lyr = v.trim()); buildDrawList(); } };
     el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${label}'의 선 ${mem.length}개를 모두 지울까요?`)){ mem.forEach(x => { if (x.group) drawGroup.removeLayer(x.group); draws.splice(draws.indexOf(x), 1); if (selDraw === x) selDraw = null; }); emptyDrawLyrs.delete(nm); deselectDraw(); } };
@@ -3564,7 +3614,8 @@ function finishDrawing(){
   if (pts.length >= 2){ const d = addDraw(Object.assign({}, drawDraft, { pts, lyr: lyrName })); fillDrawLyr(); selectDraw(d); }
 }
 $('#drawStart').onclick = () => drawing ? finishDrawing() : setDrawing(true);
-map.on('click', e => { if (drawing) addDrawPoint(e); });
+map.on('click', e => { if (drawing) addDrawPoint(e); else if (msel.size && !(e.originalEvent && e.originalEvent.shiftKey)) mselClear(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && msel.size) mselClear(); });
 map.on('dblclick', e => { if (drawing){ L.DomEvent.stop(e); finishDrawing(); } });
 map.on('mousemove', e => { if (drawing && drawing.pts.length) updateTemp(constrain(e)); });
 map.on('zoomend rotate', () => { renderAllDraws(); renderVertices(); });
@@ -4430,7 +4481,7 @@ function applyTool(){
 }
 function setTool(t){ tool = t; store.set('tool', t); applyTool(); }
 $('#toolSel').onclick = () => setTool('select');
-$('#toolDesel').onclick = () => { layers.forEach(o => o._sel = false); if (typeof selDraw !== 'undefined' && selDraw) deselectDraw(); if (typeof selAnn !== 'undefined' && selAnn) deselectAnn(); buildPanel(); updateSelHL(); };
+$('#toolDesel').onclick = () => { mselClear(); layers.forEach(o => o._sel = false); if (typeof selDraw !== 'undefined' && selDraw) deselectDraw(); if (typeof selAnn !== 'undefined' && selAnn) deselectAnn(); buildPanel(); updateSelHL(); };
 $('#toolPan').onclick = () => setTool('pan');
 const typing = () => { const a = document.activeElement; return !!a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable); };
 document.addEventListener('keydown', e => {
