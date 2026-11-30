@@ -355,11 +355,57 @@ body .hlp{display:none!important}
 .insrow b{flex:1}.insrow button{padding:1px 7px}
 #fileBox{display:none}
 #sketchFname{width:120px;font-size:12px;padding:1px 4px}
+
+/* ===== v3.0 QGIS식 화면: 위 도구줄 · 왼쪽 레이어+도구창 · 오른쪽 접이식 주제도 ===== */
+body.v3{flex-direction:column}
+#topbar{flex:none;background:#1d3b2a;color:#fff}
+#tbRow1{display:flex;align-items:center;gap:8px;padding:5px 10px;flex-wrap:wrap}
+#tbBrand{display:flex;flex-direction:column;line-height:1.15;margin-right:8px;white-space:nowrap}
+#tbBrand small{font-weight:400;opacity:.7;font-size:10px}
+#tbRow1 #workbar{position:static;background:transparent;border:none;box-shadow:none;padding:0;display:flex;gap:4px;align-items:center;flex:1;flex-wrap:wrap}
+#tbRow1 #workbar #curFile{color:#cfe;max-width:240px}
+#tbRow1 .hbtn{margin-left:0}
+#tbRow2{display:flex;gap:4px;padding:4px 10px 5px;background:#e9edf0;border-bottom:1px solid #99a;flex-wrap:wrap;align-items:center}
+#tbRow2 button{color:#234;font-size:12.5px;padding:4px 9px;display:flex;align-items:center;gap:4px}
+#tbRow2 button.on{background:#1d3b2a;color:#fff;border-color:#1d3b2a}
+#tbRow2 .sep{width:1px;align-self:stretch;background:#bbc;margin:0 3px}
+#cols{flex:1;min-height:0;display:flex;position:relative}
+body.v3 #side{width:400px;flex:none;height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
+body.v3 #side>h1,body.v3 #tabs,body.v3 #foldBar{display:none!important}
+body.v3 #side #lyrDock{width:auto;height:auto;flex:1 1 40%;min-height:120px;max-width:none;min-width:0;border:none;display:flex}
+body.v3 #side #lyrDock.off{display:none}
+body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
+#sideGrip{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:30}
+#vSplit{flex:none;height:7px;background:#c9d0d8;cursor:ns-resize;border-top:1px solid #99a;border-bottom:1px solid #99a}
+#toolPane{flex:1 1 55%;min-height:80px;display:flex;flex-direction:column;background:#f6f7f9;overflow:hidden}
+#toolPane[hidden],#vSplit[hidden]{display:none}
+#toolHead{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#1d3b2a;color:#fff;font-weight:600}
+#toolHead button{margin-left:auto;background:transparent;color:#fff;border-color:rgba(255,255,255,.6);padding:0 7px}
+#toolBody{flex:1;overflow-y:auto}
+#toolBody .sheet{display:block!important}
+#toolBody .sheet[hidden]{display:block!important}
+#toolBody .sec{display:none}
+#toolBody .sec.tshow{display:block}
+#toolBody .sec>h2{pointer-events:none}
+#toolBody .sec>h2 .tgl{display:none}
+#themeDock{width:390px;flex:none;height:100%;background:#f6f7f9;border-left:1px solid #99a;display:none;flex-direction:column;position:relative}
+#themeDock.open{display:flex}
+#themeDock .wh2{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1d3b2a;color:#fff;font-weight:600}
+#themeDock .wh2 button{margin-left:auto;background:transparent;color:#fff;border-color:rgba(255,255,255,.6);padding:0 7px}
+#themeBody{flex:1;overflow-y:auto}
+#themeBody .sheet{display:block!important}
+#themeBody .sec>h2 .tgl{display:none}
+#themeBody .sec>h2{pointer-events:none}
+#themeGrip{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:30}
+#themeHandle{position:absolute;right:0;top:46%;z-index:1500;width:22px;height:54px;border-radius:6px 0 0 6px;background:#12356b;color:#fff;border:none;font-size:15px;padding:0;cursor:pointer;box-shadow:-1px 1px 5px rgba(0,0,0,.35)}
+#themeHandle:hover{background:#1d57b3}
+#work{position:relative}
+.leaflet-control-zoom + .leaflet-control .meas-hide{display:none}
 </style>
 </head>
-<body>
+<body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.17.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.0.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -423,8 +469,8 @@ body .hlp{display:none!important}
       <label>시작점 끝</label><select id="dStart"></select>
       <label>끝점 끝</label><select id="dEnd"></select>
       <label>끝 모양 크기</label><span><input type="number" id="dCap" value="12" min="4" max="60">px <small class="hint">(양쪽 기본)</small></span>
-      <label>시작 막대·모양 크기</label><span><input type="number" id="dCapS" value="0" min="0" max="120">px <small class="hint">0 = 기본값 따라감 · 막대는 이 크기만큼 길어짐</small></span>
-      <label>끝 막대·모양 크기</label><span><input type="number" id="dCapE" value="0" min="0" max="120">px <small class="hint">0 = 기본값 따라감</small></span>
+      <label>시작 막대 길이</label><span><input type="number" id="dBarS" value="0" min="0" max="300">px <small class="hint">막대( | )만 길어집니다 · 0 = 기본</small></span>
+      <label>끝 막대 길이</label><span><input type="number" id="dBarE" value="0" min="0" max="300">px <small class="hint">0 = 기본</small></span>
       <label>흰 테두리</label><label><input type="checkbox" id="dHalo"> 선 둘레에 흰 테두리</label>
       <label>선 위 글자</label><input type="text" id="dTop" placeholder="예: 2공구(T/K)   (| 는 줄바꿈)">
       <label>선 가운데 글자</label><input type="text" id="dMid" placeholder="선 위에 겹쳐 가운데에 (| 는 줄바꿈)">
@@ -433,6 +479,7 @@ body .hlp{display:none!important}
         <select id="dLenD" title="소수점 자리"><option value="auto">소수점 자동</option><option value="0">정수</option><option value="1">소수 1자리</option><option value="2">소수 2자리</option><option value="3">소수 3자리</option></select></span>
       <label>글자</label><span><input type="number" id="dTSize" value="15" min="6" max="80" title="크기"><select id="dTWeight"></select><input type="color" id="dTColor" value="#e60012"></span>
       <label>글꼴</label><select id="dTFont"></select>
+      <label>글자 모양</label><select id="dTType"></select>
       <label>글자 꾸밈</label><span><label><input type="checkbox" id="dTHalo" checked>흰 외곽선</label><label><input type="checkbox" id="dTAlong" checked>선 방향 따라 기울이기</label></span>
     </div>
     <div class="row" style="margin-top:6px"><label><input type="checkbox" id="drawShowAll" checked> 선 모두 보이기</label><span class="hint" id="drawCount"></span></div>
@@ -576,14 +623,14 @@ body .hlp{display:none!important}
   </div>
   <div class="sec">
     <p class="hint">미리보기 주제도는 범례에 들어가지 않고, 레이어로 잡은 것보다 항상 아래에 그려집니다.</p>
-    <button id="goSheet1">① 작업 시트로</button> <button class="goLyr">🗂 레이어 창 열기</button>
+    <button id="goSheet1">주제도 창 닫기</button>
   </div>
   </div>
 
   <div class="sheet" id="sheet4" hidden>
   <div class="sec">
     <div class="lockbox">
-      <b>🔒 출력 시트에서는 지도가 고정됩니다</b>
+      <b>🔒 도면 크기·넣을 요소·저장 도구를 열어 두면 지도가 고정됩니다</b>
       <div class="row">출력 축척 1 : <input type="number" id="fixN" step="1000" min="100" style="width:100px"><button id="fixBtn">적용</button></div>
       <p class="hint">용지 크기·여백을 바꿔도 축척은 그대로이고, 도면에 담기는 범위만 넓어지거나 좁아집니다. 지도 위치를 옮기거나 확대하려면 ① 작업 시트로 가세요.</p>
     </div>
@@ -617,7 +664,7 @@ body .hlp{display:none!important}
       <label><input type="checkbox" class="tg" data-t="title">제목</label>
     </div>
     <div class="row"><button id="resetPos" title="범례·축척·방위표 등을 처음 위치로">요소 기본 위치로</button></div>
-    <p class="hint">요소는 지도 위에서 끌어서 옮길 수 있습니다. 범례 내용은 ① 작업 시트에서 고칩니다.</p>
+    <p class="hint">요소는 지도 위에서 끌어서 옮길 수 있습니다. 범례 내용은 위 도구줄의 📋 범례에서 고칩니다.</p>
     <details><summary>축척</summary>
       <div class="grid">
         <label>모양</label><select data-cfg="scale.style"><option value="alt">교대 막대</option><option value="double">2단 막대</option><option value="line">눈금선</option><option value="ratio">숫자만 (1:N)</option></select>
@@ -2310,7 +2357,7 @@ function layerBounds(o){ try { const b = L.geoJSON(o.gj).getBounds(); return b.i
 const layerSymObj = o => ({ id: o.id, type: o.type, symbols: o.style.symbols });
 
 function buildPanelEmpty(){
-  if (!$('#layerList .lyr')) $('#layerList').insertAdjacentHTML('beforeend', '<p class="hint">아직 레이어가 없습니다.<br>· 위 <b>＋ 파일</b>로 SHP·DXF를 올리거나<br>· <b>＋ 새 레이어</b>로 직접 그리거나<br>· ② 주제도에서 이름을 두 번 클릭(또는 지도 우클릭 → 레이어로 추가)하세요.</p>');
+  if (!$('#layerList .lyr') && !$('#layerList .dlyr')) $('#layerList').insertAdjacentHTML('beforeend', '<p class="hint">아직 레이어가 없습니다.<br>· 위 <b>＋ 파일</b>로 SHP·DXF를 올리거나<br>· <b>＋ 새 레이어</b>로 직접 그리거나<br>· 오른쪽 🗂 주제도 창에서 이름을 두 번 클릭(또는 지도 우클릭 → 레이어로 추가)하세요.</p>');
 }
 let lastSelId = null;
 /* 스타일 복사·붙여넣기 (이 PC 브라우저에 기억 → 다른 작업 파일에서도 붙여넣기 가능) */
@@ -2402,7 +2449,7 @@ function layerRow(o, list){
         <input type="checkbox" class="selcb" ${o._sel ? 'checked' : ''} title="선택 (Shift+클릭: 범위 선택, Delete 키: 삭제)">
         <button class="eye ${o.visible ? 'on' : ''}" data-k="visible" title="보이기 / 숨기기">${o.visible ? '👁' : '—'}</button>
         <span class="sym">${legendSym(layerSymObj(o), 'P')}</span>
-        ${o.src ? `<span class="badge src" title="② 주제도에서 잡은 레이어 · ${esc(SRC_NAME[o.src.kind] || '')}${o.src.code ? ' ' + esc(o.src.code) : ''}">${esc(SRC_NAME[o.src.kind] || '주제도')}</span>` : ''}
+        ${o.src ? `<span class="badge src" title="오른쪽 🗂 주제도 창에서 잡은 레이어 · ${esc(SRC_NAME[o.src.kind] || '')}${o.src.code ? ' ' + esc(o.src.code) : ''}">${esc(SRC_NAME[o.src.kind] || '주제도')}</span>` : ''}
         <input class="nm" data-k="name" value="${esc(o.name)}" title="레이어 이름">
         <button data-a="up" title="위로">▲</button><button data-a="down" title="아래로">▼</button>
         ${o.src ? '' : `<button data-a="sketch" class="sk ${sketch && sketch.o === o ? 'on' : ''}" title="이 레이어에 직접 그리기 (${({ point: '점', line: '선', polygon: '면' })[o.type]})">✏</button>`}
@@ -2460,7 +2507,7 @@ function layerRow(o, list){
       else if (a === 'sketch'){ if (sketch && sketch.o === o) stopSketch(); else startSketch(o); return; }
       else if (a === 'zoom'){ const bd = layerBounds(o); if (bd) map.fitBounds(bd, { padding: [30, 30] }); return; }
       else if (a === 'del'){
-        if (!confirm(o.src ? `'${o.name}' 레이어를 지울까요? (② 주제도에서 다시 켤 수 있습니다)` : `'${o.name}' 레이어를 지울까요?`)) return;
+        if (!confirm(o.src ? `'${o.name}' 레이어를 지울까요? (오른쪽 🗂 주제도 창에서 다시 켤 수 있습니다)` : `'${o.name}' 레이어를 지울까요?`)) return;
         deleteLayers([o]); return;
       } else return;
       refreshOrder(); buildPanel(); renderLegendAll();
@@ -2506,6 +2553,7 @@ function buildPanel(){
     if (done.has(o.grp)) return; done.add(o.grp);
     box.appendChild(groupBox(grpById(o.grp), list.filter(x => x.grp === o.grp), list));
   });
+  try { renderDrawLyrPanel(box); } catch(e){}
   buildPanelEmpty();
   updateSelHL();
 }
@@ -3130,17 +3178,17 @@ const DRAW_PRE = {
   arrow:  { color: '#e60012', w: 3, dash: 'solid', start: 'none', end: 'arrow', cap: 14, halo: true },
   line:   { color: '#e60012', w: 2.5, dash: 'solid', start: 'none', end: 'none', cap: 12, halo: false }
 };
-$('#dTWeight').innerHTML = opts(WEIGHTS, 700); $('#dTFont').innerHTML = fontOptions('Malgun Gothic');
-const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', capS: 0, capE: 0, lyr: '', tSize: 15, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true };
+$('#dTType').innerHTML = opts(ANN_TYPES, 'text'); $('#dTWeight').innerHTML = opts(WEIGHTS, 700); $('#dTFont').innerHTML = fontOptions('Malgun Gothic');
+const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, lyr: '', tSize: 15, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true, tType: 'text' };
 Object.keys(DRAW_PRE).forEach(k => { DRAW_PRE[k] = Object.assign({}, DRAW_TXT, DRAW_PRE[k], { tColor: DRAW_PRE[k].color }); });
 const draws = []; let drawSeq = 0, selDraw = null, drawing = null;
 let drawDraft = Object.assign({}, DRAW_PRE.dim);
 const drawGroup = L.layerGroup().addTo(map), vtxGroup = L.layerGroup().addTo(map);
-function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, capS: +$('#dCapS').value || 0, capE: +$('#dCapE').value || 0, halo: $('#dHalo').checked,
-  top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
+function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, barS: +$('#dBarS').value || 0, barE: +$('#dBarE').value || 0, halo: $('#dHalo').checked,
+  top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tType: $('#dTType').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
 function formFromDraw(d){ d = Object.assign({}, DRAW_TXT, d);
   $('#dColor').value = d.color; $('#dW').value = d.w; $('#dDash').value = d.dash; $('#dGapK').value = d.gapk || 1; $('#dStart').value = d.start; $('#dEnd').value = d.end; $('#dCap').value = d.cap; $('#dHalo').checked = !!d.halo;
-  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dCapS').value = d.capS || 0; $('#dCapE').value = d.capE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
+  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
 const drawLen = d => { let m = 0; for (let i = 1; i < d.pts.length; i++) m += map.distance(d.pts[i - 1], d.pts[i]); return m; };
 function fmtLen(m, unit, dec){
   unit = unit || 'auto'; if (unit === 'auto') unit = m >= 1000 ? 'km' : 'm';
@@ -3164,7 +3212,11 @@ function lineTextMarkers(d){
   const r = ang * Math.PI / 180, nx = Math.sin(r), ny = -Math.cos(r);   // 글자 기준 '위쪽' 방향
   [['top', 1], ['mid', 0], ['bot', -1]].forEach(([key, sgn]) => {
     const text = lenText(d[key], d).trim(); if (!text) return;
-    const st = Object.assign(tsDefaults('text'), { text, size: d.tSize, weight: d.tWeight, font: d.tFont, textColor: d.tColor, haloColor: '#ffffff', haloW: (d.tHalo || key === 'mid') ? 2 : 0, rotate: ang });
+    const ty = d.tType || 'text', filled = ['box', 'round', 'ridge', 'dot'].includes(ty);
+    const st = Object.assign(tsDefaults(ty), { text, size: d.tSize, weight: d.tWeight, font: d.tFont, rotate: ang },
+      ty === 'text' || ty === 'under' ? { textColor: d.tColor, borderColor: d.tColor, haloColor: '#ffffff', haloW: (d.tHalo || key === 'mid') ? 2 : 0 }
+        : filled ? (ty === 'dot' ? { textColor: d.tColor, bgColor: d.tColor, haloW: d.tHalo ? 1.5 : 0 } : { textColor: '#ffffff', bgColor: d.tColor, borderColor: d.tColor, haloW: 0 })
+        : { textColor: d.tColor, borderColor: d.tColor, haloW: 0 });
     const sz = measureLabel(Object.assign({}, st, { rotate: 0 })), dist = sgn ? d.w / 2 + 4 + sz[1] / 2 : 0;
     const c = map.containerPointToLatLng([mid.x + nx * dist * sgn, mid.y + ny * dist * sgn]);
     out.push(L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ann', html: annHtml(st), iconSize: null }) }));
@@ -3172,24 +3224,24 @@ function lineTextMarkers(d){
   return out;
 }
 /* 화면 픽셀 기준으로 끝 모양을 만들고 경위도로 되돌림 (확대·축소해도 크기 일정) */
-function capShapes(d, pts){
+function barShapes(d, pts){
   const P = pts.map(ll => map.latLngToContainerPoint(ll)), out = { trimS: 0, trimE: 0, shapes: [] };
   const mk = (tip, from, kind, size) => {
     const dx = tip.x - from.x, dy = tip.y - from.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, px = -uy, py = ux;
-    const L0 = +size || d.cap, hw = L0 * 0.42, C = (x, y) => map.containerPointToLatLng([x, y]);
+    const L0 = d.cap, hw = d.cap * 0.42, BH = (+size > 0 ? +size : d.cap * 1.6) / 2, C = (x, y) => map.containerPointToLatLng([x, y]);
     let trim = 0;
     if (kind === 'arrow' || kind === 'arrowbar'){
       out.shapes.push({ t: 'poly', ll: [C(tip.x, tip.y), C(tip.x - ux * L0 + px * hw, tip.y - uy * L0 + py * hw), C(tip.x - ux * L0 - px * hw, tip.y - uy * L0 - py * hw)] });
       trim = L0 * 0.8;
     }
     if (kind === 'open') out.shapes.push({ t: 'line', ll: [C(tip.x - ux * L0 + px * hw, tip.y - uy * L0 + py * hw), C(tip.x, tip.y), C(tip.x - ux * L0 - px * hw, tip.y - uy * L0 - py * hw)] });
-    if (kind === 'bar' || kind === 'arrowbar') out.shapes.push({ t: 'line', ll: [C(tip.x + px * L0 * 0.8, tip.y + py * L0 * 0.8), C(tip.x - px * L0 * 0.8, tip.y - py * L0 * 0.8)] });
+    if (kind === 'bar' || kind === 'arrowbar') out.shapes.push({ t: 'line', ll: [C(tip.x + px * BH, tip.y + py * BH), C(tip.x - px * BH, tip.y - py * BH)] });
     if (kind === 'dot') out.shapes.push({ t: 'dot', ll: C(tip.x, tip.y), r: L0 / 2 });
     return trim;
   };
   if (P.length >= 2){
-    out.trimS = mk(P[0], P[1], d.start, d.capS);
-    out.trimE = mk(P[P.length - 1], P[P.length - 2], d.end, d.capE);
+    out.trimS = mk(P[0], P[1], d.start, d.barS);
+    out.trimE = mk(P[P.length - 1], P[P.length - 2], d.end, d.barE);
   }
   /* 화살표 끝이 뾰족하게 보이도록 선 끝을 조금 줄임 */
   const trimmed = P.slice();
@@ -3202,7 +3254,7 @@ function renderDraw(d){
   if (d.group) drawGroup.removeLayer(d.group);
   const g = L.layerGroup(); d.group = g;
   if (!d.visible || !$('#drawShowAll').checked || d.pts.length < 2) return;
-  const c = capShapes(d, d.pts), da = dashArr(d.dash, d.w, d.gapk), dash = da ? da.join(' ') : null;
+  const c = barShapes(d, d.pts), da = dashArr(d.dash, d.w, d.gapk), dash = da ? da.join(' ') : null;
   const base = { renderer: drawRenderer, interactive: false, lineCap: 'butt', lineJoin: 'round' };
   if (d.halo){
     g.addLayer(L.polyline(c.line, Object.assign({}, base, { color: '#ffffff', weight: d.w + 4, opacity: 0.95 })));
@@ -3254,13 +3306,39 @@ function addDraw(d, skip){
   draws.push(d); renderDraw(d); if (!skip) buildDrawList(); return d;
 }
 const CAP_ICON = { none: '', arrow: '▶', open: '>', arrowbar: '▶|', bar: '|', dot: '●' };
+/* 오른쪽 레이어 창에 '선 레이어' 줄 만들기 */
+const dlyrOpen = new Set();
+function renderDrawLyrPanel(box){
+  box = box || $('#layerList'); if (!box) return;
+  box.querySelectorAll('.dlyr').forEach(x => x.remove());
+  const rev = draws.slice().reverse(), names = [...new Set(rev.map(d => d.lyr || ''))];
+  names.forEach(nm => {
+    const mem = rev.filter(d => (d.lyr || '') === nm), label = nm || '(레이어 없음)', open = dlyrOpen.has(nm);
+    const el = document.createElement('div'); el.className = 'dlyr'; el.style.cssText = 'border:1px solid #cfd8ea;border-radius:6px;margin:5px 0;background:#f7faff';
+    el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" ${mem.some(x => x.visible) ? 'checked' : ''} title="보이기/숨기기">
+      <span style="color:${esc(mem[0].color)};font-weight:700">╱</span><b class="dnm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="누르면 이 레이어의 선 목록 펴기/접기">${esc(label)}</b><small>선 ${mem.length}개</small>
+      <button data-a="zoom" title="이 레이어로 이동">◎</button><button data-a="ren" title="이름 바꾸기">✎</button><button data-a="del" title="삭제">✕</button></div>
+      <div class="dmem" style="display:${open ? 'block' : 'none'};padding:0 6px 5px 26px"></div>`;
+    const mb = el.querySelector('.dmem');
+    mem.forEach(d => { const k = rev.indexOf(d), r = document.createElement('div'); r.style.cssText = 'cursor:pointer;padding:2px 4px;border-radius:4px;font-size:12px;' + (d === selDraw ? 'background:#dbe7ff' : '');
+      r.textContent = '╱ ' + (d.top || d.mid || d.bot ? lenText(d.top || d.mid || d.bot, d).replace(/\|/g, ' ') : '선 ' + (draws.length - k)) + ' · 점 ' + d.pts.length + '개';
+      r.onclick = () => { selectDraw(d); map.fitBounds(L.latLngBounds(d.pts), { padding: [60, 60], maxZoom: map.getZoom() }); }; mb.appendChild(r); });
+    el.querySelector('input').onclick = e => { mem.forEach(x => { x.visible = e.target.checked; renderDraw(x); }); buildDrawList(); };
+    el.querySelector('.dnm').onclick = () => { if (dlyrOpen.has(nm)) dlyrOpen.delete(nm); else dlyrOpen.add(nm); renderDrawLyrPanel(); };
+    el.querySelector('[data-a="zoom"]').onclick = () => map.fitBounds(L.latLngBounds(mem.flatMap(x => x.pts)), { padding: [60, 60] });
+    el.querySelector('[data-a="ren"]').onclick = () => { const v = prompt('레이어 이름', nm); if (v != null && v.trim()){ if (dlyrOpen.delete(nm)) dlyrOpen.add(v.trim()); mem.forEach(x => x.lyr = v.trim()); buildDrawList(); } };
+    el.querySelector('[data-a="del"]').onclick = () => { if (confirm(`'${label}'의 선 ${mem.length}개를 모두 지울까요?`)){ mem.forEach(x => { if (x.group) drawGroup.removeLayer(x.group); draws.splice(draws.indexOf(x), 1); if (selDraw === x) selDraw = null; }); deselectDraw(); } };
+    box.appendChild(el);
+  });
+  if (names.length && box.querySelector('.hint')) box.querySelectorAll(':scope>p.hint').forEach(x => { if (/아직 레이어가 없습니다/.test(x.textContent)) x.remove(); });
+}
 function fillDrawLyr(){
   const sel = $('#dLyr'), cur = sel.value, names = [...new Set(draws.map(d => d.lyr).filter(Boolean))];
   sel.innerHTML = '<option value="">(새 레이어 만들기)</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}에 추가</option>`).join('');
   if (names.includes(cur)) sel.value = cur;
 }
 function buildDrawList(){
-  fillDrawLyr(); buildBufSrc();
+  fillDrawLyr(); buildBufSrc(); try { renderDrawLyrPanel(); } catch(e){}
   const box = $('#drawList'); box.innerHTML = '';
   $('#drawCount').textContent = draws.length ? `(${draws.length}개)` : '';
   const rev = draws.slice().reverse();
@@ -3285,8 +3363,8 @@ function buildDrawList(){
     });
   });
 }
-['#dColor', '#dDash', '#dStart', '#dEnd', '#dHalo', '#dTWeight', '#dTColor', '#dTFont', '#dTHalo', '#dTAlong', '#dLenU', '#dLenD'].forEach(s => $(s).addEventListener('change', onDrawForm));
-['#dGapK', '#dW', '#dCap', '#dCapS', '#dCapE', '#dTop', '#dMid', '#dBot', '#dTSize'].forEach(s => $(s).addEventListener('input', onDrawForm));
+['#dColor', '#dDash', '#dStart', '#dEnd', '#dHalo', '#dTWeight', '#dTColor', '#dTFont', '#dTHalo', '#dTAlong', '#dTType', '#dLenU', '#dLenD'].forEach(s => $(s).addEventListener('change', onDrawForm));
+['#dGapK', '#dW', '#dCap', '#dBarS', '#dBarE', '#dTop', '#dMid', '#dBot', '#dTSize'].forEach(s => $(s).addEventListener('input', onDrawForm));
 $('#dLen').onclick = () => {
   if (!selDraw){ alert('먼저 길이를 넣을 선을 눌러 선택해 주세요.'); return; }
   if (/\{길이\}/.test($('#dBot').value + $('#dTop').value)){ showToast('이미 {길이}가 들어 있습니다. 단위는 \'길이 단위\'에서 바꿉니다.'); return; }
@@ -4156,15 +4234,11 @@ async function loadProject(d){
 
 /* ================= 시트 ================= */
 function showSheet(n){
-  if (String(n) === '3') n = 1;   // 예전 '레이어' 시트 → 작업 시트
-  $$('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.sheet === String(n)));
-  $$('.sheet').forEach(el => el.hidden = el.id !== 'sheet' + n);
-  $('#side').scrollTop = 0; store.set('sheet', String(n));
-  setMapLock(String(n) === '4');
-  if (String(n) === '4' && typeof stopSketch === 'function') stopSketch();
+  n = String(n === '3' ? 1 : n);
+  if (n === '2') setThemeDock(true); else if (n === '4') showTool('size'); else showTool('file');
 }
 $$('#tabs .tab').forEach(b => b.onclick = () => showSheet(b.dataset.sheet));
-$('#goSheet1').onclick = () => showSheet(1);
+$('#goSheet1').onclick = () => setThemeDock(false);
 $$('.goLyr').forEach(b => b.onclick = () => setLyrWin(true));
 
 /* ================= 레이어 창 (오른쪽에 붙은 패널, 포토샵처럼) ================= */
@@ -4172,7 +4246,7 @@ const dockOn = () => !$('#lyrDock').classList.contains('off');
 function setLyrWin(on){
   $('#lyrDock').classList.toggle('off', !on);
   /* 레이어 창이 열려 있으면 파일·되돌리기 도구는 창 맨 위에, 닫혀 있으면 지도 오른쪽 위에 */
-  if (on) $('#lyrDock').insertBefore($('#workbar'), $('#lyrDock .wh')); else $('#work').appendChild($('#workbar')); $('#btnLyrWin').classList.toggle('on', on);
+  $('#btnLyrWin').classList.toggle('on', on);
   store.set('lyrDock', on ? '1' : '0');
   requestAnimationFrame(layoutFrame);
 }
@@ -4293,7 +4367,7 @@ map.on('click', e => {
 /* ================= 직접 그리는 레이어 (면 · 선 · 점) ================= */
 let sketch = null;
 function startSketch(o){
-  if (mapLocked){ alert('③ 출력 시트에서는 그릴 수 없습니다. ① 작업 시트로 가 주세요.'); return; }
+  if (mapLocked){ alert('도면 크기·넣을 요소·저장 도구가 열려 있는 동안에는 그릴 수 없습니다. 위 도구줄에서 다른 도구를 눌러 그 창을 닫아 주세요.'); return; }
   if (sketch) stopSketch();
   if (drawing) setDrawing(false);
   if (placing) setPlacing(false);
@@ -4550,7 +4624,7 @@ document.addEventListener('keydown', e => {
 }, true);
 
 /* ================= 시작 ================= */
-showSheet(store.get('sheet', '1'));
+setMapLock(false);
 buildPanel();
 updateKeyState();
 buildDrawList();
@@ -5339,7 +5413,7 @@ buildGimsList();
     const d = L.DomUtil.create('div', 'leaflet-bar'); d.setAttribute('data-html2canvas-ignore', 'true');
     const a = L.DomUtil.create('a', '', d); a.href = '#'; a.title = '거리·면적 재기 (클릭으로 점 추가 · 더블클릭 또는 Enter로 마무리 · Esc 끝내기)'; a.innerHTML = '📏'; a.style.cssText = 'font-size:16px;line-height:30px;text-align:center;width:30px;height:30px;display:block';
     L.DomEvent.disableClickPropagation(d); L.DomEvent.on(a, 'click', e => { L.DomEvent.preventDefault(e); toggle(); }); a._b = true; ctl.btn = a; return d; } });
-  const ctl = new Ctl(); ctl.addTo(map);
+  const ctl = new Ctl(); ctl.addTo(map); ctl.getContainer().style.display = 'none';
   const fmt = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 2 : 3) + ' km' : m.toFixed(1) + ' m';
   function seg(){ let t = 0; for (let i = 1; i < pts.length; i++) t += map.distance(pts[i - 1], pts[i]); return t; }
   function draw(cur){
@@ -5359,7 +5433,7 @@ buildGimsList();
   }
   function clear(){ pts = []; grp.clearLayers(); line = poly = null; box.style.display = 'none'; }
   function toggle(){
-    on = !on; window._measuring = on; ctl.btn.style.background = on ? '#ffe3e3' : '';
+    on = !on; window._measuring = on; ctl.btn.style.background = on ? '#ffe3e3' : ''; { const tb = document.getElementById('tbMeasure'); if (tb) tb.classList.toggle('on', on); }
     map.getContainer().style.cursor = on ? 'crosshair' : '';
     if (on){ clear(); map.doubleClickZoom.disable(); box.innerHTML = '지도를 클릭해 점을 찍으세요.'; box.style.display = 'block'; showToast('📏 지도를 클릭해 점을 찍으세요. 더블클릭 또는 Enter로 마무리.'); }
     else { map.doubleClickZoom.enable(); clear(); }
@@ -5367,7 +5441,8 @@ buildGimsList();
   map.on('click', e => { if (!on) return; pts.push(e.latlng); pts.forEach((p, i) => { grp.addLayer(L.circleMarker(p, { radius: 3, color: '#e03131', fillOpacity: 1, interactive: false })); }); draw(null); });
   map.on('mousemove', e => { if (on && pts.length) draw(e.latlng); });
   map.on('dblclick', e => { if (!on) return; if (pts.length) pts.pop(); draw(null); finish(); });
-  function finish(){ on = false; window._measuring = false; ctl.btn.style.background = ''; map.getContainer().style.cursor = ''; setTimeout(() => map.doubleClickZoom.enable(), 300); draw(null); }
+  function finish(){ on = false; window._measuring = false; { const tb = document.getElementById('tbMeasure'); if (tb) tb.classList.remove('on'); } ctl.btn.style.background = ''; map.getContainer().style.cursor = ''; setTimeout(() => map.doubleClickZoom.enable(), 300); draw(null); }
+  window.measToggle = toggle;
   document.addEventListener('keydown', e => { if (!on && !pts.length) return; if (e.key === 'Enter' && on){ finish(); } else if (e.key === 'Escape'){ if (on) toggle(); else clear(); } });
 })();
 
@@ -5544,7 +5619,7 @@ document.addEventListener('dblclick', e => {
   }, $('#drawStart'));
   /* 삽입한 글자·선을 레이어 창 맨 위에 한 줄씩 */
   const host = document.createElement('div'); host.id = 'insRows'; $('#layerList').before(host);
-  const goSec = t => { showSheet && showSheet(1); const h = sec(t); if (h){ const sc = h.parentElement; sc._fold && sc._fold(false); h.scrollIntoView({ block: 'start' }); } };
+  const goSec = t => { const h = sec(t); if (h){ const sc = h.parentElement; window.openToolFor && openToolFor(sc); h.scrollIntoView({ block: 'start' }); } };
   function build(){
     host.innerHTML = '';
     const row = (name, n, chk, t) => {
@@ -5584,6 +5659,97 @@ document.addEventListener('dblclick', e => {
       msg.textContent = `${def[1]}: ${gj.features.length}개를 올렸습니다 (레이어 창에서 확인).`;
     } catch(err){ msg.textContent = '파일을 읽지 못했습니다: ' + err.message; }
   };
+})();
+
+/* ================= v3.0 화면 배치 (QGIS식) ================= */
+(function layoutV3(){
+  const body = document.body, side = $('#side'), work = $('#work'), dock = $('#lyrDock');
+  /* 맨 위 도구줄 */
+  const top = document.createElement('div'); top.id = 'topbar';
+  const h1 = side.querySelector(':scope>h1'), brand = h1.querySelector('div');
+  const r1 = document.createElement('div'); r1.id = 'tbRow1';
+  const br = document.createElement('div'); br.id = 'tbBrand'; br.innerHTML = brand.innerHTML; r1.appendChild(br);
+  r1.appendChild($('#workbar'));
+  const rt = document.createElement('div'); rt.style.cssText = 'display:flex;gap:6px;margin-left:auto';
+  const bTheme = document.createElement('button'); bTheme.id = 'tbTheme'; bTheme.className = 'hbtn'; bTheme.textContent = '🗂 주제도'; bTheme.title = '주제도 창 열기/닫기 (오른쪽)';
+  rt.append(bTheme); if ($('#helpTgl')) rt.append($('#helpTgl')); rt.append($('#openSettings')); r1.appendChild(rt); top.appendChild(r1);
+  const r2 = document.createElement('div'); r2.id = 'tbRow2'; top.appendChild(r2);
+  const TOOLS = [
+    ['bg', '🗺 배경지도', '배경지도 고르기', '배경지도'],
+    ['file', '📁 파일·주소점', 'SHP·DXF 올리기, 주소로 점 찍기', '레이어 올리기'],
+    ['|'],
+    ['meas', '📏 거리재기', '지도에서 거리·면적 재기'],
+    ['text', '🔤 글자 삽입', '글자 넣기', '글자 삽입'],
+    ['line', '↗ 선·화살표', '선·화살표 그리기', '선 · 화살표'],
+    ['buf', '⭕ 버퍼', '버퍼·대상지역 설정', '버퍼'],
+    ['legend', '📋 범례', '범례 설정', '범례'],
+    ['rot', '🧭 지도 회전', '지도 회전', '지도 회전'],
+    ['|'],
+    ['size', '📐 도면 크기', '용지 크기·해상도', '도면 크기'],
+    ['items', '🧩 넣을 요소', '제목·키맵·방위·축척 등', '넣을 요소'],
+    ['save', '🖼 JPEG·PDF 저장', '그림·PDF로 내보내기', '3. 저장']
+  ];
+  const secOf = key => { const t = TOOLS.find(x => x[0] === key); if (!t || !t[3]) return []; return $$('#side .sec').filter(sc => { const h = sc.querySelector(':scope>h2'); return h && h.textContent.includes(t[3]); }); };
+  TOOLS.forEach(t => {
+    if (t[0] === '|'){ const sp = document.createElement('span'); sp.className = 'sep'; r2.appendChild(sp); return; }
+    const b = document.createElement('button'); b.type = 'button'; b.id = t[0] === 'meas' ? 'tbMeasure' : 'tb_' + t[0]; b.dataset.tool = t[0]; b.textContent = t[1]; b.title = t[2];
+    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else showTool(b.dataset.tool); };
+    r2.appendChild(b);
+  });
+  /* 열기 / 저장 / 도움말 등 기존 버튼은 그대로 쓰고, 도움말·설정 글자 색 */
+  /* 가운데 칸 */
+  const cols = document.createElement('div'); cols.id = 'cols';
+  body.insertBefore(top, side); body.insertBefore(cols, side);
+  cols.append(side, work);
+  /* 왼쪽: 레이어 + 도구창 */
+  side.insertBefore(dock, side.firstChild); dock.classList.remove('off');
+  const vs = document.createElement('div'); vs.id = 'vSplit'; vs.hidden = true;
+  const tp = document.createElement('div'); tp.id = 'toolPane'; tp.hidden = true;
+  tp.innerHTML = '<div id="toolHead"><span id="toolTitle"></span><button id="toolClose" title="도구창 닫기">✕</button></div><div id="toolBody"></div>';
+  side.append(vs, tp);
+  const tb = tp.querySelector('#toolBody'); ['sheet1', 'sheet4'].forEach(id => tb.appendChild($('#' + id)));
+  $('#sheet1').hidden = false; $('#sheet4').hidden = false;
+  /* 오른쪽: 주제도 */
+  const td = document.createElement('div'); td.id = 'themeDock';
+  td.innerHTML = '<div id="themeGrip"></div><div class="wh2"><span>🗂 주제도</span><button id="themeClose" title="닫기">✕</button></div><div id="themeBody"></div>';
+  cols.appendChild(td); $('#themeBody').appendChild($('#sheet2')); $('#sheet2').hidden = false;
+  const hd = document.createElement('button'); hd.id = 'themeHandle'; hd.type = 'button'; hd.textContent = '‹'; hd.title = '주제도 열기/닫기'; work.appendChild(hd);
+  /* 접기 표시 없애기 */
+  $$('.sec.folded').forEach(x => x.classList.remove('folded'));
+  /* 도구 열기 */
+  let cur = '';
+  window.showTool = function(key){
+    if (cur === key){ cur = ''; } else cur = key;
+    const secs = cur ? secOf(cur) : [];
+    $$('#toolBody .sec').forEach(sc => sc.classList.toggle('tshow', secs.includes(sc)));
+    tp.hidden = vs.hidden = !cur;
+    $$('#tbRow2 button').forEach(b => { if (b.dataset.tool !== 'meas') b.classList.toggle('on', b.dataset.tool === cur); });
+    if (cur){ const t = TOOLS.find(x => x[0] === cur); $('#toolTitle').textContent = t[1]; $('#toolBody').scrollTop = 0; }
+    const lk = ['size', 'items', 'save'].includes(cur); setMapLock(lk);
+    if (lk && typeof stopSketch === 'function') stopSketch();
+    requestAnimationFrame(layoutFrame);
+  };
+  window.openToolFor = sc => { const t = TOOLS.find(x => x[3] && secOf(x[0]).includes(sc)); if (t && cur !== t[0]) showTool(t[0]); };
+  $('#toolClose').onclick = () => { if (cur) showTool(cur); };
+  /* 주제도 창 */
+  window.setThemeDock = function(on){
+    if (on == null) on = !td.classList.contains('open');
+    td.classList.toggle('open', on); bTheme.classList.toggle('on', on); hd.textContent = on ? '›' : '‹';
+    store.set('themeDock', on ? '1' : '0'); requestAnimationFrame(layoutFrame);
+  };
+  bTheme.onclick = () => setThemeDock(); hd.onclick = () => setThemeDock(); $('#themeClose').onclick = () => setThemeDock(false);
+  setThemeDock(store.get('themeDock', '0') === '1');
+  /* 끌어서 크기 조절 */
+  const drag = (el, fn, done) => { let on = false; el.addEventListener('mousedown', e => { on = true; e.preventDefault(); document.body.style.userSelect = 'none'; });
+    document.addEventListener('mousemove', e => { if (on) fn(e); }); document.addEventListener('mouseup', () => { if (on){ on = false; document.body.style.userSelect = ''; done && done(); layoutFrame(); } }); };
+  const sg = document.createElement('div'); sg.id = 'sideGrip'; side.appendChild(sg);
+  const w0 = +store.get('sideW', '0'); if (w0) side.style.width = w0 + 'px';
+  drag(sg, e => { side.style.width = Math.max(300, Math.min(700, e.clientX - side.getBoundingClientRect().left)) + 'px'; }, () => store.set('sideW', String(side.offsetWidth)));
+  drag($('#themeGrip'), e => { td.style.width = Math.max(300, Math.min(700, td.getBoundingClientRect().right - e.clientX)) + 'px'; });
+  const h0 = +store.get('toolH', '0'); if (h0) tp.style.flex = '0 0 ' + h0 + 'px';
+  drag(vs, e => { const r = side.getBoundingClientRect(); tp.style.flex = '0 0 ' + Math.max(100, Math.min(r.height - 140, r.bottom - e.clientY)) + 'px'; }, () => store.set('toolH', String(tp.offsetHeight)));
+  if (window.ResizeObserver) new ResizeObserver(() => layoutFrame()).observe(work);
+  layoutFrame();
 })();
 </script>
 </body>
