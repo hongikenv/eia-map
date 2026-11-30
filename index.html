@@ -357,7 +357,7 @@ body .hlp{display:none!important}
 </head>
 <body>
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.12.5</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v2.13.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -376,6 +376,11 @@ body .hlp{display:none!important}
     <div class="row"><label>SHP 글자 인코딩</label>
       <select id="encSel"><option value="auto">자동 판별</option><option value="euc-kr">EUC-KR (CP949)</option><option value="utf-8">UTF-8</option></select></div>
     <p class="hint">· SHP는 zip으로 묶거나 shp/dbf/prj를 함께 선택하세요. · DWG는 DXF로 저장해서 올려주세요. · 올린 레이어는 <b>오른쪽 레이어 창</b>에 들어가고, 거기서 순서·색·선·이름 표시를 정합니다. 레이어 창에서 <b>＋ 새 레이어</b>로 직접 그릴 수도 있습니다.</p>
+    <details class="addrbox"><summary>주소로 점 찍기</summary>
+      <textarea id="addrIn" rows="4" style="width:100%;box-sizing:border-box" placeholder="주소를 한 줄에 하나씩 넣으세요 (여러 줄 붙여넣기 가능)&#10;이름을 붙이려면 '이름[탭 또는 쉼표]주소' 형태로 (엑셀 두 칸 복사)"></textarea>
+      <div class="row"><select id="addrType"><option value="auto">도로명·지번 자동</option><option value="road">도로명주소</option><option value="parcel">지번주소</option></select><button id="addrGo" class="pri">점 찍기</button><span class="hint" id="addrMsg"></span></div>
+      <p class="hint">브이월드 주소 검색을 씁니다(브이월드 키 필요). 찍은 점은 '주소 점' 레이어에 계속 쌓이고, 이름 글씨는 입력한 주소(또는 이름)입니다.</p>
+    </details>
     <div class="row"><button class="goLyr">🗂 레이어 창 열기</button></div>
   </div>
 
@@ -5070,6 +5075,44 @@ $('#ilAdd').onclick = () => {
   renderInsetLabels(); buildInsetLbList(); schedCheckpoint();
 };
 renderInsetLabels(); buildInsetLbList();
+
+/* ================= 주소로 점 찍기 (브이월드 주소 검색) ================= */
+async function addrCoord(addr, type){
+  const url = 'https://api.vworld.kr/req/address?service=address&request=getcoord&version=2.0&crs=epsg:4326&refine=true&simple=false&format=json'
+    + `&type=${type}&address=${encodeURIComponent(addr)}&key=${encodeURIComponent(getKey())}`;
+  const d = await Promise.race([jsonp(url), sleep(10000).then(() => { throw new Error('응답 시간 초과'); })]), r = d && d.response;
+  if (!r) throw new Error('응답 없음');
+  if (r.status === 'NOT_FOUND') return null;
+  if (r.status !== 'OK') throw new Error((r.error && (r.error.text || r.error.code)) || r.status);
+  const pt = r.result && r.result.point; if (!pt) return null;
+  return { lng: +pt.x, lat: +pt.y, text: (r.refined && r.refined.text) || (r.result.refined && r.result.refined.text) || addr };
+}
+$('#addrGo').onclick = async () => {
+  const msg = $('#addrMsg'), lines = $('#addrIn').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  if (!lines.length){ msg.textContent = '주소를 넣어주세요.'; return; }
+  if (!getKey()){ msg.textContent = '브이월드 키가 필요합니다. ⚙ 설정에서 넣어주세요.'; return; }
+  const mode = $('#addrType').value, ok = [], bad = []; $('#addrGo').disabled = true;
+  for (let i = 0; i < lines.length; i++){
+    msg.textContent = `찾는 중… ${i + 1}/${lines.length}`;
+    let name = '', addr = lines[i];
+    const m = lines[i].split(/\t|,(?=[^,]*$)/); if (m.length >= 2 && m[1].trim()){ name = m[0].trim(); addr = m[1].trim(); }
+    try {
+      let r = null;
+      for (const t of (mode === 'auto' ? ['road', 'parcel'] : [mode])){ r = await addrCoord(addr, t); if (r) break; }
+      if (r) ok.push({ r, name: name || addr, addr: r.text }); else bad.push(lines[i]);
+    } catch(e){ bad.push(lines[i] + ' (' + e.message + ')'); if (/key|인증|도메인/i.test(e.message)) break; }
+  }
+  $('#addrGo').disabled = false;
+  if (ok.length){
+    let o = layers.find(x => !x.src && x.name === '주소 점');
+    if (!o){ o = addLayer('주소 점', { type: 'FeatureCollection', features: [] }, { type: 'point', quiet: true }); o.style.label.field = '이름'; }
+    ok.forEach(x => o.gj.features.push({ type: 'Feature', properties: { 이름: x.name, 주소: x.addr }, geometry: { type: 'Point', coordinates: [x.r.lng, x.r.lat] } }));
+    renderLayer(o); refreshOrder(); buildPanel(); renderLegendAll();
+    const bb = L.latLngBounds(ok.map(x => [x.r.lat, x.r.lng])); map.fitBounds(bb.pad(0.3), { maxZoom: 17 });
+  }
+  msg.textContent = `${ok.length}개 찍었습니다.` + (bad.length ? ` 찾지 못함 ${bad.length}개: ${bad.join(' / ')}` : '');
+  if (!bad.length && ok.length) $('#addrIn').value = '';
+};
 
 buildLcList();
 
