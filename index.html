@@ -412,7 +412,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.4.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.5.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -477,7 +477,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <label>끝점 끝</label><select id="dEnd"></select>
       <label>끝 모양 크기</label><span><input type="number" id="dCap" value="12" min="4" max="60">px <small class="hint">(양쪽 기본)</small></span>
       <label>시작 막대 길이</label><span><input type="number" id="dBarS" value="0" min="0" max="300">px <small class="hint">막대( | )만 길어집니다 · 0 = 기본</small></span>
-      <label>막대 기준점</label><span id="dBarAWrap" style="display:inline-grid;grid-template-columns:repeat(3,22px);gap:2px;vertical-align:middle" title="포토샵의 기준점처럼: 고른 점은 고정되고 막대가 반대쪽으로 늘어납니다"></span><small class="hint"> 고정할 점 (선 진행 방향 기준 왼쪽·가운데·오른쪽)</small><input type="hidden" id="dBarA" value="c">
+      <label>막대 기준점</label><span id="dBarAWrap" style="display:inline-grid;grid-template-columns:repeat(3,22px);gap:2px;vertical-align:middle" title="포토샵의 기준점처럼: 고른 점은 고정되고 막대가 반대쪽으로 늘어납니다"></span><small class="hint"> 고정할 점 (막대가 늘어날 방향: 위 / 양쪽 / 아래)</small><input type="hidden" id="dBarA" value="c">
       <label>끝 막대 길이</label><span><input type="number" id="dBarE" value="0" min="0" max="300">px <small class="hint">0 = 기본</small></span>
       <label>흰 테두리</label><label><input type="checkbox" id="dHalo"> 선 둘레에 흰 테두리</label>
       <label>선 위 글자</label><input type="text" id="dTop" placeholder="예: 2공구(T/K)   (| 는 줄바꿈)">
@@ -639,7 +639,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   <div class="sheet" id="sheet4" hidden>
   <div class="sec">
     <div class="lockbox">
-      <b>🔒 도면 크기·출력요소·저장 도구를 열어 두면 지도가 고정됩니다</b>
+      <b>🔒 도면 크기·출력·저장 도구를 열어 두면 지도가 고정됩니다</b>
       <div class="row">출력 축척 1 : <input type="number" id="fixN" step="1000" min="100" style="width:100px"><button id="fixBtn">적용</button></div>
       <p class="hint">용지 크기·여백을 바꿔도 축척은 그대로이고, 도면에 담기는 범위만 넓어지거나 좁아집니다. 지도 위치를 옮기거나 확대하려면 ① 작업 시트로 가세요.</p>
     </div>
@@ -664,7 +664,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   </div>
 
   <div class="sec">
-    <h2>2. 출력요소</h2>
+    <h2>2. 출력</h2>
     <div class="row">
       <label><input type="checkbox" class="tg" data-t="legend" checked>범례</label>
       <label><input type="checkbox" class="tg" data-t="scale" checked>축척</label>
@@ -774,7 +774,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   <div id="dockGrip" title="끌어서 폭 조절"></div>
   <div class="wh">🗂 레이어 <small id="lyrWinN" style="font-weight:400;opacity:.8"></small>
     <span class="wbtns"><span class="newwrap"><button id="lyrNew" title="빈 레이어를 만들어 직접 그리기">＋ 새 레이어</button>
-      <span id="lyrNewMenu" hidden style="min-width:260px"><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="dline">╱ 선 (구간선·지시선·화살표·글자)</button><button data-nt="point">● 점 (지점)</button></span></span>
+      <span id="lyrNewMenu" hidden><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="line">╱ 선 (버퍼·속성 가능)</button><button data-nt="point">● 점 (지점)</button></span></span>
     <button id="lyrWinUp" title="SHP·DXF·GeoJSON 파일 올리기">＋ 파일</button><button id="lyrWinClose" title="레이어 창 닫기">✕</button></span></div>
   <div class="wb"><div id="layerList"></div>
     <p class="hint" style="margin-top:8px">· 줄을 잡고 <b>위아래로 끌어</b> 순서 바꾸기 (위쪽이 지도 위에 그려짐) · 📁 그룹 위에 놓으면 그룹 안으로<br>
@@ -1130,7 +1130,7 @@ const cfg = {
   north: { style: 'compass', size: 64, stroke: '#000000', fill: '#000000', light: '#ffffff', sw: 1, halo: 0, haloColor: '#ffffff',
     nShow: true, nSize: 15, nFont: 'Arial', nColor: '#000000', frame: 'none', bgColor: '#ffffff', bgOp: 0 },
   title: { font: 'Malgun Gothic', size: 20, weight: 700, color: '#222222', frame: 'single', bgColor: '#ffffff', bgOp: 100 },
-  inset: { lyr: false, view: null, frame: 'single', mode: 'auto', img: '', size: 150, labels: [], showTitle: false, titleText: 'KEY MAP', titleSize: 11, titleColor: '#ffffff', titleBg: '#444444', titleBorder: true },
+  inset: { lyr: true, view: null, frame: 'single', mode: 'auto', img: '', size: 150, labels: [], showTitle: false, titleText: 'KEY MAP', titleSize: 11, titleColor: '#ffffff', titleBg: '#444444', titleBorder: true },
   doguk: { style: 'double', width: 5 },
   paper: { w: 297, h: 420, margin: 10, dpi: 200 },
   map: { bearing: 0 }
@@ -2200,7 +2200,10 @@ function edgeLatLng(g, pos){
   }));
   return best ? L.latLng(best.c[1], best.c[0]) : null;
 }
-function renderLayer(o){
+let kmTimer = 0;
+function kmSoon(){ clearTimeout(kmTimer); kmTimer = setTimeout(() => window.kmRefresh && window.kmRefresh(), 250); }
+function renderLayer(o){ kmSoon(); return renderLayer0(o); }
+function renderLayer0(o){
   if (o.group) map.removeLayer(o.group);
   if (o.src && o.src.kind === 'ecobank'){ o.group = L.layerGroup(); return; }   // 이전 버전(그림 방식) 자료는 표시하지 않음
   if (o.src && o.src.kind === 'lc' && o.src.arcgis){
@@ -2993,11 +2996,18 @@ let insetMap = null, insetRect = null, insetBase = null, insetOv = null;
 const ovSig = {};
 function kmOverlay(grp, k){
   const vis = cfg.inset.lyr ? layers.filter(o => o.visible && isLyr(o) && o.gj && o.gj.features.length) : [];
-  const sig = vis.map(o => o.id + ':' + o.gj.features.length).join(',');
+  const sig = vis.map(o => o.id + ':' + o.gj.features.length + JSON.stringify(o.style && o.style.symbols || '')).join('|');
   if (ovSig[k] === sig) return; ovSig[k] = sig; grp.clearLayers();
-  vis.forEach(o => grp.addLayer(L.geoJSON({ type: 'FeatureCollection', features: o.gj.features.slice(0, 2000) }, { interactive: false,
-    style: { color: '#d62828', weight: 1, fillColor: '#ff6b6b', fillOpacity: 0.5 },
-    pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 3, color: '#d62828', weight: 1, fillOpacity: 1, interactive: false }) })));
+  vis.forEach(o => {
+    const fc = { type: 'FeatureCollection', features: o.gj.features.slice(0, 2000) }, syms = (o.style && o.style.symbols) || [];
+    (syms.length ? syms : [{ k: 'stroke', color: '#d62828', w: 1 }]).forEach(y => {
+      if (y.visible === false || y.show === false) return;
+      const op = (y.op == null ? 100 : y.op) / 100;
+      if (y.k === 'fill') grp.addLayer(L.geoJSON(fc, { interactive: false, style: { stroke: false, fillColor: y.color, fillOpacity: op }, pointToLayer: () => L.circleMarker([0, 0], { radius: 0, opacity: 0, fillOpacity: 0, interactive: false }) }));
+      else if (y.k === 'stroke') grp.addLayer(L.geoJSON(fc, { interactive: false, style: { fill: false, color: y.color, weight: Math.max(0.6, (+y.w || 1) * 0.7), opacity: op }, pointToLayer: () => L.circleMarker([0, 0], { radius: 0, opacity: 0, fillOpacity: 0, interactive: false }) }));
+      else if (y.k === 'marker') grp.addLayer(L.geoJSON(fc, { interactive: false, style: { stroke: false, fill: false }, pointToLayer: (f, ll) => L.circleMarker(ll, { radius: Math.max(2, (+y.size || 8) * 0.4), color: y.stroke || '#333', weight: 0.8, fillColor: y.fill || y.color || '#d62828', fillOpacity: 1, interactive: false }) }));
+    });
+  });
 }
 function updateInset(rebuildBase){
   if ($('#inset').style.display === 'none') return;
@@ -3250,14 +3260,14 @@ let drawDraft = Object.assign({}, DRAW_PRE.dim);
 const drawGroup = L.layerGroup().addTo(map), vtxGroup = L.layerGroup().addTo(map);
 function paintBarA(){
   const w = $('#dBarAWrap'); if (!w) return; const cur = $('#dBarA').value || 'c';
-  w.innerHTML = [['l', '◀'], ['c', '●'], ['r', '▶']].map(([k, t]) => `<button type="button" data-a="${k}" style="padding:2px 0;${cur === k ? 'background:#1d3b2a;color:#fff' : ''}" title="${k === 'l' ? '왼쪽 점 고정 → 오른쪽으로 늘어남' : k === 'r' ? '오른쪽 점 고정 → 왼쪽으로 늘어남' : '가운데 고정 → 양쪽으로 늘어남'}">${t}</button>`).join('');
+  w.innerHTML = [['u', '▲'], ['c', '●'], ['d', '▼']].map(([k, t]) => `<button type="button" data-a="${k}" style="padding:2px 0;${cur === k ? 'background:#1d3b2a;color:#fff' : ''}" title="${k === 'u' ? '위쪽으로만 늘어남 (선이 세로면 왼쪽)' : k === 'd' ? '아래쪽으로만 늘어남 (선이 세로면 오른쪽)' : '선 위치 기준 위·아래 양쪽으로 늘어남'}">${t}</button>`).join('');
   w.querySelectorAll('button').forEach(b => b.onclick = () => { $('#dBarA').value = b.dataset.a; paintBarA(); onDrawForm(); });
 }
 function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, barA: $('#dBarA').value || 'c', barS: +$('#dBarS').value || 0, barE: +$('#dBarE').value || 0, halo: $('#dHalo').checked,
   top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tType: $('#dTType').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
 function formFromDraw(d){ d = Object.assign({}, DRAW_TXT, d);
   $('#dColor').value = d.color; $('#dW').value = d.w; $('#dDash').value = d.dash; $('#dGapK').value = d.gapk || 1; $('#dStart').value = d.start; $('#dEnd').value = d.end; $('#dCap').value = d.cap; $('#dHalo').checked = !!d.halo;
-  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = d.barA || 'c'; paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
+  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = ({ l: 'u', r: 'd' })[d.barA] || d.barA || 'c'; paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
 const drawLen = d => { let m = 0; for (let i = 1; i < d.pts.length; i++) m += map.distance(d.pts[i - 1], d.pts[i]); return m; };
 function fmtLen(m, unit, dec){
   unit = unit || 'auto'; if (unit === 'auto') unit = m >= 1000 ? 'km' : 'm';
@@ -3297,14 +3307,16 @@ function barShapes(d, pts){
   const P = pts.map(ll => map.latLngToContainerPoint(ll)), out = { trimS: 0, trimE: 0, shapes: [] };
   const mk = (tip, from, kind, size) => {
     const dx = tip.x - from.x, dy = tip.y - from.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, px = -uy, py = ux;
-    const L0 = d.cap, hw = d.cap * 0.42, BF = (+size > 0 ? +size : d.cap * 1.6), BH = BF / 2, BA = d.barA || 'c', C = (x, y) => map.containerPointToLatLng([x, y]);
+    const L0 = d.cap, hw = d.cap * 0.42, BF = (+size > 0 ? +size : d.cap * 1.6), BH = BF / 2, BA = ({ l: 'u', r: 'd' })[d.barA] || d.barA || 'c', C = (x, y) => map.containerPointToLatLng([x, y]);
     let trim = 0;
     if (kind === 'arrow' || kind === 'arrowbar'){
       out.shapes.push({ t: 'poly', ll: [C(tip.x, tip.y), C(tip.x - ux * L0 + px * hw, tip.y - uy * L0 + py * hw), C(tip.x - ux * L0 - px * hw, tip.y - uy * L0 - py * hw)] });
       trim = L0 * 0.8;
     }
     if (kind === 'open') out.shapes.push({ t: 'line', ll: [C(tip.x - ux * L0 + px * hw, tip.y - uy * L0 + py * hw), C(tip.x, tip.y), C(tip.x - ux * L0 - px * hw, tip.y - uy * L0 - py * hw)] });
-    if (kind === 'bar' || kind === 'arrowbar'){ const o1 = BA === 'l' ? 0 : BA === 'r' ? -BF : -BH; out.shapes.push({ t: 'line', ll: [C(tip.x + px * (o1 + BF), tip.y + py * (o1 + BF)), C(tip.x + px * o1, tip.y + py * o1)] }); }
+    if (kind === 'bar' || kind === 'arrowbar'){ let qx = px, qy = py; if (Math.abs(py) >= Math.abs(px)){ if (qy > 0){ qx = -qx; qy = -qy; } } else if (qx > 0){ qx = -qx; qy = -qy; }   // q = 위(또는 왼쪽) 방향
+      const o1 = BA === 'u' ? 0 : BA === 'd' ? -BF : -BH;   // 막대 시작 위치 (q 방향 기준)
+      out.shapes.push({ t: 'line', ll: [C(tip.x + qx * (o1 + BF), tip.y + qy * (o1 + BF)), C(tip.x + qx * o1, tip.y + qy * o1)] }); }
     if (kind === 'dot') out.shapes.push({ t: 'dot', ll: C(tip.x, tip.y), r: L0 / 2 });
     return trim;
   };
@@ -4336,7 +4348,7 @@ document.addEventListener('click', () => { $('#lyrNewMenu').hidden = true; });
 $$('#lyrNewMenu [data-nt]').forEach(b => b.onclick = () => {
   const t = b.dataset.nt, nm = { polygon: '새 면 레이어', line: '새 선 레이어', point: '새 점 레이어' }[t];
   $('#lyrNewMenu').hidden = true;
-  if (t === 'arrow' || t === 'dline'){ const base = '선 레이어 '; let i = 1; while (draws.some(x => x.lyr === base + i) || emptyDrawLyrs.has(base + i)) i++; const n = base + i; emptyDrawLyrs.add(n);
+  if (false){ const base = '선 레이어 '; let i = 1; while (draws.some(x => x.lyr === base + i) || emptyDrawLyrs.has(base + i)) i++; const n = base + i; emptyDrawLyrs.add(n);
     drawDraft = Object.assign({}, drawDraft, DRAW_PRE.line, { top: '', mid: '', bot: '', lyr: '' }); formFromDraw(drawDraft); fillDrawLyr(); $('#dLyr').value = n; renderDrawLyrPanel(); window.ensureTool && ensureTool('line'); if (!mapLocked) setDrawing(true); showToast(`'${n}'에 그립니다. 지도를 클릭해 점을 찍고 더블클릭으로 마무리하세요. 그린 선을 누르면 왼쪽 도구창에서 화살표·막대·글자를 바꿀 수 있습니다.`); return; }
   const o = addLayer(nm, { type: 'FeatureCollection', features: [] }, { type: t });
   startSketch(o);
@@ -4449,7 +4461,7 @@ map.on('click', e => {
 /* ================= 직접 그리는 레이어 (면 · 선 · 점) ================= */
 let sketch = null;
 function startSketch(o){
-  if (mapLocked){ alert('도면 크기·출력요소·저장 도구가 열려 있는 동안에는 그릴 수 없습니다. 위 도구줄에서 다른 도구를 눌러 그 창을 닫아 주세요.'); return; }
+  if (mapLocked){ alert('도면 크기·출력·저장 도구가 열려 있는 동안에는 그릴 수 없습니다. 위 도구줄에서 다른 도구를 눌러 그 창을 닫아 주세요.'); return; }
   if (sketch) stopSketch();
   if (drawing) setDrawing(false);
   if (placing) setPlacing(false);
@@ -5715,13 +5727,13 @@ document.addEventListener('dblclick', e => {
     ['|'],
     ['meas', '📏 거리재기', '지도에서 거리·면적 재기'],
     ['text', '🔤 글자 삽입', '글자 넣기', '글자 삽입'],
-    ['line', '↗ 선·화살표', '선·화살표 그리기', '선 · 화살표', true],
+    ['line', '↗ 선·화살표', '선·화살표 그리기 (구간선·지시선·화살표·글자)', '선 · 화살표'],
     ['buf', '⭕ 버퍼', '버퍼·대상지역 설정', '버퍼'],
     ['legend', '📋 범례', '범례 설정', '범례'],
     ['rot', '🧭 지도 회전', '지도 회전', '지도 회전'],
     ['|'],
     ['size', '📐 도면 크기', '용지 크기·해상도', '도면 크기'],
-    ['items', '🧩 출력요소', '제목·키맵·방위·축척 등', '출력요소'],
+    ['items', '🧩 출력', '제목·키맵·방위·축척 등', '출력'],
     ['save', '🖼 JPEG·PDF 저장', '그림·PDF로 내보내기', '3. 저장']
   ];
   const secOf = key => { const t = TOOLS.find(x => x[0] === key); if (!t || !t[3]) return []; return $$('#side .sec').filter(sc => { const h = sc.querySelector(':scope>h2'); return h && h.textContent.includes(t[3]); }); };
@@ -5773,6 +5785,7 @@ document.addEventListener('dblclick', e => {
         $('#kmLyr').checked = !!cfg.inset.lyr; $('#kmSize').value = cfg.inset.size || 150; }, 60);
     }
     function close(){ pane.hidden = true; $('#tb_km') && $('#tb_km').classList.remove('on'); setTimeout(layoutFrame, 30); }
+    window.kmRefresh = () => { if (kmOv && !pane.hidden) kmOverlay(kmOv, 'k'); if (insetOv) kmOverlay(insetOv, 'i'); };
     $('#kmClose').onclick = close;
     $('#kmLyr').onchange = e => { cfg.inset.lyr = e.target.checked; kmOverlay(kmOv, 'k'); if (insetOv) kmOverlay(insetOv, 'i'); schedCheckpoint(); };
     $('#kmSize').oninput = e => { cfg.inset.size = +e.target.value; syncCfgUI(); applyCfg(); updateInset(false); schedCheckpoint(); };
