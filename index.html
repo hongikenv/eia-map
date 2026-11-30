@@ -350,7 +350,7 @@ body .hlp{display:none!important}
 .hact{margin-left:auto;display:flex;gap:4px;flex:none}
 .hact button{width:26px;height:24px;padding:0;font-size:16px;font-weight:700;line-height:1;border-radius:4px}
 .hact button.on{background:#1d3b2a;color:#fff}
-#bufMake,#annPlace,#drawStart{display:none!important}
+#bufMake,#annPlace,#drawStart{font-weight:700}
 .insrow{display:flex;align-items:center;gap:6px;border:1px solid #b9c9bd;background:#f2f8f3;border-radius:6px;padding:5px 8px;margin:0 0 5px;font-size:12.5px}
 .insrow b{flex:1}.insrow button{padding:1px 7px}
 #fileBox{display:none}
@@ -412,7 +412,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.5.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.6.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -477,7 +477,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <label>끝점 끝</label><select id="dEnd"></select>
       <label>끝 모양 크기</label><span><input type="number" id="dCap" value="12" min="4" max="60">px <small class="hint">(양쪽 기본)</small></span>
       <label>시작 막대 길이</label><span><input type="number" id="dBarS" value="0" min="0" max="300">px <small class="hint">막대( | )만 길어집니다 · 0 = 기본</small></span>
-      <label>막대 기준점</label><span id="dBarAWrap" style="display:inline-grid;grid-template-columns:repeat(3,22px);gap:2px;vertical-align:middle" title="포토샵의 기준점처럼: 고른 점은 고정되고 막대가 반대쪽으로 늘어납니다"></span><small class="hint"> 고정할 점 (막대가 늘어날 방향: 위 / 양쪽 / 아래)</small><input type="hidden" id="dBarA" value="c">
+      <label>막대 기준점</label><span id="dBarAWrap" style="display:inline-grid;grid-template-columns:repeat(3,22px);gap:1px;vertical-align:middle" title="포토샵의 기준점처럼: 고른 점은 고정되고 막대가 반대쪽으로 늘어납니다"></span><small class="hint"> 고정할 점 (포토샵 기준점: 고른 점은 제자리, 막대는 반대쪽으로 늘어남. 가로선이면 위·아래 줄, 세로선이면 왼쪽·오른쪽 줄이 적용)</small><input type="hidden" id="dBarA" value="c">
       <label>끝 막대 길이</label><span><input type="number" id="dBarE" value="0" min="0" max="300">px <small class="hint">0 = 기본</small></span>
       <label>흰 테두리</label><label><input type="checkbox" id="dHalo"> 선 둘레에 흰 테두리</label>
       <label>선 위 글자</label><input type="text" id="dTop" placeholder="예: 2공구(T/K)   (| 는 줄바꿈)">
@@ -749,7 +749,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
     <span class="sep"></span>
     <button id="btnUndo" title="되돌리기 (Ctrl+Z)" disabled>↶</button><button id="btnRedo" title="다시 하기 (Ctrl+Y)" disabled>↷</button>
     <span class="sep"></span>
-    <button id="toolSel" class="tool" title="선택: 끌어서 여러 레이어를 한꺼번에 선택 (지도 이동은 Space를 누른 채 끌기 또는 휠 버튼 끌기)">↖ 선택</button><button id="toolPan" class="tool" title="이동: 끌어서 지도 옮기기">✋ 이동</button>
+    <button id="toolSel" class="tool" title="선택: 끌어서 여러 레이어를 한꺼번에 선택 (지도 이동은 Space를 누른 채 끌기 또는 휠 버튼 끌기)">↖ 선택</button><button id="toolDesel" class="tool" title="선택 해제: 선택한 레이어·선·글자를 모두 선택 해제">✕ 해제</button><button id="toolPan" class="tool" title="이동: 끌어서 지도 옮기기">✋ 이동</button>
     <span class="sep"></span>
     <button id="btnLyrWin" title="레이어 창 열기/닫기 (Ctrl+L)">🗂 레이어</button>
     <input type="file" id="projIn" accept=".json" hidden>
@@ -3253,21 +3253,22 @@ const DRAW_PRE = {
   line:   { color: '#e60012', w: 2.5, dash: 'solid', start: 'none', end: 'none', cap: 12, halo: false }
 };
 $('#dTType').innerHTML = opts(ANN_TYPES, 'text'); $('#dTWeight').innerHTML = opts(WEIGHTS, 700); $('#dTFont').innerHTML = fontOptions('Malgun Gothic');
-const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, barA: 'c', lyr: '', tSize: 15, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true, tType: 'text' };
+const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, barA: 'mc', lyr: '', tSize: 15, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true, tType: 'text' };
 Object.keys(DRAW_PRE).forEach(k => { DRAW_PRE[k] = Object.assign({}, DRAW_TXT, DRAW_PRE[k], { tColor: DRAW_PRE[k].color }); });
 const draws = []; let drawSeq = 0, selDraw = null, drawing = null;
 let drawDraft = Object.assign({}, DRAW_PRE.dim);
 const drawGroup = L.layerGroup().addTo(map), vtxGroup = L.layerGroup().addTo(map);
+const normBarA = a => (a && a.length === 2) ? a : ({ u: 'bc', d: 'tc', l: 'bc', r: 'tc', c: 'mc' })[a] || 'mc';
 function paintBarA(){
-  const w = $('#dBarAWrap'); if (!w) return; const cur = $('#dBarA').value || 'c';
-  w.innerHTML = [['u', '▲'], ['c', '●'], ['d', '▼']].map(([k, t]) => `<button type="button" data-a="${k}" style="padding:2px 0;${cur === k ? 'background:#1d3b2a;color:#fff' : ''}" title="${k === 'u' ? '위쪽으로만 늘어남 (선이 세로면 왼쪽)' : k === 'd' ? '아래쪽으로만 늘어남 (선이 세로면 오른쪽)' : '선 위치 기준 위·아래 양쪽으로 늘어남'}">${t}</button>`).join('');
+  const w = $('#dBarAWrap'); if (!w) return; const cur = normBarA($('#dBarA').value);
+  w.innerHTML = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map(k => [k, '']) && ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map(k => [k, k === cur ? '■' : '·']).map(([k, t]) => `<button type="button" data-a="${k}" style="padding:2px 0;${cur === k ? 'background:#1d3b2a;color:#fff' : ''}" title="${({ t: '위', m: '가운데', b: '아래' })[k[0]]}·${({ l: '왼쪽', c: '가운데', r: '오른쪽' })[k[1]]} 고정">${t}</button>`).join('');
   w.querySelectorAll('button').forEach(b => b.onclick = () => { $('#dBarA').value = b.dataset.a; paintBarA(); onDrawForm(); });
 }
-function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, barA: $('#dBarA').value || 'c', barS: +$('#dBarS').value || 0, barE: +$('#dBarE').value || 0, halo: $('#dHalo').checked,
+function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, barA: normBarA($('#dBarA').value), barS: +$('#dBarS').value || 0, barE: +$('#dBarE').value || 0, halo: $('#dHalo').checked,
   top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tType: $('#dTType').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
 function formFromDraw(d){ d = Object.assign({}, DRAW_TXT, d);
   $('#dColor').value = d.color; $('#dW').value = d.w; $('#dDash').value = d.dash; $('#dGapK').value = d.gapk || 1; $('#dStart').value = d.start; $('#dEnd').value = d.end; $('#dCap').value = d.cap; $('#dHalo').checked = !!d.halo;
-  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = ({ l: 'u', r: 'd' })[d.barA] || d.barA || 'c'; paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
+  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = normBarA(d.barA); paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
 const drawLen = d => { let m = 0; for (let i = 1; i < d.pts.length; i++) m += map.distance(d.pts[i - 1], d.pts[i]); return m; };
 function fmtLen(m, unit, dec){
   unit = unit || 'auto'; if (unit === 'auto') unit = m >= 1000 ? 'km' : 'm';
@@ -3307,7 +3308,7 @@ function barShapes(d, pts){
   const P = pts.map(ll => map.latLngToContainerPoint(ll)), out = { trimS: 0, trimE: 0, shapes: [] };
   const mk = (tip, from, kind, size) => {
     const dx = tip.x - from.x, dy = tip.y - from.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, px = -uy, py = ux;
-    const L0 = d.cap, hw = d.cap * 0.42, BF = (+size > 0 ? +size : d.cap * 1.6), BH = BF / 2, BA = ({ l: 'u', r: 'd' })[d.barA] || d.barA || 'c', C = (x, y) => map.containerPointToLatLng([x, y]);
+    const L0 = d.cap, hw = d.cap * 0.42, BF = (+size > 0 ? +size : d.cap * 1.6), BH = BF / 2, BA = normBarA(d.barA), C = (x, y) => map.containerPointToLatLng([x, y]);
     let trim = 0;
     if (kind === 'arrow' || kind === 'arrowbar'){
       out.shapes.push({ t: 'poly', ll: [C(tip.x, tip.y), C(tip.x - ux * L0 + px * hw, tip.y - uy * L0 + py * hw), C(tip.x - ux * L0 - px * hw, tip.y - uy * L0 - py * hw)] });
@@ -3315,7 +3316,7 @@ function barShapes(d, pts){
     }
     if (kind === 'open') out.shapes.push({ t: 'line', ll: [C(tip.x - ux * L0 + px * hw, tip.y - uy * L0 + py * hw), C(tip.x, tip.y), C(tip.x - ux * L0 - px * hw, tip.y - uy * L0 - py * hw)] });
     if (kind === 'bar' || kind === 'arrowbar'){ let qx = px, qy = py; if (Math.abs(py) >= Math.abs(px)){ if (qy > 0){ qx = -qx; qy = -qy; } } else if (qx > 0){ qx = -qx; qy = -qy; }   // q = 위(또는 왼쪽) 방향
-      const o1 = BA === 'u' ? 0 : BA === 'd' ? -BF : -BH;   // 막대 시작 위치 (q 방향 기준)
+      const vert = Math.abs(py) >= Math.abs(px), ax = vert ? BA[0] : BA[1], o1 = (ax === 'b' || ax === 'r') ? 0 : (ax === 't' || ax === 'l') ? -BF : -BH;   // 막대 시작 위치 (q 방향 기준)
       out.shapes.push({ t: 'line', ll: [C(tip.x + qx * (o1 + BF), tip.y + qy * (o1 + BF)), C(tip.x + qx * o1, tip.y + qy * o1)] }); }
     if (kind === 'dot') out.shapes.push({ t: 'dot', ll: C(tip.x, tip.y), r: L0 / 2 });
     return trim;
@@ -3355,6 +3356,15 @@ function renderDraw(d){
   /* 클릭하기 쉽게 투명한 굵은 선을 위에 깔아 둠 */
   const hit = L.polyline(d.pts, { renderer: drawRenderer, interactive: true, color: '#000', opacity: 0, weight: Math.max(12, d.w + 8), bubblingMouseEvents: false });
   hit.on('click', e => { if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); selectDraw(d); });
+  hit.on('mousedown', e => {
+    if (drawing || sketch || mapLocked || (e.originalEvent && e.originalEvent.button !== 0)) return;
+    L.DomEvent.stop(e); if (selDraw !== d) selectDraw(d);
+    const start = e.latlng, orig = d.pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.lat, p.lng]); let moved = false;
+    map.dragging.disable();
+    const mv = ev => { const dl = ev.latlng.lat - start.lat, dn = ev.latlng.lng - start.lng; if (!moved && Math.abs(dl) + Math.abs(dn) < 1e-9) return; moved = true; d.pts = orig.map(p => [p[0] + dl, p[1] + dn]); vtxGroup.clearLayers(); renderDraw(d); };
+    const up = () => { map.off('mousemove', mv); map.off('mouseup', up); document.removeEventListener('mouseup', up); map.dragging.enable(); if (moved){ renderVertices(); buildDrawList(); if (typeof schedCheckpoint === 'function') schedCheckpoint(); } };
+    map.on('mousemove', mv); map.on('mouseup', up); document.addEventListener('mouseup', up);
+  });
   g.addLayer(hit);
   drawGroup.addLayer(g);
 }
@@ -4364,6 +4374,7 @@ function applyTool(){
 }
 function setTool(t){ tool = t; store.set('tool', t); applyTool(); }
 $('#toolSel').onclick = () => setTool('select');
+$('#toolDesel').onclick = () => { layers.forEach(o => o._sel = false); if (typeof selDraw !== 'undefined' && selDraw) deselectDraw(); if (typeof selAnn !== 'undefined' && selAnn) deselectAnn(); buildPanel(); updateSelHL(); };
 $('#toolPan').onclick = () => setTool('pan');
 const typing = () => { const a = document.activeElement; return !!a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable); };
 document.addEventListener('keydown', e => {
@@ -5741,7 +5752,7 @@ document.addEventListener('dblclick', e => {
     if (t[4]) return;
     if (t[0] === '|'){ const sp = document.createElement('span'); sp.className = 'sep'; r2.appendChild(sp); return; }
     const b = document.createElement('button'); b.type = 'button'; b.id = t[0] === 'meas' ? 'tbMeasure' : 'tb_' + t[0]; b.dataset.tool = t[0]; b.textContent = t[1]; b.title = t[2];
-    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else { showTool(b.dataset.tool); if (t[0] === 'line' && b.classList.contains('on')) setDrawing(true); } };
+    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else { showTool(b.dataset.tool); if (t[0] === 'line' && b.classList.contains('on')) setDrawing(true);  if (t[0] === 'text' && b.classList.contains('on')) setPlacing(true); } };
     r2.appendChild(b);
   });
   /* 열기 / 저장 / 도움말 등 기존 버튼은 그대로 쓰고, 도움말·설정 글자 색 */
@@ -5777,6 +5788,7 @@ document.addEventListener('dblclick', e => {
     const lk = ['size', 'items', 'save'].includes(cur); setMapLock(lk);
     if (lk && typeof stopSketch === 'function') stopSketch();
     if (cur !== 'line' && typeof drawing !== 'undefined' && drawing) setDrawing(false);
+    if (cur !== 'text' && typeof placing !== 'undefined' && placing) setPlacing(false);
     requestAnimationFrame(layoutFrame);
   };
   window.ensureTool = key => { if (cur !== key) showTool(key); };
