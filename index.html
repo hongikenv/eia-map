@@ -415,7 +415,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.13.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.14.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -777,7 +777,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
   <div id="dockGrip" title="끌어서 폭 조절"></div>
   <div class="wh">🗂 레이어 <small id="lyrWinN" style="font-weight:400;opacity:.8"></small>
     <span class="wbtns"><span class="newwrap"><button id="lyrNew" title="빈 레이어를 만들어 직접 그리기">＋ 새 레이어</button>
-      <span id="lyrNewMenu" hidden><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="line">╱ 선 (버퍼·속성 가능)</button><button data-nt="point">● 점 (지점)</button></span></span>
+      <span id="lyrNewMenu" hidden><button data-nt="polygon">▭ 면 (구역)</button><button data-nt="line">╱ 선 (버퍼·속성 가능)</button><button data-nt="point">● 점 (지점)</button><button data-nt="text">T 글자 (글자 넣기)</button></span></span>
     <button id="lyrWinUp" title="SHP·DXF·GeoJSON 파일 올리기">＋ 파일</button><button id="lyrWinClose" title="레이어 창 닫기">✕</button></span></div>
   <div class="wb"><div id="layerList"></div>
     <p class="hint" style="margin-top:8px">· 줄을 잡고 <b>위아래로 끌어</b> 순서 바꾸기 (위쪽이 지도 위에 그려짐) · 📁 그룹 위에 놓으면 그룹 안으로<br>
@@ -902,7 +902,7 @@ function haloCss(color, w){
 }
 function labelInner(a){
   const sp = +a.spacing || 0;
-  const st = `font-size:calc(${a.size}px * var(--ps,1));font-family:${fontStack(a.font)};font-weight:${a.weight || 400};font-style:${a.italic ? 'italic' : 'normal'};`
+  const st = `font-size:calc(${a.size}px * var(--ps,1) * var(--zs,1));font-family:${fontStack(a.font)};font-weight:${a.weight || 400};font-style:${a.italic ? 'italic' : 'normal'};`
     + `letter-spacing:${sp}em;color:${a.textColor};text-shadow:${haloCss(a.haloColor, a.haloW)};--bg:${rgba(a.bgColor, a.bgOp)};--bd:${a.borderColor};--gap:${Math.max(0, 0.2 + sp)}em`;
   const raw = String(a.text == null ? '' : a.text);
   const chars = [...raw.replace(/[\s|]/g, '')].map(c => `<b>${esc(c)}</b>`).join('');
@@ -914,9 +914,18 @@ function labelInner(a){
     default: return `<div class="a-text" style="${st}">${lines}</div>`;
   }
 }
+/* 글자는 지도에 붙어 있는 것처럼: 축척을 줄이면(축소) 글자도 같이 작아지고, 키우면 커짐 (처음 글자를 넣은 축척이 기준) */
+function updateTextScale(){
+  try {
+    if (cfg.paper.textZ == null) return;
+    const k = Math.min(40, Math.max(0.02, Math.pow(2, map.getZoom() - cfg.paper.textZ)));
+    document.documentElement.style.setProperty('--zs', k.toFixed(4));
+  } catch (e) {}
+}
 function annHtml(a){
+  if (cfg.paper.textZ == null){ cfg.paper.textZ = map.getZoom(); updateTextScale(); }
   const dot = a.type === 'dot';
-  return `<div class="aw" style="font-size:calc(${a.size}px * var(--ps,1));transform:${dot ? 'translate(-0.3em,-50%)' : 'translate(-50%,-50%)'} rotate(${a.rotate || 0}deg);transform-origin:${dot ? '0.3em 50%' : '50% 50%'}">${labelInner(a)}<span class="rot-h" title="끌어서 회전 (Shift: 15° 단위) · 더블클릭: 0°"></span></div>`;
+  return `<div class="aw" style="font-size:calc(${a.size}px * var(--ps,1) * var(--zs,1));transform:${dot ? 'translate(-0.3em,-50%)' : 'translate(-50%,-50%)'} rotate(${a.rotate || 0}deg);transform-origin:${dot ? '0.3em 50%' : '50% 50%'}">${labelInner(a)}<span class="rot-h" title="끌어서 회전 (Shift: 15° 단위) · 더블클릭: 0°"></span></div>`;
 }
 function tsFormHtml(withText){
   return `<div class="grid">
@@ -1135,7 +1144,7 @@ const cfg = {
   title: { font: 'Malgun Gothic', size: 20, weight: 700, color: '#222222', frame: 'single', bgColor: '#ffffff', bgOp: 100 },
   inset: { lyr: false, view: null, frame: 'single', mode: 'auto', img: '', size: 150, labels: [], showTitle: false, titleText: 'KEY MAP', titleSize: 11, titleColor: '#ffffff', titleBg: '#444444', titleBorder: true },
   doguk: { style: 'double', width: 5 },
-  paper: { w: 297, h: 420, margin: 10, dpi: 200 },
+  paper: { textZ: null, w: 297, h: 420, margin: 10, dpi: 200 },
   map: { bearing: 0 }
 };
 let legendItems = [], legSeq = 0;
@@ -2301,6 +2310,7 @@ function renderLayer0(o){
         m.on('dragend', () => { const q = m.getLatLng(); lpos[key] = [q.lat, q.lng]; schedCheckpoint(); });
         m.on('click', ev => { L.DomEvent.stopPropagation(ev); document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')); const el = m.getElement(); if (el) el.classList.add('ann-sel'); });
         m.on('contextmenu', ev => { L.DomEvent.stopPropagation(ev); });
+        m.on('dblclick', ev => { L.DomEvent.stop(ev); if (!isTextLyr(o)) return; const t = prompt('글자 수정 (줄바꿈은 |)', String(v).replace(/\n/g, '|')); if (t == null || !t.trim()) return; f.properties = f.properties || {}; f.properties[lb.field] = t.trim().replace(/\|/g, '\n'); renderLayer(o); refreshOrder(); schedCheckpoint(); });
         g.addLayer(m);
       } }));
   }
@@ -3075,6 +3085,7 @@ $('#insetImgBtn').onclick = () => $('#insetImgIn').click();
 $('#insetImgIn').onchange = e => { loadInsetImage(e.target.files[0]); e.target.value = ''; };
 $('#insetImgClr').onclick = () => { cfg.inset.img = ''; cfg.inset.mode = 'auto'; syncCfgUI(); applyCfg(); schedCheckpoint(); };
 let themeTimer = null;
+map.on('zoom zoomend', updateTextScale);
 map.on('moveend zoomend resize', () => { renderScale(); renderNorth(); updateInset(false); admSchedule(); placeDefaults();
   clearTimeout(themeTimer); themeTimer = setTimeout(() => { updateThemes(); updateEco(); updateEgis(); }, 450); });
 
@@ -3133,6 +3144,7 @@ function layoutFrame(){
   let w = W, h = w / r; if (h > H){ h = H; w = h * r; }
   frame.style.width = Math.floor(w) + 'px'; frame.style.height = Math.floor(h) + 'px';
   /* 글자 크기는 용지 기준으로 고정: 창·용지 크기·축척을 바꿔도 용지에서 차지하는 비율이 그대로 */
+  updateTextScale();
   document.documentElement.style.setProperty('--ps', (Math.floor(w) * 0.536 / P.w).toFixed(4));
   const m = Math.round(P.margin * w / P.w);
   Object.assign($('#mapbox').style, { left: m + 'px', top: m + 'px', right: m + 'px', bottom: m + 'px' });
@@ -4542,6 +4554,7 @@ document.addEventListener('click', () => { $('#lyrNewMenu').hidden = true; });
 $$('#lyrNewMenu [data-nt]').forEach(b => b.onclick = () => {
   const t = b.dataset.nt, nm = { polygon: '새 면 레이어', line: '새 선 레이어', point: '새 점 레이어' }[t];
   $('#lyrNewMenu').hidden = true;
+  if (t === 'text'){ newTextLayer(); return; }
   if (false){ const base = '선 레이어 '; let i = 1; while (draws.some(x => x.lyr === base + i) || emptyDrawLyrs.has(base + i)) i++; const n = base + i; emptyDrawLyrs.add(n);
     drawDraft = Object.assign({}, drawDraft, DRAW_PRE.line, { top: '', mid: '', bot: '', lyr: '' }); formFromDraw(drawDraft); fillDrawLyr(); $('#dLyr').value = n; renderDrawLyrPanel(); window.ensureTool && ensureTool('line'); if (!mapLocked) setDrawing(true); showToast(`'${n}'에 그립니다. 지도를 클릭해 점을 찍고 더블클릭으로 마무리하세요. 그린 선을 누르면 왼쪽 도구창에서 화살표·막대·글자를 바꿀 수 있습니다.`); return; }
   const o = addLayer(nm, { type: 'FeatureCollection', features: [] }, { type: t });
@@ -4701,6 +4714,16 @@ function sketchTmp(cur){
   }
   s0.pts.forEach(p => s0.tmp.addLayer(L.circleMarker(p, { renderer: drawRenderer, interactive: false, radius: 4, color: '#fff', weight: 1.5, fillColor: col, fillOpacity: 1 })));
 }
+const isTextLyr = o => !!o && o.type === 'point' && (o.isText || (!(o.style.symbols || []).length && o.style.label && o.style.label.field));
+function newTextLayer(){
+  if (mapLocked){ alert('도면 크기·출력·저장 도구가 열려 있는 동안에는 넣을 수 없습니다. 위 도구줄에서 다른 도구를 눌러 그 창을 닫아 주세요.'); return; }
+  let i = 1; while (layers.some(o => o.name === '글자 ' + i)) i++;
+  const lb = Object.assign(labelDefaults(), { field: '이름', size: 18 });
+  const o = addLayer('글자 ' + i, { type: 'FeatureCollection', features: [] }, { type: 'point', style: { symbols: [], label: lb }, noLegend: true });
+  o.isText = true; o._openLbl = true;
+  startSketch(o); buildPanel();
+  showToast(`'${o.name}' 레이어를 만들었습니다. 지도를 눌러 글자를 넣고, 끝내려면 Esc를 누르세요. 글자를 두 번 누르면 고칠 수 있습니다.`);
+}
 function pushFeature(o, g){
   const nmEl = $('#sketchFname'), nm = nmEl ? nmEl.value.trim() : '';
   o.gj = { type: 'FeatureCollection', features: [...o.gj.features, { type: 'Feature', geometry: g, properties: nm ? { 이름: nm } : {} }] };
@@ -4720,6 +4743,11 @@ function finishSketchFeature(){
 }
 map.on('click', e => {
   if (!sketch) return;
+  if (isTextLyr(sketch.o)){
+    const t = prompt('넣을 글자 (줄바꿈은 |)'); if (t == null || !t.trim()) return;
+    const nf = $('#sketchFname'); if (nf) nf.value = t.trim().replace(/\|/g, '\n');
+    pushFeature(sketch.o, { type: 'Point', coordinates: [e.latlng.lng, e.latlng.lat] }); return;
+  }
   if (sketch.o.type === 'point'){ pushFeature(sketch.o, { type: 'Point', coordinates: [e.latlng.lng, e.latlng.lat] }); return; }
   sketch.pts.push(sketchPoint(e)); sketchTmp(null);
 });
@@ -5936,7 +5964,7 @@ document.addEventListener('dblclick', e => {
     if (t[4]) return;
     if (t[0] === '|'){ const sp = document.createElement('span'); sp.className = 'sep'; r2.appendChild(sp); return; }
     const b = document.createElement('button'); b.type = 'button'; b.id = t[0] === 'meas' ? 'tbMeasure' : 'tb_' + t[0]; b.dataset.tool = t[0]; b.textContent = t[1]; b.title = t[2];
-    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else if ((t[0] === 'line' || t[0] === 'text') && b.classList.contains('on')){ if (t[0] === 'line') setDrawing(true); else setPlacing(true); } else { showTool(b.dataset.tool); if (t[0] === 'line' && b.classList.contains('on')) setDrawing(true); if (t[0] === 'text' && b.classList.contains('on')) setPlacing(true); } };
+    b.onclick = () => { if (t[0] === 'meas') window.measToggle && window.measToggle(); else if (t[0] === 'text'){ newTextLayer(); } else if ((t[0] === 'line' || t[0] === 'text') && b.classList.contains('on')){ if (t[0] === 'line') setDrawing(true); else setPlacing(true); } else { showTool(b.dataset.tool); if (t[0] === 'line' && b.classList.contains('on')) setDrawing(true); if (t[0] === 'text' && b.classList.contains('on')) setPlacing(true); } };
     r2.appendChild(b);
   });
   /* 열기 / 저장 / 도움말 등 기존 버튼은 그대로 쓰고, 도움말·설정 글자 색 */
