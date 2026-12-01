@@ -415,7 +415,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.14.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.14.2</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -902,7 +902,7 @@ function haloCss(color, w){
 }
 function labelInner(a){
   const sp = +a.spacing || 0;
-  const st = `font-size:calc(${a.size}px * var(--ps,1) * var(--zs,1));font-family:${fontStack(a.font)};font-weight:${a.weight || 400};font-style:${a.italic ? 'italic' : 'normal'};`
+  const st = `font-size:calc(${a.size}px * var(--zs,1));font-family:${fontStack(a.font)};font-weight:${a.weight || 400};font-style:${a.italic ? 'italic' : 'normal'};`
     + `letter-spacing:${sp}em;color:${a.textColor};text-shadow:${haloCss(a.haloColor, a.haloW)};--bg:${rgba(a.bgColor, a.bgOp)};--bd:${a.borderColor};--gap:${Math.max(0, 0.2 + sp)}em`;
   const raw = String(a.text == null ? '' : a.text);
   const chars = [...raw.replace(/[\s|]/g, '')].map(c => `<b>${esc(c)}</b>`).join('');
@@ -925,7 +925,7 @@ function updateTextScale(){
 function annHtml(a){
   if (cfg.paper.textZ == null){ cfg.paper.textZ = map.getZoom(); updateTextScale(); }
   const dot = a.type === 'dot';
-  return `<div class="aw" style="font-size:calc(${a.size}px * var(--ps,1) * var(--zs,1));transform:${dot ? 'translate(-0.3em,-50%)' : 'translate(-50%,-50%)'} rotate(${a.rotate || 0}deg);transform-origin:${dot ? '0.3em 50%' : '50% 50%'}">${labelInner(a)}<span class="rot-h" title="끌어서 회전 (Shift: 15° 단위) · 더블클릭: 0°"></span></div>`;
+  return `<div class="aw" style="font-size:calc(${a.size}px * var(--zs,1));transform:${dot ? 'translate(-0.3em,-50%)' : 'translate(-50%,-50%)'} rotate(${a.rotate || 0}deg);transform-origin:${dot ? '0.3em 50%' : '50% 50%'}">${labelInner(a)}<span class="rot-h" title="끌어서 회전 (Shift: 15° 단위) · 더블클릭: 0°"></span></div>`;
 }
 function tsFormHtml(withText){
   return `<div class="grid">
