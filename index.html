@@ -107,6 +107,7 @@ body.board #map .leaflet-bottom.leaflet-right{right:calc(var(--mw) - var(--ox) -
 #artboard i{position:absolute;inset:0;border:1px dashed rgba(230,0,18,.45)}
 body.board #artboard{display:block}
 body.board.exporting #artboard{display:none}
+body.board #north,body.board #inset{zoom:var(--k,1)}
 body:not(.showovl):not(.exporting) #north,body:not(.showovl):not(.exporting) #scale,body:not(.showovl):not(.exporting) #legend{visibility:hidden;pointer-events:none}
 body.outprev:not(.exporting) #artboard{border-color:rgba(255,255,255,.9);box-shadow:0 0 0 9999px rgba(10,14,20,.62)}
 body.outprev:not(.exporting) #artboard i{display:none}
@@ -429,7 +430,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.18.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.19.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -2967,10 +2968,16 @@ function renderScale(){
 }
 /* 출력 시트: 지도 고정 + 축척 고정 */
 let mapLocked = false, lockRatio = null;
+let ztrBusy = false;
 function zoomToRatio(N){
+  if (ztrBusy) return; ztrBusy = true; try { zoomToRatio0(N); } finally { ztrBusy = false; }
+}
+function zoomToRatio0(N){
+  if (scaleFollow()){ cfg.paper.zRef = map.getZoom(); layoutFrame(); anchorLL = map.getCenter(); }   // 대지를 기본 크기로 맞춘 뒤 그 축척이 되도록 지도를 확대·축소
   const want = N / (pxPerMm() * 1000), z = map.getZoom() + Math.log2(curMpp() / want);
   if (!isFinite(z) || Math.abs(z - map.getZoom()) < 1e-4) return;
-  map.options.zoomSnap = 0; map.setZoom(z, { animate: false }); map.options.zoomSnap = 0.25;
+  keepRef++; map.options.zoomSnap = 0; map.setZoom(z, { animate: false }); map.options.zoomSnap = 0.25; keepRef--;
+  if (scaleFollow()){ cfg.paper.zRef = map.getZoom(); layoutFrame(); }
 }
 function applyLockRatio(){
   if (!mapLocked) return;
@@ -3221,7 +3228,9 @@ $$('.tg').forEach(cb => cb.onchange = () => {
   placeDefaults();
 });
 $('#titleIn').oninput = () => { $('#title').textContent = $('#titleIn').value; };
-let attachOn = store.get('attach', '1') === '1', anchorLL = null, reanchorUntil = 0;
+let attachOn = store.get('attach', '1') === '1', anchorLL = null, reanchorUntil = 0, keepRef = 0, frameK = 1;
+const scaleFollow = () => attachOn && cfg.paper.board !== false;
+function rezero(){ anchorLL = map.getCenter(); cfg.paper.zRef = map.getZoom(); }
 function placeFrame(){
   const ws = $('#work'), board = cfg.paper.board !== false;
   if (!board){ frame.style.left = frame.style.top = ''; return; }
@@ -3243,16 +3252,25 @@ function paperBounds(){
   return L.latLngBounds(pts);
 }
 map.on('move', () => { if (attachOn) placeFrame(); });
-map.on('moveend', () => { if (attachOn && performance.now() < reanchorUntil){ anchorLL = map.getCenter(); } placeFrame(); });
+map.on('zoomend', () => { if (!attachOn) return; if (!keepRef && performance.now() < reanchorUntil) rezero(); layoutFrame(); });
+map.on('moveend', () => { if (attachOn && !keepRef && performance.now() < reanchorUntil){ rezero(); layoutFrame(); } placeFrame(); });
 ['setView', 'fitBounds', 'flyTo', 'flyToBounds', 'panTo'].forEach(fn => { const o0 = map[fn]; map[fn] = function(){
   let same = false;
   if (fn === 'setView' || fn === 'panTo'){ try { const c = L.latLng(arguments[0]), m0 = map.getCenter(); same = Math.abs(c.lat - m0.lat) < 1e-9 && Math.abs(c.lng - m0.lng) < 1e-9; } catch(e){} }
-  if (!same) reanchorUntil = performance.now() + 900;
+  if (!same && !keepRef) reanchorUntil = performance.now() + 900;
   return o0.apply(this, arguments); }; });
 function layoutFrame(){
   const P = cfg.paper, ws = $('#work'), board = P.board !== false, W = board ? ws.clientWidth * 0.8 : ws.clientWidth - 40, H = board ? ws.clientHeight * 0.8 : ws.clientHeight - 40, r = P.w / P.h;
   document.body.classList.toggle('board', board);
   let w = W, h = w / r; if (h > H){ h = H; w = h * r; }
+  let kk = 1;
+  if (scaleFollow()){                         // 대지가 지도 축척을 따라 같이 커지고 작아짐
+    if (P.zRef == null) P.zRef = map.getZoom();
+    kk = Math.pow(2, map.getZoom() - P.zRef);
+    if (kk > 4 || kk < 1 / 16){ P.zRef = map.getZoom(); kk = 1; }
+    w *= kk; h *= kk;
+  }
+  frameK = kk; document.documentElement.style.setProperty('--k', kk.toFixed(4));
   frame.style.width = Math.floor(w) + 'px'; frame.style.height = Math.floor(h) + 'px';
   /* 글자 크기는 용지 기준으로 고정: 창·용지 크기·축척을 바꿔도 용지에서 차지하는 비율이 그대로 */
   updateTextScale();
@@ -4491,12 +4509,21 @@ const fileBase = () => ($('#titleIn').value || '도면').replace(/[\\/:*?"<>|]/g
 async function capture(){ return capture2(); }
 async function capture2(){
   vtxGroup.clearLayers(); map.closePopup(); map.removeLayer(selHL); map.removeLayer(pickHL); map.removeLayer(editHL); if (sketch) map.removeLayer(sketch.tmp);
+  /* 대지가 축척을 따라 커지거나 작아져 있으면, 저장할 때는 기준 축척으로 잠깐 되돌려 같은 범위를 찍음 */
+  let back = null;
+  if (scaleFollow() && cfg.paper.zRef != null && Math.abs(map.getZoom() - cfg.paper.zRef) > 1e-3){
+    back = { c: map.getCenter(), z: map.getZoom() };
+    keepRef++; map.options.zoomSnap = 0; map.setView(anchorLL || back.c, cfg.paper.zRef, { animate: false }); map.options.zoomSnap = 0.25; layoutFrame(); keepRef--;
+    for (let i = 0, ok = 0; i < 80 && ok < 3; i++){ await new Promise(r => setTimeout(r, 100)); ok = document.querySelector('#map .leaflet-tile-loading') ? 0 : ok + 1; }
+  }
   document.body.classList.add('exporting');
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e){}
   await new Promise(r => setTimeout(r, 200));
   try {
     return await html2canvas(frame, { useCORS: true, allowTaint: false, scale: outScale(), backgroundColor: '#ffffff', logging: false });
-  } finally { document.body.classList.remove('exporting'); renderVertices(); selHL.addTo(map); pickHL.addTo(map); editHL.addTo(map); if (sketch) sketch.tmp.addTo(map); }
+  } finally { document.body.classList.remove('exporting');
+    if (back){ keepRef++; map.options.zoomSnap = 0; map.setView(back.c, back.z, { animate: false }); map.options.zoomSnap = 0.25; layoutFrame(); keepRef--; }
+    renderVertices(); selHL.addTo(map); pickHL.addTo(map); editHL.addTo(map); if (sketch) sketch.tmp.addTo(map); }
 }
 $('#btnJpg').onclick = async () => {
   busy(true);
@@ -4680,7 +4707,7 @@ async function loadProject(d){
   (d.draws || []).forEach(x => addDraw(x, true)); buildDrawList(); renderVertices();
   refreshOrder(); buildPanel();
   buildAnnList(); syncCfgUI(); layoutFrame(); applyCfg();
-  if (d.view) map.setView(d.view.c, d.view.z);
+  if (d.view){ keepRef++; map.setView(d.view.c, d.view.z, { animate: false }); keepRef--; anchorLL = null; }
   setRotation(cfg.map.bearing || 0);
   Object.keys(ADM).forEach(lv => { admDrawn[lv] = -1; });
   ecoFetched = []; ecoSeen.clear();
@@ -4757,8 +4784,10 @@ function setBgLock(on){
 $('#toolBgLock').onclick = () => setBgLock(!bgLock);
 function setAttach(on){
   if (on && !attachOn){ const fr = frame.getBoundingClientRect(), mr = map.getContainer().getBoundingClientRect(); anchorLL = map.containerPointToLatLng([fr.left + fr.width / 2 - mr.left, fr.top + fr.height / 2 - mr.top]); }
-  attachOn = on; store.set('attach', on ? '1' : '0'); $('#toolAttach').classList.toggle('on', on); placeFrame(); updateInset(false);
-  showToast(on ? '대지가 지도에 붙었습니다. 지도를 움직이면 대지도 같이 움직입니다.' : '대지를 화면 가운데에 고정했습니다. 지도만 움직입니다.');
+  attachOn = on; store.set('attach', on ? '1' : '0'); $('#toolAttach').classList.toggle('on', on);
+  if (on) cfg.paper.zRef = map.getZoom();
+  layoutFrame();
+  showToast(on ? '대지가 지도에 붙었습니다. 지도를 움직이면 대지도 같이 움직이고, 축척을 줄이면 같이 작아집니다.' : '대지를 화면 가운데에 고정했습니다. 지도만 움직입니다.');
 }
 $('#toolAttach').classList.toggle('on', attachOn);
 $('#toolAttach').onclick = () => setAttach(!attachOn);
