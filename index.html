@@ -430,7 +430,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.19.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.20.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -781,7 +781,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
     <span class="sep"></span>
     <button id="btnUndo" title="되돌리기 (Ctrl+Z)" disabled>↶</button><button id="btnRedo" title="다시 하기 (Ctrl+Y)" disabled>↷</button>
     <span class="sep"></span>
-    <button id="toolSel" class="tool" title="선택: 끌어서 여러 레이어를 한꺼번에 선택 (지도 이동은 Space를 누른 채 끌기 또는 휠 버튼 끌기)">↖ 선택</button><button id="toolDesel" class="tool" title="선택 해제: 선택한 레이어·선·글자를 모두 선택 해제">✕ 해제</button><button id="toolGrp" class="tool" title="Shift+클릭으로 잡은 선·글자·레이어를 하나로 묶기 (Ctrl+G)">🔗 묶기</button><button id="toolUngrp" class="tool" title="묶음 풀기 (Ctrl+Shift+G)">⛓ 풀기</button><button id="toolBgLock" class="tool" title="지도를 움직이지 못하게 고정: 끌기·확대·축소가 막힙니다 (글자·선은 그대로 움직일 수 있음)">🔒 지도 잠금</button><button id="toolAttach" class="tool on" title="켜면 대지(빨간 점선)가 지도에 붙어서, 지도를 끌거나 확대해도 같이 움직입니다. 끄면 대지는 화면 가운데에 고정됩니다.">🧲 대지 붙이기</button><button id="toolCenter" class="tool" title="대지를 화면 가운데로 되돌립니다">◎ 대지 가운데</button><button id="toolPan" class="tool" title="이동: 끌어서 지도 옮기기">✋ 이동</button>
+    <button id="toolSel" class="tool" title="선택: 끌어서 여러 레이어를 한꺼번에 선택 (지도 이동은 Space를 누른 채 끌기 또는 휠 버튼 끌기)">↖ 선택</button><button id="toolDesel" class="tool" title="선택 해제: 선택한 레이어·선·글자를 모두 선택 해제">✕ 해제</button><button id="toolGrp" class="tool" title="Shift+클릭으로 잡은 선·글자·레이어를 하나로 묶기 (Ctrl+G)">🔗 묶기</button><button id="toolUngrp" class="tool" title="묶음 풀기 (Ctrl+Shift+G)">⛓ 풀기</button><button id="toolBgLock" class="tool" title="지도를 움직이지 못하게 고정: 끌기·확대·축소가 막힙니다 (글자·선은 그대로 움직일 수 있음)">🔒 지도 잠금</button><button id="toolAttach" class="tool on" title="켜면 대지(빨간 점선)가 지도에 붙어서, 지도를 끌거나 확대해도 같이 움직입니다. 끄면 대지는 화면 가운데에 고정됩니다.">🧲 대지 붙이기</button><button id="toolBoard" class="tool" title="지도 위에서 끌어서 대지(출력 범위)를 직접 그립니다. 그린 범위가 그 축척의 대지가 되고, 지도를 축소·확대하면 그림처럼 같이 작아지고 커집니다.">▭ 대지 그리기</button><button id="toolFit" class="tool" title="화면을 대지 크기에 맞춥니다 (Ctrl+0)">⛶ 대지에 맞춤</button><button id="toolCenter" class="tool" title="대지를 화면 가운데로 되돌립니다">◎ 대지 가운데</button><button id="toolPan" class="tool" title="이동: 끌어서 지도 옮기기">✋ 이동</button>
     <span class="sep"></span>
     <button id="btnLyrWin" title="레이어 창 열기/닫기 (Ctrl+L)">🗂 레이어</button>
     <input type="file" id="projIn" accept=".json" hidden>
@@ -3267,7 +3267,7 @@ function layoutFrame(){
   if (scaleFollow()){                         // 대지가 지도 축척을 따라 같이 커지고 작아짐
     if (P.zRef == null) P.zRef = map.getZoom();
     kk = Math.pow(2, map.getZoom() - P.zRef);
-    if (kk > 4 || kk < 1 / 16){ P.zRef = map.getZoom(); kk = 1; }
+    if (kk > 64 || kk < 1 / 4096){ P.zRef = map.getZoom(); kk = 1; }
     w *= kk; h *= kk;
   }
   frameK = kk; document.documentElement.style.setProperty('--k', kk.toFixed(4));
@@ -4790,6 +4790,50 @@ function setAttach(on){
   showToast(on ? '대지가 지도에 붙었습니다. 지도를 움직이면 대지도 같이 움직이고, 축척을 줄이면 같이 작아집니다.' : '대지를 화면 가운데에 고정했습니다. 지도만 움직입니다.');
 }
 $('#toolAttach').classList.toggle('on', attachOn);
+/* 화면을 대지에 맞추기 (Ctrl+0): 대지 가운데로 가서, 대지가 기본 크기로 보이는 축척으로 */
+function fitBoard(){
+  if (!scaleFollow()){ showToast('대지 붙이기가 꺼져 있어 대지가 화면 가운데에 고정되어 있습니다.'); return; }
+  if (bgLock || mapLocked){ showToast('지도가 잠겨 있어 맞출 수 없습니다. 잠금을 풀어 주세요.'); return; }
+  const c = anchorLL || map.getCenter(), z = cfg.paper.zRef != null ? cfg.paper.zRef : map.getZoom();
+  keepRef++; map.options.zoomSnap = 0; map.setView(c, z, { animate: false }); map.options.zoomSnap = 0.25; keepRef--;
+  anchorLL = c; layoutFrame(); placeFrame();
+  showToast('화면을 대지에 맞췄습니다. 출력 축척 1 : ' + niceRatio(ratioN()).toLocaleString('ko-KR'));
+}
+$('#toolFit').onclick = fitBoard;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); fitBoard(); }
+});
+/* 대지 그리기: 끌어서 사각형을 그리면(용지 비율 고정) 그 범위가 대지가 됨 */
+let boardDraw = null;
+function stopBoardDraw(){
+  if (!boardDraw) return;
+  map.off('mousedown', boardDraw.down); map.off('mousemove', boardDraw.move); map.off('mouseup', boardDraw.up); document.removeEventListener('keydown', boardDraw.key);
+  if (boardDraw.rect) map.removeLayer(boardDraw.rect);
+  map.getContainer().style.cursor = ''; $('#toolBoard').classList.remove('on'); boardDraw = null;
+  if (typeof applyTool === 'function') applyTool();
+}
+function startBoardDraw(){
+  if (boardDraw){ stopBoardDraw(); return; }
+  if (cfg.paper.board === false){ showToast('도면 크기 창에서 "도면 밖 지도도 보이기"를 먼저 켜 주세요.'); return; }
+  if (!attachOn) setAttach(true);
+  const r = cfg.paper.w / cfg.paper.h, st = { s: null };
+  const box = e => { const dx = e.containerPoint.x - st.s.x, dy = e.containerPoint.y - st.s.y, w = Math.max(8, Math.abs(dx)), sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1, h = w / r;
+    const a = st.s, b = L.point(a.x + sx * w, a.y + sy * h); return { w, a, b }; };
+  boardDraw = { down: e => { if (e.originalEvent && e.originalEvent.button) return; st.s = e.containerPoint; },
+    move: e => { if (!st.s) return; const q = box(e), ll = [map.containerPointToLatLng(q.a), map.containerPointToLatLng(q.b)];
+      if (!boardDraw.rect) boardDraw.rect = L.rectangle(ll, { color: '#e60012', weight: 2, dashArray: '8 5', fill: true, fillOpacity: 0.08, interactive: false }).addTo(map); else boardDraw.rect.setBounds(ll); },
+    up: e => { if (!st.s) return; const q = box(e); const was = st.s; st.s = null;
+      const ws = $('#work'), baseW = Math.min(ws.clientWidth * 0.8, ws.clientHeight * 0.8 * r);
+      const cp = L.point((q.a.x + q.b.x) / 2, (q.a.y + q.b.y) / 2), ll = map.containerPointToLatLng(cp);
+      const k = q.w / baseW; stopBoardDraw();
+      if (q.w < 20){ return; }
+      anchorLL = ll; cfg.paper.zRef = map.getZoom() - Math.log2(k); layoutFrame(); placeFrame(); if (typeof schedCheckpoint === 'function') schedCheckpoint();
+      showToast('대지를 그렸습니다. 출력 축척 1 : ' + niceRatio(ratioN()).toLocaleString('ko-KR') + ' · Ctrl+0 으로 화면을 대지에 맞춥니다.'); },
+    key: e => { if (e.key === 'Escape') stopBoardDraw(); } };
+  map.on('mousedown', boardDraw.down); map.on('mousemove', boardDraw.move); map.on('mouseup', boardDraw.up); document.addEventListener('keydown', boardDraw.key);
+  map.dragging.disable(); map.getContainer().style.cursor = 'crosshair'; $('#toolBoard').classList.add('on'); showToast('지도 위를 끌어서 대지를 그리세요 (Esc 취소)');
+}
+$('#toolBoard').onclick = startBoardDraw;
 $('#toolAttach').onclick = () => setAttach(!attachOn);
 $('#toolCenter').onclick = () => { anchorLL = null; if (attachOn){ const ws = $('#work'); anchorLL = map.getCenter(); } placeFrame(); updateInset(false); };
 function setTool(t){ tool = t; store.set('tool', t); applyTool(); }
