@@ -2370,7 +2370,7 @@ function renderLayer0(o){
         const m = L.marker(ll, { draggable: !mapLocked, keyboard: false, icon: L.divIcon({ className: 'ann flbl', html: annHtml(st), iconSize: null, iconAnchor: [-(+lb.dx || 0), -(+lb.dy || 0)] }) });
         m.on('add', () => { const el = m.getElement(); if (el) el._lbl = { o, key, st }; });
         let mvS = null, mvP = null;
-        m.on('mousedown', () => selOnlyDrop(o));
+        m.on('mousedown', ev => { const oe = (ev && ev.originalEvent) || {}; if (!(oe.ctrlKey || oe.metaKey || oe.shiftKey)) selOnlyDrop(o); });
         m.on('dragstart', () => { mvP = m.getLatLng(); mvS = (o._sel ? mgSnapOthers(o, true) : []); if (o._sel) mgBegin(); });
         m.on('drag', () => { if (mvS && mvS.length){ const c = m.getLatLng(); mgShift(mvS, c.lat - mvP.lat, c.lng - mvP.lng); } });
         m.on('dragend', () => { const q = m.getLatLng();
@@ -3382,7 +3382,7 @@ function addAnn(a, skipList){
   delete a.marker; a.id = ++annSeq;
   a.marker = L.marker([a.lat, a.lng], { draggable: true, keyboard: false, icon: annIcon(a) });
   let mgS = null, mgP = null;
-  a.marker.on('mousedown', () => selOnlyDrop(a));
+  a.marker.on('mousedown', ev => { const oe = (ev && ev.originalEvent) || {}; if (!(oe.ctrlKey || oe.metaKey || oe.shiftKey)) selOnlyDrop(a); });
   a.marker.on('dragstart', () => { mgS = mgSnapOthers(a); mgP = a.marker.getLatLng(); if (mgS.length) mgBegin(); });
   a.marker.on('drag', () => { if (mgS && mgS.length){ const c = a.marker.getLatLng(); mgShift(mgS, c.lat - mgP.lat, c.lng - mgP.lng); } });
   a.marker.on('dragend', () => { const p = a.marker.getLatLng(); a.lat = p.lat; a.lng = p.lng; if (mgS && mgS.length) mgFinish(); mgS = null; });
@@ -3754,7 +3754,7 @@ function mselClear(){ msel.clear(); mselGroup.clearLayers(); }
 function mselToggle(o){
   if (!msel.size){ if (typeof selDraw !== 'undefined' && selDraw) msel.add(selDraw); else if (selAnn) msel.add(selAnn); }
   if (msel.has(o)) msel.delete(o); else msel.add(o);
-  drawMsel(); showToast(msel.size >= 2 ? `${msel.size}개를 한 덩어리로 잡았습니다. 모서리 점을 끌면 같이 크기가 바뀌고, 가운데 점을 끌면 같이 움직입니다. (Shift+클릭으로 더 추가/빼기, Esc 해제)` : 'Shift를 누른 채 다른 선·글자를 더 클릭하세요.');
+  drawMsel(); showToast(msel.size >= 2 ? `${msel.size}개를 한 덩어리로 잡았습니다. 모서리 점을 끌면 같이 크기가 바뀌고, 잡은 것 중 아무거나 끌면 같이 움직입니다. (Shift+클릭으로 더 추가/빼기, Esc 해제)` : 'Shift를 누른 채 다른 선·글자를 더 클릭하세요.');
 }
 const mgMembers = id => { const t = grpTreeIds(id); return [...draws, ...anns, ...layers.filter(isLyr)].filter(o => t.has(o.grp)); };
 const mgOpen = new Set();
@@ -3827,7 +3827,8 @@ function drawMsel(){
   const bb = L.latLngBounds([]);
   items.forEach(o => { if (o.gj){ try { const g = L.geoJSON(o.gj).getBounds(); if (g.isValid()) bb.extend(g); } catch (e) {} } else mselPts(o).forEach(p => bb.extend(p)); });
   if (!bb.isValid()) return;
-  const b = bb.pad(0.04);
+  const b = (() => { const z0 = map.getZoom(), P = ll => map.project(ll, z0), U = pt => map.unproject(pt, z0), g = 34, sw = P(bb.getSouthWest()), ne = P(bb.getNorthEast());
+    return L.latLngBounds(U(L.point(sw.x - g, sw.y + g)), U(L.point(ne.x + g, ne.y - g))); })();   // 글자를 가리지 않게 모서리 점을 바깥으로
   mselGroup.addLayer(L.rectangle(b, { color: '#0a64d0', weight: 1.5, dashArray: '6 4', fill: false, interactive: false }));
   const z = () => map.getZoom(), pj = ll => map.project(L.latLng(ll[0] != null ? ll : [ll.lat, ll.lng]), z()), up = pt => map.unproject(pt, z());
   const snap = () => items.map(o => o.gj ? { o, gj: JSON.parse(JSON.stringify(o.gj)) } : ({ o, pts: o.pts ? mselPts(o).map(x => x.slice()) : null, lat: o.lat, lng: o.lng, size: o.size }));
@@ -3854,7 +3855,6 @@ function drawMsel(){
       orig.forEach(r => { if (!r.pts && !r.gj && r.size) r.o.size = Math.max(6, Math.round(r.size * sc)); });
     });
   });
-  handle(b.getCenter(), (orig, start, cur) => { const S = pj(start), C = pj(cur); apply(orig, q => L.point(q.x + C.x - S.x, q.y + C.y - S.y)); });
 }
 function addDraw(d, skip){
   d = Object.assign({}, DRAW_PRE.line, { visible: true }, d); d.id = ++drawSeq; delete d.group; d.pts = d.pts.map(p => Array.isArray(p) ? p : [p.lat, p.lng]);
