@@ -415,7 +415,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.16.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.16.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -2324,7 +2324,9 @@ function renderLayer0(o){
         const m = L.marker(ll, { draggable: !mapLocked, keyboard: false, icon: L.divIcon({ className: 'ann flbl', html: annHtml(st), iconSize: null, iconAnchor: [-(+lb.dx || 0), -(+lb.dy || 0)] }) });
         m.on('add', () => { const el = m.getElement(); if (el) el._lbl = { o, key, st }; });
         m.on('dragend', () => { const q = m.getLatLng(); lpos[key] = [q.lat, q.lng]; schedCheckpoint(); });
-        m.on('click', ev => { L.DomEvent.stopPropagation(ev); document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')); const el = m.getElement(); if (el) el.classList.add('ann-sel'); });
+        m.on('click', ev => { L.DomEvent.stopPropagation(ev); document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')); const el = m.getElement(); if (el) el.classList.add('ann-sel');
+          if (typeof selDraw !== 'undefined' && selDraw) deselectDraw(); if (selAnn) deselectAnn();
+          selLbl = { o, key, text: String(v).trim(), ll: () => m.getLatLng(), rot: lrot[key] != null ? lrot[key] : (+lb.rotate || 0) }; });
         m.on('contextmenu', ev => { L.DomEvent.stopPropagation(ev); });
         m.on('dblclick', ev => { L.DomEvent.stop(ev); if (!isTextLyr(o)) return; const t = prompt('글자 수정 (줄바꿈은 |)', String(v).replace(/\n/g, '|')); if (t == null || !t.trim()) return; f.properties = f.properties || {}; f.properties[lb.field] = t.trim().replace(/\|/g, '\n'); renderLayer(o); refreshOrder(); schedCheckpoint(); });
         g.addLayer(m);
@@ -2570,17 +2572,42 @@ function layerRow(o, list){
 }
 const grpTreeIds = id => { const ids = new Set([id]); let ch = true; while (ch){ ch = false; groups.forEach(x => { if (x.parent != null && ids.has(x.parent) && !ids.has(x.id)){ ids.add(x.id); ch = true; } }); } return ids; };
 const grpRoot = id => { let g = groups.find(x => x.id === id), n = 0; while (g && g.parent != null && n++ < 50){ const q = groups.find(x => x.id === g.parent); if (!q) break; g = q; } return g ? g.id : id; };
+/* 한 폴더(또는 최상위) 안에 보이는 순서: 레이어 + 하위 폴더. 폴더 위치는 g.anchor(그 앞에 올 레이어 id, null=맨 끝) */
+function seqOf(container, list){
+  const direct = list.filter(o => (o.grp == null ? null : o.grp) === container);
+  const kids = groups.filter(g => (g.parent == null ? null : g.parent) === container);
+  const items = direct.map(o => ({ o }));
+  const idxOfLayer = id => items.findIndex(x => x.o && x.o.id === id);
+  const place = [];
+  kids.forEach(g => {
+    let at;
+    if (g.anchor === null) at = items.length;
+    else if (g.anchor !== undefined && idxOfLayer(g.anchor) >= 0) at = idxOfLayer(g.anchor);
+    else {
+      const t = grpTreeIds(g.id), mem = list.filter(o => t.has(o.grp));
+      if (mem.length){ const fi = list.indexOf(mem[0]); const nx = direct.find(o => list.indexOf(o) > fi); at = nx ? idxOfLayer(nx.id) : items.length; }
+      else at = container == null ? 0 : items.length;
+    }
+    place.push({ g, at });
+  });
+  const out = []; let k = 0;
+  for (let i = 0; i <= items.length; i++){
+    place.filter(p => p.at === i).forEach(p => out.push({ g: p.g }));
+    if (i < items.length) out.push(items[i]);
+  }
+  return out;
+}
+function flattenSeq(container, list){ const out = []; seqOf(container, list).forEach(x => { if (x.o) out.push(x.o); else out.push(...flattenSeq(x.g.id, list)); }); return out; }
 function groupBox(g, members0, list){
   const tree = grpTreeIds(g.id), members = list.filter(o => tree.has(o.grp));
   const w = document.createElement('div'); w.className = 'grp' + (g.open ? '' : ' closed'); w.dataset.gid = g.id;
   const ex = [...draws, ...anns].filter(o => tree.has(o.grp)), vis = members.filter(o => o.visible).length + ex.filter(o => o.visible !== false).length, sel = members.length && members.every(o => o._sel);
   w.innerHTML = `<div class="grp-h">
-      <span class="drag" title="끌어서 그룹째 옮기기">⠿</span>
+      <span class="drag" title="끌어서 옮기기 · 다른 폴더 이름 위에 놓으면 그 폴더 안으로 들어갑니다">⠿</span>
       <input type="checkbox" class="gsel" ${sel ? 'checked' : ''} title="그룹 안 레이어 모두 선택">
       <button class="tw" title="펼치기 / 접기">${g.open ? '▾' : '▸'}</button>
       <button class="eye ${vis ? 'on' : ''}" title="그룹 전체 보이기 / 숨기기">${vis ? '👁' : '—'}</button>
       <span class="fold">📁</span><input class="nm" value="${esc(g.name)}" title="그룹 이름">
-      <select class="gpar" title="이 폴더를 다른 폴더 안으로 넣기"><option value="">최상위</option>${groups.filter(x => !tree.has(x.id)).map(x => `<option value="${x.id}" ${g.parent === x.id ? 'selected' : ''}>└ ${esc(x.name)} 안으로</option>`).join('')}</select>
       <small class="hint">${members.length + ex.length}</small>
       <button data-g="ungroup" title="그룹만 풀기 (레이어는 남음)">풀기</button><button data-g="del" title="그룹과 안의 레이어 모두 삭제">✕</button>
     </div><div class="grp-b"></div>`;
@@ -2589,14 +2616,13 @@ function groupBox(g, members0, list){
   h.querySelector('.tw').onclick = () => { g.open = !g.open; buildPanel(); };
   h.querySelector('.eye').onclick = () => { const on = !vis; members.forEach(o => o.visible = on); ex.forEach(o => { o.visible = on; if (o.pts) renderDraw(o); }); applyAnnVis(); refreshOrder(); buildPanel(); renderLegendAll(); rebuildThemeLists(); };
   h.querySelector('.nm').onchange = e => { g.name = e.target.value; };
-  h.querySelector('.gpar').onchange = e => { g.parent = e.target.value === '' ? null : +e.target.value; normalizeGroups(); buildPanel(); schedCheckpoint(); };
   h.querySelector('[data-g="ungroup"]').onclick = () => { list.filter(o => o.grp === g.id).forEach(o => o.grp = null); [...draws, ...anns].filter(o => o.grp === g.id).forEach(o => o.grp = null); groups.filter(x => x.parent === g.id).forEach(x => x.parent = g.parent == null ? null : g.parent); groups = groups.filter(x => x !== g); normalizeGroups(); buildPanel(); schedCheckpoint(); };
   h.querySelector('[data-g="del"]').onclick = () => {
     if (!confirm(`'${g.name}' 그룹과 안의 레이어 ${members.length}개를 지울까요?`)) return;
     groups = groups.filter(x => !tree.has(x.id)); ex.slice().forEach(o => o.pts ? delDraw(o) : delAnn(o)); deleteLayers(members);
   };
   const b = w.querySelector('.grp-b');
-  if (g.open){ list.filter(o => o.grp === g.id).forEach(o => b.appendChild(layerRow(o, list))); groups.filter(x => x.parent === g.id).forEach(c => b.appendChild(groupBox(c, [], list))); }
+  if (g.open) seqOf(g.id, list).forEach(x => b.appendChild(x.o ? layerRow(x.o, list) : groupBox(x.g, [], list)));
   if (g.open && !members.length && !ex.length && !groups.some(x => x.parent === g.id)) b.innerHTML = '<p class="hint" style="margin:3px 0 3px 18px">비어 있음 · 레이어를 끌어다 넣으세요</p>';
   return w;
 }
@@ -2605,13 +2631,8 @@ function buildPanel(){
   normalizeGroups();
   const box = $('#layerList'); box.innerHTML = '';
   selToolbar(box);
-  const list = layers.filter(isLyr), done = new Set();
-  groups.filter(g => g.parent == null && !list.some(o => o.grp != null && grpRoot(o.grp) === g.id)).forEach(g => box.appendChild(groupBox(g, [], list)));
-  list.forEach(o => {
-    if (o.grp == null){ box.appendChild(layerRow(o, list)); return; }
-    const r = grpRoot(o.grp); if (done.has(r)) return; done.add(r);
-    box.appendChild(groupBox(grpById(r), [], list));
-  });
+  const list = layers.filter(isLyr);
+  seqOf(null, list).forEach(x => box.appendChild(x.o ? layerRow(x.o, list) : groupBox(x.g, [], list)));
   try { renderDrawLyrPanel(box); } catch(e){}
   try { renderAnnLyrPanel(box); } catch(e){}
   buildPanelEmpty();
@@ -2620,25 +2641,47 @@ function buildPanel(){
 /* 끌어서 순서 바꾸기 / 그룹에 넣고 빼기 */
 function applyDrop(src, tgt, zone){
   let L0 = layers.filter(isLyr); const rest = layers.filter(x => !isLyr(x));
-  const moving = src.o ? [src.o] : L0.filter(x => x.grp === src.g.id);
-  if (!moving.length){ if (src.g){ groups = groups.filter(x => x !== src.g); const t = tgt.g ? groups.indexOf(tgt.g) : -1; groups.splice(t < 0 ? 0 : t + (zone === 'before' ? 0 : 1), 0, src.g); buildPanel(); } return; }
+  const commit = () => { normalizeGroups(); const fl = flattenSeq(null, layers.filter(isLyr)); layers.splice(0, layers.length, ...fl, ...rest); refreshOrder(); buildPanel(); renderLegendAll(); schedCheckpoint(); };
+  if (src.g){
+    const sg = src.g, tree = grpTreeIds(sg.id);
+    let container, anchorLayer;
+    const seqNo = c => seqOf(c, L0).filter(x => !(x.g && x.g === sg));
+    if (tgt.g && zone === 'into'){ if (tree.has(tgt.g.id)) return; container = tgt.g.id; tgt.g.open = true; sg.parent = container; sg.anchor = null; commit(); return; }
+    if (tgt.o){ container = tgt.o.grp == null ? null : tgt.o.grp; }
+    else { if (tree.has(tgt.g.id)) return; container = tgt.g.parent == null ? null : tgt.g.parent; }
+    if (container != null && tree.has(container)) return;
+    sg.parent = container;
+    const sq = seqNo(container);
+    let i = sq.findIndex(x => tgt.o ? x.o === tgt.o : x.g === tgt.g); if (i < 0) i = sq.length - 1;
+    const ins = i + (zone === 'after' ? 1 : 0);
+    const nextLayer = sq.slice(ins).find(x => x.o); sg.anchor = nextLayer ? nextLayer.o.id : null;
+    groups = groups.filter(x => x !== sg);
+    const nx = sq[ins], pv = sq[ins - 1];
+    if (nx && nx.g) groups.splice(groups.indexOf(nx.g), 0, sg);
+    else if (pv && pv.g) groups.splice(groups.indexOf(pv.g) + 1, 0, sg);
+    else groups.push(sg);
+    commit(); return;
+  }
+  const moving = [src.o];
   if (tgt.o && moving.includes(tgt.o)) return;
   L0 = L0.filter(x => !moving.includes(x));
   let idx = 0, newGrp = null;
-  const span = gid => { const m = L0.filter(x => x.grp === gid); return m.length ? [L0.indexOf(m[0]), L0.indexOf(m[m.length - 1]) + 1] : [0, 0]; };
-  if (tgt.o){
-    const t = tgt.o;
-    if (src.g && t.grp != null){ const [a, b] = span(t.grp); idx = zone === 'before' ? a : b; }
-    else { idx = L0.indexOf(t) + (zone === 'after' ? 1 : 0); newGrp = t.grp == null ? null : t.grp; }
-  } else {
-    const [a, b] = span(tgt.g.id);
-    if (zone === 'into' && src.o){ newGrp = tgt.g.id; idx = a; tgt.g.open = true; }
-    else idx = zone === 'before' ? a : b;
+  const gspan = gid => {
+    const t = grpTreeIds(gid), m = L0.filter(x => t.has(x.grp));
+    if (m.length) return [L0.indexOf(m[0]), L0.indexOf(m[m.length - 1]) + 1];
+    const g = grpById(gid), ai = g && g.anchor != null ? L0.findIndex(x => x.id === g.anchor) : -1;
+    const a = ai >= 0 ? ai : (g && g.anchor === null ? L0.length : 0); return [a, a];
+  };
+  if (tgt.o){ const t = tgt.o; idx = L0.indexOf(t) + (zone === 'after' ? 1 : 0); newGrp = t.grp == null ? null : t.grp; }
+  else {
+    const [a, b] = gspan(tgt.g.id);
+    if (zone === 'into'){ newGrp = tgt.g.id; idx = a; tgt.g.open = true; }
+    else { idx = zone === 'before' ? a : b; newGrp = tgt.g.parent == null ? null : tgt.g.parent; }
   }
-  if (src.o) src.o.grp = newGrp;
+  src.o.grp = newGrp;
   L0.splice(Math.max(0, Math.min(idx, L0.length)), 0, ...moving);
   layers.splice(0, layers.length, ...L0, ...rest);
-  normalizeGroups(); refreshOrder(); buildPanel(); renderLegendAll(); schedCheckpoint();
+  commit();
 }
 function moveLayer(o, target, where){ applyDrop({ o }, { o: target }, where); }
 (() => {
@@ -2671,7 +2714,7 @@ function moveLayer(o, target, where){ applyDrop({ o }, { o: target }, where); }
     const r = t.getBoundingClientRect(), f = (e.clientY - r.top) / r.height;
     if (t.classList.contains('grp-h')){
       const g = grpById(+t.closest('.grp').dataset.gid);
-      const zone = st.src.g ? (f < 0.5 ? 'before' : 'after') : (f < 0.25 ? 'before' : (f > 0.75 && !g.open) ? 'after' : 'into');
+      const zone = f < 0.25 ? 'before' : (f > 0.75 && !g.open) ? 'after' : 'into';
       cur = { tgt: { g }, zone }; t.classList.add('drop-' + zone);
     } else {
       const zone = f < 0.5 ? 'before' : 'after';
@@ -3228,6 +3271,7 @@ function editAnnText(a){
 function markSel(){ anns.forEach(x => { const el = x.marker.getElement(); if (el) el.classList.toggle('ann-sel', x === selAnn); }); }
 function refreshAnn(a){ a.marker.setIcon(annIcon(a)); markSel(); }
 function selectAnn(a){
+  selLbl = null; document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel'));
   if (selDraw) deselectDraw();
   selAnn = a; fillTsForm($('#annForm'), a);
   $('#annFormTitle').textContent = `선택한 글자 수정 중: ${String(a.text).replace(/[|\r\n]+/g, ' ')}`; $('#annFormTitle').classList.add('editing');
@@ -3290,9 +3334,13 @@ function renderAnnLyrPanel(box){
   arrangeMgFolders(box);
 }
 /* 복사·붙여넣기 (글자 · 선 · 레이어) */
-let clip = null;
+let clip = null, selLbl = null;
 const offLL = (ll, dx = 26, dy = 26) => { const p = Array.isArray(ll) ? L.latLng(ll[0], ll[1]) : L.latLng(ll.lat, ll.lng); return map.containerPointToLatLng(map.latLngToContainerPoint(p).add([dx, dy])); };
 function copySel(){
+  if (selLbl && layers.includes(selLbl.o) && document.querySelector('.flbl.ann-sel')){
+    const q = selLbl.ll(); clip = { kind: 'lbl', data: { o: selLbl.o, text: selLbl.text, rot: selLbl.rot, lat: q.lat, lng: q.lng } };
+    showToast('글자를 복사했습니다. Ctrl+V로 붙여넣기'); return true;
+  }
   if (typeof selDraw !== 'undefined' && selDraw){ clip = { kind: 'draw', data: selDraw }; showToast('선을 복사했습니다. Ctrl+V로 붙여넣기'); return true; }
   if (selAnn){ clip = { kind: 'ann', data: selAnn }; showToast('글자를 복사했습니다. Ctrl+V로 붙여넣기'); return true; }
   const sel = layers.filter(o => isLyr(o) && o._sel);
@@ -3301,6 +3349,14 @@ function copySel(){
 }
 function pasteClip(){
   if (!clip) return false;
+  if (clip.kind === 'lbl'){
+    const c0 = clip.data, ll = offLL([c0.lat, c0.lng]);
+    let i = 1; while (layers.some(o => o.name === '글자 ' + i)) i++;
+    const lb = Object.assign(labelDefaults(), JSON.parse(JSON.stringify(c0.o.style.label || {})), { field: '이름', rotate: c0.rot || 0, dx: 0, dy: 0, pos: null });
+    const n = addLayer('글자 ' + i, { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [ll.lng, ll.lat] }, properties: { 이름: c0.text } }] }, { type: 'point', style: { symbols: [], label: lb }, noLegend: true });
+    n.isText = true; renderLayer(n); refreshOrder(); buildPanel(); schedCheckpoint();
+    clip.data = Object.assign({}, c0, { lat: ll.lat, lng: ll.lng }); showToast(`'${n.name}' 레이어로 붙여넣었습니다.`); return true;
+  }
   if (clip.kind === 'ann'){
     const a = Object.assign({}, clip.data); delete a.marker; delete a.grp; const ll = offLL([a.lat, a.lng]); a.lat = ll.lat; a.lng = ll.lng;
     const n = addAnn(JSON.parse(JSON.stringify(a))); selectAnn(n); clip.data = n; return true;
@@ -3534,6 +3590,7 @@ function renderVertices(){
   });
 }
 function selectDraw(d){
+  selLbl = null; document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel'));
   if (selAnn) deselectAnn();
   selDraw = d; formFromDraw(d); if (window.ensureTool) ensureTool('line');
   $('#drawFormTitle').textContent = '선택한 선 수정 중'; $('#drawFormTitle').classList.add('editing');
@@ -4421,7 +4478,7 @@ function projData(){
     toggles: Object.fromEntries($$('.tg').map(c => [c.dataset.t, c.checked])),
     pos: Object.fromEntries(OVL.map(id => { const el = $('#' + id), s = el.style; return [id, { left: s.left, top: s.top, right: s.right, bottom: s.bottom, transform: s.transform, moved: !!el.dataset.moved }]; })),
     layers: layers.map(o => ({ id: o.id, name: o.name, type: o.type, visible: o.visible, pinned: !!o.pinned, grp: o.grp == null ? null : o.grp, mg: o.mg, style: o.style, gj: o.gj, src: o.src, buf: o.buf })),
-    groups: groups.map(({ id, name, open }) => ({ id, name, open })),
+    groups: groups.map(({ id, name, open, parent, anchor }) => ({ id, name, open, parent, anchor })),
     legendItems: legendItems.map(({ _open, ...it }) => it),
     anns: anns.map(({ marker, id, ...a }) => a),
     draws: draws.map(({ group, id, ...d }) => d)
@@ -5912,7 +5969,7 @@ buildGimsList();
   document.addEventListener('keydown', e => { if (!on && !pts.length) return; if (e.key === 'Enter' && on){ finish(); } else if (e.key === 'Escape'){ if (on) toggle(); else clear(); } });
 })();
 
-map.on('click', () => document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')));
+map.on('click', () => { selLbl = null; document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')); });
 /* 레이어 이름표 회전 손잡이 */
 document.addEventListener('pointerdown', e => {
   const h = e.target.closest && e.target.closest('.rot-h'), w = h && h.closest('.flbl'); if (!w || !w._lbl || e.button) return;
