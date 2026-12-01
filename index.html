@@ -107,6 +107,12 @@ body.board #map .leaflet-bottom.leaflet-right{right:calc(var(--mw) - var(--ox) -
 #artboard i{position:absolute;inset:0;border:1px dashed rgba(230,0,18,.45)}
 body.board #artboard{display:block}
 body.board.exporting #artboard{display:none}
+body:not(.showovl):not(.exporting) #north,body:not(.showovl):not(.exporting) #scale,body:not(.showovl):not(.exporting) #legend{visibility:hidden;pointer-events:none}
+body.outprev:not(.exporting) #artboard{border-color:rgba(255,255,255,.9);box-shadow:0 0 0 9999px rgba(10,14,20,.62)}
+body.outprev:not(.exporting) #artboard i{display:none}
+body.outprev .leaflet-control-zoom{display:none}
+body.bglock #artboard::after{content:'🔒 대지·배경 고정';position:absolute;left:0;top:-24px;background:#e60012;color:#fff;font-size:11px;padding:2px 7px;border-radius:3px;white-space:nowrap}
+body.outprev.bglock #artboard::after{display:none}
 #map{position:absolute;left:0;top:0;width:100%;height:100%;background:#fff}
 #map.annmode{cursor:crosshair}
 #map.locked,#map.locked .leaflet-interactive,#map.locked .aw{cursor:default}
@@ -423,7 +429,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.17.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.17.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -774,7 +780,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
     <span class="sep"></span>
     <button id="btnUndo" title="되돌리기 (Ctrl+Z)" disabled>↶</button><button id="btnRedo" title="다시 하기 (Ctrl+Y)" disabled>↷</button>
     <span class="sep"></span>
-    <button id="toolSel" class="tool" title="선택: 끌어서 여러 레이어를 한꺼번에 선택 (지도 이동은 Space를 누른 채 끌기 또는 휠 버튼 끌기)">↖ 선택</button><button id="toolDesel" class="tool" title="선택 해제: 선택한 레이어·선·글자를 모두 선택 해제">✕ 해제</button><button id="toolGrp" class="tool" title="Shift+클릭으로 잡은 선·글자·레이어를 하나로 묶기 (Ctrl+G)">🔗 묶기</button><button id="toolUngrp" class="tool" title="묶음 풀기 (Ctrl+Shift+G)">⛓ 풀기</button><button id="toolBgLock" class="tool" title="지도 잠금: 배경 지도가 끌려가거나 확대·축소되지 않게 고정 (글자·선은 그대로 움직일 수 있음)">🔒 지도 잠금</button><button id="toolPan" class="tool" title="이동: 끌어서 지도 옮기기">✋ 이동</button>
+    <button id="toolSel" class="tool" title="선택: 끌어서 여러 레이어를 한꺼번에 선택 (지도 이동은 Space를 누른 채 끌기 또는 휠 버튼 끌기)">↖ 선택</button><button id="toolDesel" class="tool" title="선택 해제: 선택한 레이어·선·글자를 모두 선택 해제">✕ 해제</button><button id="toolGrp" class="tool" title="Shift+클릭으로 잡은 선·글자·레이어를 하나로 묶기 (Ctrl+G)">🔗 묶기</button><button id="toolUngrp" class="tool" title="묶음 풀기 (Ctrl+Shift+G)">⛓ 풀기</button><button id="toolBgLock" class="tool" title="대지(빨간 점선)와 배경 지도를 함께 고정: 지도가 끌려가거나 확대·축소되지 않습니다 (글자·선은 그대로 움직일 수 있음)">🔒 대지·배경 고정</button><button id="toolPan" class="tool" title="이동: 끌어서 지도 옮기기">✋ 이동</button>
     <span class="sep"></span>
     <button id="btnLyrWin" title="레이어 창 열기/닫기 (Ctrl+L)">🗂 레이어</button>
     <input type="file" id="projIn" accept=".json" hidden>
@@ -4722,9 +4728,9 @@ function setBgLock(on){
   bgLock = on;
   ['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'touchZoom', 'boxZoom', 'keyboard', 'tapHold'].forEach(h => { if (map[h] && on) map[h].disable(); });
   if (map.zoomControl) map.zoomControl.getContainer().style.opacity = on ? '0.4' : '';
-  $('#toolBgLock').classList.toggle('on', on); $('#toolBgLock').textContent = on ? '🔓 잠금 해제' : '🔒 지도 잠금';
+  $('#toolBgLock').classList.toggle('on', on); document.body.classList.toggle('bglock', on); $('#toolBgLock').textContent = on ? '🔓 고정 해제' : '🔒 대지·배경 고정';
   if (!on){ if (!mapLocked) setMapLock(false); applyTool(); }
-  showToast(on ? '지도를 잠갔습니다. 위·아래·좌·우 이동과 확대·축소가 모두 막힙니다.' : '지도 잠금을 풀었습니다.');
+  showToast(on ? '대지와 배경 지도를 고정했습니다. 위·아래·좌·우 이동과 확대·축소가 막힙니다.' : '지도 잠금을 풀었습니다.');
 }
 $('#toolBgLock').onclick = () => setBgLock(!bgLock);
 function setTool(t){ tool = t; store.set('tool', t); applyTool(); }
@@ -6266,6 +6272,7 @@ document.addEventListener('dblclick', e => {
     tp.hidden = vs.hidden = !cur;
     $$('#tbRow2 button').forEach(b => { if (b.dataset.tool !== 'meas') b.classList.toggle('on', b.dataset.tool === cur); });
     if (cur){ const t = TOOLS.find(x => x[0] === cur); $('#toolTitle').textContent = t[1]; $('#toolBody').scrollTop = 0; }
+    document.body.classList.toggle('showovl', ['items', 'save', 'legend'].includes(cur)); document.body.classList.toggle('outprev', ['items', 'save'].includes(cur));
     const lk = ['size', 'items', 'save'].includes(cur); setMapLock(lk);
     if (lk && typeof stopSketch === 'function') stopSketch();
     if (cur !== 'line' && typeof drawing !== 'undefined' && drawing) setDrawing(false);
