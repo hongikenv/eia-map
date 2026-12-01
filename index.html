@@ -99,6 +99,14 @@ button.pri{background:#1d6b3a;color:#fff;border-color:#1d6b3a}
 #work{flex:1;height:100%;background:#8a9097;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 #frame{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.4);overflow:hidden}
 #mapbox{position:absolute;inset:0;overflow:hidden;background:#fff}
+body.board #frame,body.board #mapbox{overflow:visible}
+body.board.exporting #frame,body.board.exporting #mapbox{overflow:hidden}
+body.board #map{left:var(--mx,0);top:var(--my,0);width:var(--mw,100%);height:var(--mh,100%)}
+body.board #map .leaflet-bottom.leaflet-right{right:calc(var(--mw) - var(--ox) - var(--fw));bottom:calc(var(--mh) - var(--oy) - var(--fh))}
+#artboard{display:none;position:absolute;inset:-2px;border:2px dashed #e60012;pointer-events:none;z-index:1000}
+#artboard i{position:absolute;inset:0;border:1px dashed rgba(230,0,18,.45)}
+body.board #artboard{display:block}
+body.board.exporting #artboard{display:none}
 #map{position:absolute;left:0;top:0;width:100%;height:100%;background:#fff}
 #map.annmode{cursor:crosshair}
 #map.locked,#map.locked .leaflet-interactive,#map.locked .aw{cursor:default}
@@ -415,7 +423,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.16.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.17.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -668,6 +676,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <button id="paperSwap" title="가로·세로 바꾸기">⇄</button>
       <label class="fld"><span>세로</span><input type="number" data-cfg="paper.h" min="50" max="2000"><span>mm</span></label>
       <label class="fld"><span>여백</span><input type="number" data-cfg="paper.margin" min="0" max="100"><span>mm</span></label>
+      <label class="fld" style="width:100%"><input type="checkbox" data-cfg="paper.board"><span>도면 밖 지도도 보이기 (빨간 점선 = 출력 범위)</span></label>
       <span></span>
       <label class="fld"><span>해상도</span><select data-cfg="paper.dpi" data-num><option value="96">96</option><option value="150">150</option><option value="200">200</option><option value="300">300</option><option value="400">400</option></select><span>DPI</span></label>
     </div>
@@ -783,7 +792,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
     <div id="scale" class="ovl"></div>
     <div id="legend" class="ovl"></div>
     <div id="doguk" style="display:none"><div></div></div>
-  </div></div>
+  </div><div id="artboard" data-html2canvas-ignore="true"><i></i></div></div>
 </div>
 
 <div id="lyrDock">
@@ -2740,6 +2749,7 @@ function moveLayer(o, target, where){ applyDrop({ o }, { o: target }, where); }
 const cfgGet = p => p.split('.').reduce((o, k) => o[k], cfg);
 const cfgSet = (p, v) => { const ks = p.split('.'); ks.slice(0, -1).reduce((o, k) => o[k], cfg)[ks[ks.length - 1]] = v; };
 function syncCfgUI(){
+  if (cfg.paper && cfg.paper.board === undefined) cfg.paper.board = true;
   if (typeof buildInsetLbList === 'function') buildInsetLbList();
   $$('[data-cfg]').forEach(el => { const v = cfgGet(el.dataset.cfg); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
   $$('[data-cfgpv]').forEach(s => s.textContent = cfgGet(s.dataset.cfgpv) + '%');
@@ -3206,7 +3216,8 @@ $$('.tg').forEach(cb => cb.onchange = () => {
 });
 $('#titleIn').oninput = () => { $('#title').textContent = $('#titleIn').value; };
 function layoutFrame(){
-  const P = cfg.paper, ws = $('#work'), W = ws.clientWidth - 40, H = ws.clientHeight - 40, r = P.w / P.h;
+  const P = cfg.paper, ws = $('#work'), board = P.board !== false, W = board ? ws.clientWidth * 0.8 : ws.clientWidth - 40, H = board ? ws.clientHeight * 0.8 : ws.clientHeight - 40, r = P.w / P.h;
+  document.body.classList.toggle('board', board);
   let w = W, h = w / r; if (h > H){ h = H; w = h * r; }
   frame.style.width = Math.floor(w) + 'px'; frame.style.height = Math.floor(h) + 'px';
   /* 글자 크기는 용지 기준으로 고정: 창·용지 크기·축척을 바꿔도 용지에서 차지하는 비율이 그대로 */
@@ -3214,6 +3225,13 @@ function layoutFrame(){
   document.documentElement.style.setProperty('--ps', (Math.floor(w) * 0.536 / P.w).toFixed(4));
   const m = Math.round(P.margin * w / P.w);
   Object.assign($('#mapbox').style, { left: m + 'px', top: m + 'px', right: m + 'px', bottom: m + 'px' });
+  if (board){
+    const fr = frame.getBoundingClientRect(), wr = ws.getBoundingClientRect(), ex = fr.left - wr.left + m, ey = fr.top - wr.top + m, st = $('#map').style;
+    st.setProperty('--mx', -ex + 'px'); st.setProperty('--my', -ey + 'px'); st.setProperty('--mw', ws.clientWidth + 'px'); st.setProperty('--mh', ws.clientHeight + 'px');
+    st.setProperty('--ox', ex + 'px'); st.setProperty('--oy', ey + 'px'); st.setProperty('--fw', (Math.floor(w) - 2 * m) + 'px'); st.setProperty('--fh', (Math.floor(h) - 2 * m) + 'px');
+    $('#artboard').firstElementChild.style.inset = m ? m + 'px' : '0';
+    $('#artboard').firstElementChild.style.display = m ? '' : 'none';
+  }
   map.invalidateSize(); applyLockRatio(); renderScale(); updateInset(false); placeDefaults(); updateOutSize();
 }
 function outScale(){ return (cfg.paper.w / 25.4 * cfg.paper.dpi) / frame.clientWidth; }
@@ -6197,7 +6215,7 @@ document.addEventListener('dblclick', e => {
   const r2 = document.createElement('div'); r2.id = 'tbRow2'; top.appendChild(r2);
   const TOOLS = [
     ['bg', '🗺 배경지도', '배경지도 고르기', '배경지도'],
-    ['file', '📁 파일·주소점', 'SHP·DXF 올리기, 주소로 점 찍기', '레이어 올리기'],
+    ['file', '📁 파일·주소 불러오기', 'SHP·DXF 올리기 · 주소로 점 찍기 · 엑셀 주소→좌표 변환', '레이어 올리기'],
     ['|'],
     ['meas', '📏 거리재기', '지도에서 거리·면적 재기'],
     ['text', '🔤 글자 삽입', '글자 넣기', '글자 삽입'],
