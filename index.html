@@ -415,7 +415,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.15.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.15.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -492,6 +492,8 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <label>글자</label><span><input type="number" id="dTSize" value="15" min="6" max="80" title="크기"><select id="dTWeight"></select><input type="color" id="dTColor" value="#e60012"></span>
       <label>글꼴</label><select id="dTFont"></select>
       <label>글자 모양</label><select id="dTType"></select>
+      <label>상자 색</label><span><label><input type="checkbox" id="dTCustom">직접 지정</label> 배경 <input type="color" id="dTBg" value="#e60012"> 테두리 <input type="color" id="dTBd" value="#e60012"></span>
+      <label>상자 투명도</label><span><input type="range" id="dTBgOp" min="0" max="100" value="100" style="width:110px"> <span id="dTBgOpV">100</span>% <span class="hint">(배경만, 0=투명)</span></span>
       <label>글자 꾸밈</label><span><label><input type="checkbox" id="dTHalo" checked>흰 외곽선</label><label><input type="checkbox" id="dTAlong" checked>선 방향 따라 기울이기</label></span>
     </div>
     <div class="row" style="margin-top:6px"><label><input type="checkbox" id="drawShowAll" checked> 선 모두 보이기</label><span class="hint" id="drawCount"></span></div>
@@ -3355,7 +3357,7 @@ const DRAW_PRE = {
   wave:   { color: '#111111', w: 3, dash: 'solid', start: 'none', end: 'arrow', cap: 16, halo: false, wave: true }
 };
 $('#dTType').innerHTML = opts(ANN_TYPES, 'text'); $('#dTWeight').innerHTML = opts(WEIGHTS, 700); $('#dTFont').innerHTML = fontOptions('Malgun Gothic');
-const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, barA: 'mc', lyr: '', tSize: 14, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true, tType: 'text' };
+const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, barA: 'mc', lyr: '', tSize: 14, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true, tType: 'text', tCustom: false, tBg: '#e60012', tBgOp: 100, tBd: '#e60012' };
 Object.keys(DRAW_PRE).forEach(k => { DRAW_PRE[k] = Object.assign({}, DRAW_TXT, DRAW_PRE[k], { tColor: DRAW_PRE[k].color }); });
 const draws = []; let drawSeq = 0, selDraw = null, drawing = null;
 let drawDraft = Object.assign({}, DRAW_PRE.dim);
@@ -3367,10 +3369,10 @@ function paintBarA(){
   w.querySelectorAll('button').forEach(b => b.onclick = () => { $('#dBarA').value = b.dataset.a; paintBarA(); onDrawForm(); });
 }
 function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, barA: normBarA($('#dBarA').value), barS: +$('#dBarS').value || 0, barE: +$('#dBarE').value || 0, halo: $('#dHalo').checked, wave: $('#dWave').checked,
-  top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tType: $('#dTType').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
+  top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tType: $('#dTType').value, tCustom: $('#dTCustom').checked, tBg: $('#dTBg').value, tBgOp: +$('#dTBgOp').value, tBd: $('#dTBd').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
 function formFromDraw(d){ d = Object.assign({}, DRAW_TXT, d);
   $('#dColor').value = d.color; $('#dW').value = d.w; $('#dDash').value = d.dash; $('#dGapK').value = d.gapk || 1; $('#dStart').value = d.start; $('#dEnd').value = d.end; $('#dCap').value = d.cap; $('#dHalo').checked = !!d.halo; $('#dWave').checked = !!d.wave;
-  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = normBarA(d.barA); paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
+  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = normBarA(d.barA); paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dTCustom').checked = !!d.tCustom; $('#dTBg').value = d.tBg || d.tColor || '#e60012'; $('#dTBd').value = d.tBd || d.tColor || '#e60012'; $('#dTBgOp').value = d.tBgOp == null ? 100 : d.tBgOp; $('#dTBgOpV').textContent = $('#dTBgOp').value; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
 const drawLen = d => { let m = 0; for (let i = 1; i < d.pts.length; i++) m += map.distance(d.pts[i - 1], d.pts[i]); return m; };
 function fmtLen(m, unit, dec){
   unit = unit || 'auto'; if (unit === 'auto') unit = m >= 1000 ? 'km' : 'm';
@@ -3399,6 +3401,7 @@ function lineTextMarkers(d){
       ty === 'text' || ty === 'under' ? { textColor: d.tColor, borderColor: d.tColor, haloColor: '#ffffff', haloW: (d.tHalo || key === 'mid') ? 2 : 0 }
         : filled ? (ty === 'dot' ? { textColor: d.tColor, bgColor: d.tColor, haloW: d.tHalo ? 1.5 : 0 } : { textColor: '#ffffff', bgColor: d.tColor, borderColor: d.tColor, haloW: 0 })
         : { textColor: d.tColor, borderColor: d.tColor, haloW: 0 });
+    if (d.tCustom && ['box', 'obox', 'round', 'ridge', 'admin', 'dot', 'under'].includes(ty)) Object.assign(st, { bgColor: d.tBg, bgOp: d.tBgOp == null ? 100 : d.tBgOp, borderColor: d.tBd });
     const sz = measureLabel(Object.assign({}, st, { rotate: 0 })), dist = sgn ? d.w / 2 + 4 + sz[1] / 2 : 0;
     const c = map.containerPointToLatLng([mid.x + nx * dist * sgn, mid.y + ny * dist * sgn]);
     out.push(L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ann', html: annHtml(st), iconSize: null }) }));
@@ -3471,9 +3474,19 @@ function renderDraw(d){
   });
   lineTextMarkers(d).forEach(m => g.addLayer(m));
   /* 클릭하기 쉽게 투명한 굵은 선을 위에 깔아 둠 */
-  const hit = L.polyline(d.pts, { renderer: drawRenderer, interactive: true, color: '#000', opacity: 0, weight: Math.max(12, d.w + 8), bubblingMouseEvents: false });
-  hit.on('click', e => { if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); if (e.originalEvent && e.originalEvent.shiftKey){ mselToggle(d); return; } selectDraw(d); mgExpand(d); });
+  Object.defineProperty(d, '_segs', { value: [c.line, ...c.shapes.map(sh => sh.t === 'dot' ? [sh.ll, sh.ll] : sh.ll)], writable: true, configurable: true, enumerable: false });
+  const hw = Math.max(12, d.w + 8), hopt = { renderer: drawRenderer, interactive: true, color: '#000', opacity: 0, weight: hw, bubblingMouseEvents: false };
+  const hits = [L.polyline(d.pts, hopt)];
+  c.shapes.forEach(sh => {
+    if (sh.t === 'line') hits.push(L.polyline(sh.ll, hopt));
+    else if (sh.t === 'poly') hits.push(L.polygon(sh.ll, Object.assign({}, hopt, { fill: true, fillOpacity: 0 })));
+    else if (sh.t === 'dot') hits.push(L.circleMarker(sh.ll, Object.assign({}, hopt, { radius: sh.r + 4, weight: 0, fill: true, fillOpacity: 0 })));
+  });
+  const d0 = d;
+  const wire = hit => {
+  hit.on('click', e => { const d = pickDraw(e.containerPoint, d0); if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); if (e.originalEvent && e.originalEvent.shiftKey){ mselToggle(d); return; } selectDraw(d); mgExpand(d); });
   hit.on('mousedown', e => {
+    const d = pickDraw(e.containerPoint, d0);
     if (drawing || sketch || mapLocked || (e.originalEvent && (e.originalEvent.button !== 0 || e.originalEvent.shiftKey))) return;
     L.DomEvent.stop(e); if (selDraw !== d) selectDraw(d);
     const start = e.latlng, orig = d.pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.lat, p.lng]), others = mgSnapOthers(d); let moved = false;
@@ -3482,8 +3495,21 @@ function renderDraw(d){
     const up = () => { map.off('mousemove', mv); map.off('mouseup', up); document.removeEventListener('mouseup', up); map.dragging.enable(); if (moved){ renderVertices(); buildDrawList(); if (others.length){ updateSelHL(); buildAnnList(); } if (typeof schedCheckpoint === 'function') schedCheckpoint(); } };
     map.on('mousemove', mv); map.on('mouseup', up); document.addEventListener('mouseup', up);
   });
-  g.addLayer(hit);
+  };
+  hits.forEach(h => { wire(h); g.addLayer(h); });
   drawGroup.addLayer(g);
+}
+/* 겹쳐 있어도 클릭한 자리에서 가장 가까운 선(끝 막대·화살촉 포함)을 고름 */
+function pickDraw(cp, fallback){
+  const segD = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0; return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); };
+  let best = null, bd = 1e9;
+  draws.forEach(d => {
+    if (!d.visible || !d._segs) return;
+    let m = 1e9;
+    d._segs.forEach(ll => { const P = ll.map(q => map.latLngToContainerPoint(q)); for (let i = 1; i < P.length; i++) m = Math.min(m, segD(cp, P[i - 1], P[i])); });
+    m -= d.w / 2; if (m < bd){ bd = m; best = d; }
+  });
+  return best && bd < 14 ? best : fallback;
 }
 const renderAllDraws = () => draws.forEach(renderDraw);
 function renderVertices(){
@@ -3678,7 +3704,9 @@ function buildDrawList(){
     });
   });
 }
-['#dColor', '#dDash', '#dStart', '#dEnd', '#dHalo', '#dWave', '#dTWeight', '#dTColor', '#dTFont', '#dTHalo', '#dTAlong', '#dTType', '#dLenU', '#dLenD'].forEach(s => $(s).addEventListener('change', onDrawForm));
+['#dColor', '#dDash', '#dStart', '#dEnd', '#dHalo', '#dWave', '#dTWeight', '#dTColor', '#dTFont', '#dTHalo', '#dTAlong', '#dTType', '#dTCustom', '#dTBg', '#dTBd', '#dLenU', '#dLenD'].forEach(s => $(s).addEventListener('change', onDrawForm));
+$('#dTBgOp').addEventListener('input', () => { $('#dTBgOpV').textContent = $('#dTBgOp').value; onDrawForm(); });
+['#dTBg', '#dTBd'].forEach(s => $(s).addEventListener('input', onDrawForm));
 ['#dGapK', '#dW', '#dCap', '#dBarS', '#dBarE', '#dTop', '#dMid', '#dBot', '#dTSize'].forEach(s => $(s).addEventListener('input', onDrawForm));
 $('#dLen').onclick = () => {
   if (!selDraw){ alert('먼저 길이를 넣을 선을 눌러 선택해 주세요.'); return; }
@@ -4597,17 +4625,21 @@ function applyTool(){
   if (tool === 'pan' || spaceDown) map.dragging.enable(); else map.dragging.disable();
 }
 let bgLock = false;
-['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'touchZoom', 'boxZoom'].forEach(h => {
+['panTo', 'panBy', 'setView', 'flyTo', 'fitBounds', 'flyToBounds', 'setZoom', 'zoomIn', 'zoomOut', 'setZoomAround', 'setMinZoom'].forEach(fn => {
+  const orig = map[fn]; if (!orig) return;
+  map[fn] = function(){ if (bgLock) return this; return orig.apply(this, arguments); };
+});
+['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'touchZoom', 'boxZoom', 'keyboard', 'tapHold'].forEach(h => {
   const hd = map[h]; if (!hd) return; const en = hd.enable.bind(hd);
   hd.enable = function(){ if (bgLock) return hd; return en(); };
 });
 function setBgLock(on){
   bgLock = on;
-  ['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'touchZoom', 'boxZoom'].forEach(h => { if (map[h] && on) map[h].disable(); });
+  ['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'touchZoom', 'boxZoom', 'keyboard', 'tapHold'].forEach(h => { if (map[h] && on) map[h].disable(); });
   if (map.zoomControl) map.zoomControl.getContainer().style.opacity = on ? '0.4' : '';
   $('#toolBgLock').classList.toggle('on', on); $('#toolBgLock').textContent = on ? '🔓 잠금 해제' : '🔒 지도 잠금';
   if (!on){ if (!mapLocked) setMapLock(false); applyTool(); }
-  showToast(on ? '지도를 잠갔습니다. 배경 지도가 움직이지 않습니다.' : '지도 잠금을 풀었습니다.');
+  showToast(on ? '지도를 잠갔습니다. 위·아래·좌·우 이동과 확대·축소가 모두 막힙니다.' : '지도 잠금을 풀었습니다.');
 }
 $('#toolBgLock').onclick = () => setBgLock(!bgLock);
 function setTool(t){ tool = t; store.set('tool', t); applyTool(); }
