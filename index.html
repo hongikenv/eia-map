@@ -2371,9 +2371,12 @@ function renderLayer0(o){
         m.on('add', () => { const el = m.getElement(); if (el) el._lbl = { o, key, st }; });
         let mvS = null, mvP = null;
         m.on('mousedown', () => selOnlyDrop(o));
-        m.on('dragstart', () => { mvP = m.getLatLng(); mvS = (o._sel ? mgSnapOthers(o) : []); if (mvS.length) mgBegin(); });
+        m.on('dragstart', () => { mvP = m.getLatLng(); mvS = (o._sel ? mgSnapOthers(o, true) : []); if (o._sel) mgBegin(); });
         m.on('drag', () => { if (mvS && mvS.length){ const c = m.getLatLng(); mgShift(mvS, c.lat - mvP.lat, c.lng - mvP.lng); } });
-        m.on('dragend', () => { const q = m.getLatLng(); lpos[key] = [q.lat, q.lng]; if (mvS && mvS.length) mgFinish(); mvS = null; schedCheckpoint(); });
+        m.on('dragend', () => { const q = m.getLatLng();
+          if (isTextLyr(o) && f.geometry && f.geometry.type === 'Point'){ f.geometry.coordinates = [q.lng, q.lat]; delete lpos[key]; }   // 글자 레이어는 점 자체를 옮김 (선택 표시도 따라옴)
+          else lpos[key] = [q.lat, q.lng];
+          if (o._sel) mgFinish(); mvS = null; schedCheckpoint(); });
         m.on('click', ev => { L.DomEvent.stopPropagation(ev); document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')); const el = m.getElement(); if (el) el.classList.add('ann-sel');
           if (typeof selDraw !== 'undefined' && selDraw) deselectDraw(); if (selAnn) deselectAnn();
           { const oe = ev.originalEvent || {}; if (oe.ctrlKey || oe.metaKey || oe.shiftKey) o._sel = !o._sel; else { layers.forEach(x => x._sel = false); mselClear(); o._sel = true; } setTimeout(buildPanel, 0); }
@@ -3767,8 +3770,8 @@ function arrangeMgFolders(box){   // 그룹에 속한 선·글자 줄을 📁 �
   });
 }
 function selItems(){ return [...msel, ...layers.filter(o => o._sel && o.visible && isLyr(o))]; }
-function mgSnapOthers(src){
-  const set = new Set(src.grp != null ? mgMembers(src.grp) : []);
+function mgSnapOthers(src, noGrp){
+  const set = new Set(src.grp != null && !noGrp ? mgMembers(src.grp) : []);
   const sel = selItems();
   if (sel.includes(src)) sel.forEach(o => set.add(o));       // 같이 잡은 것들은 같이 움직임
   set.delete(src);
