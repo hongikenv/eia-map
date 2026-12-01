@@ -461,7 +461,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.24.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.26.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1339,16 +1339,19 @@ const GrayTileLayer = L.TileLayer.extend({
     return tile;
   }
 });
-function makeBase(id, op, gray){
+const FINE_OK = ['vBase', 'vWhite', 'vHyb', 'osm'];
+function makeBase(id, op, gray, fine){
   const key = getKey();
   const T = (url, o) => gray > 0 ? new GrayTileLayer(url, Object.assign({ gray }, o)) : L.tileLayer(url, o);
-  const vw = (lyr, ext) => T(`https://api.vworld.kr/req/wmts/1.0.0/${key}/${lyr}/{z}/{y}/{x}.${ext}`, { maxNativeZoom: 18, maxZoom: 20, opacity: op, attribution: '© 브이월드' });
+  /* 세밀: 한 단계 높은 타일을 절반 크기로 깔아서 배경 글씨·선이 작고 선명하게 (QGIS와 비슷한 느낌) */
+  const FN = (nat, o) => fine ? Object.assign({}, o, { tileSize: 128, zoomOffset: 1, maxNativeZoom: nat - 1 }) : Object.assign({}, o, { maxNativeZoom: nat });
+  const vw = (lyr, ext, f) => T(`https://api.vworld.kr/req/wmts/1.0.0/${key}/${lyr}/{z}/{y}/{x}.${ext}`, f ? FN(18, { maxZoom: 20, opacity: op, attribution: '© 브이월드' }) : { maxNativeZoom: 18, maxZoom: 20, opacity: op, attribution: '© 브이월드' });
   switch (id){
-    case 'vBase': return vw('Base', 'png');
-    case 'vWhite': return vw('white', 'png');
+    case 'vBase': return vw('Base', 'png', fine);
+    case 'vWhite': return vw('white', 'png', fine);
     case 'vSat': return vw('Satellite', 'jpeg');
-    case 'vHyb': return vw('Hybrid', 'png');
-    case 'osm': return T('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' });
+    case 'vHyb': return vw('Hybrid', 'png', fine);
+    case 'osm': return T('https://tile.openstreetmap.org/{z}/{x}/{y}.png', fine ? FN(19, { maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' }) : { maxNativeZoom: 19, maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' });
     case 'esriSat': return T('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 18, maxZoom: 20, opacity: op, attribution: '© Esri' });
   }
 }
@@ -1357,7 +1360,7 @@ function setBase(){
   const key = getKey(), n = baseState.length;
   baseState.forEach((b, i) => {
     if (!b.on || (b.id.startsWith('v') && !key)) return;
-    const l = makeBase(b.id, b.op / 100, b.gray || 0); if (!l) return;
+    const l = makeBase(b.id, b.op / 100, b.gray || 0, FINE_OK.includes(b.id) && b.fine !== false); if (!l) return;
     l.setZIndex(n - i);
     let err = 0;
     l.on('tileerror', () => {
@@ -1397,8 +1400,10 @@ function buildBaseList(){
         <span class="bn">${esc(baseName(b.id))}${needKey ? ' <small class="hint">(키 필요)</small>' : ''}</span>
         <input type="range" min="5" max="100" value="${b.op}" title="진하기"><span class="pv">${b.op}%</span>
         <label class="gr" title="회색조"><input type="checkbox" class="gcb" ${b.gray ? 'checked' : ''}>회색</label>
+        ${FINE_OK.includes(b.id) ? `<label class="gr" title="켜면 배경 글씨·선이 작고 선명해집니다 (한 단계 높은 타일 사용). 끄면 예전 크기"><input type="checkbox" class="fcb" ${b.fine !== false ? 'checked' : ''}>세밀</label>` : ''}
         <button data-a="up" title="위로">▲</button><button data-a="down" title="아래로">▼</button>`;
       d.querySelector('.gcb').onchange = e => { b.gray = e.target.checked ? 100 : 0; setBase(); buildBaseList(); };
+      const fcb = d.querySelector('.fcb'); if (fcb) fcb.onchange = e => { b.fine = e.target.checked; setBase(); buildBaseList(); };
       d.querySelector('input[type=checkbox]').onchange = e => { b.on = e.target.checked; $('#msg').hidden = true; setBase(); buildBaseList(); };
       const rg = d.querySelector('input[type=range]');
       rg.oninput = () => { b.op = +rg.value; d.querySelector('.pv').textContent = b.op + '%'; if (baseLayers[b.id]) baseLayers[b.id].setOpacity(b.op / 100); store.set('baseState', JSON.stringify(baseState)); };
