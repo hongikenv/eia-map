@@ -415,7 +415,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.15.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.16.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -439,6 +439,16 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <div class="row"><label>레이어</label><select id="addrTarget"></select><input type="text" id="addrName" placeholder="새 레이어 이름 (비우면 주소 점 1, 2…)" style="flex:1;min-width:120px"></div>
       <div class="row"><select id="addrType"><option value="auto">도로명·지번 자동</option><option value="road">도로명주소</option><option value="parcel">지번주소</option></select><button id="addrGo" class="pri">점 찍기</button><span class="hint" id="addrMsg"></span></div>
       <p class="hint">브이월드 주소 검색을 씁니다(브이월드 키 필요). '레이어'에서 <b>(새 레이어 만들기)</b>를 고르면 점 찍을 때마다 새 레이어가 생기고, 기존 주소 레이어를 고르면 거기에 점이 추가됩니다. 이름 글씨는 입력한 주소(또는 이름)입니다.</p>
+    </details>
+    <details class="addrbox" id="xgBox"><summary>엑셀 주소 → 좌표 일괄 변환</summary>
+      <div class="row"><input type="file" id="xgFile" accept=".xlsx,.xls,.csv"><select id="xgSheet" hidden></select></div>
+      <div id="xgCols" class="hint" style="margin:4px 0"></div>
+      <div class="row"><label>검색</label><select id="xgType"><option value="parcel,road">지번 → 도로명 순서로</option><option value="road,parcel">도로명 → 지번 순서로</option><option value="parcel">지번주소만</option><option value="road">도로명주소만</option></select></div>
+      <div class="row"><label>좌표계</label><select id="xgCrs"></select></div>
+      <div class="row"><label><input type="checkbox" id="xgMap"> 지도에 점 레이어로도 올리기</label></div>
+      <div class="row"><button id="xgGo" class="pri" disabled>변환 시작</button><button id="xgStop" disabled>중지</button><button id="xgSave" disabled>결과 엑셀 받기</button></div>
+      <div class="hint" id="xgMsg"></div>
+      <p class="hint">엑셀을 올리고 <b>주소로 쓸 열</b>에 체크하면(여러 개면 순서대로 이어 붙임) 브이월드로 좌표를 찾아 맨 끝에 <b>경도·위도·X·Y·찾은 주소·결과</b> 열을 붙입니다. 같은 주소는 한 번만 찾습니다. 건물명 같은 상세주소는 빼야 잘 찾습니다. 중지 후 다시 누르면 남은 것만 이어서 합니다.</p>
     </details>
     <div class="row"><button class="goLyr">🗂 레이어 창 열기</button></div>
   </div>
@@ -5658,6 +5668,117 @@ $('#addrGo').onclick = async () => {
   fillAddrTarget(); if (ok.length) $('#addrTarget').value = '';
   msg.textContent = `${ok.length}개 찍었습니다.` + (bad.length ? ` 찾지 못함 ${bad.length}개: ${bad.join(' / ')}` : '');
   if (!bad.length && ok.length) $('#addrIn').value = '';
+};
+
+/* ================= 엑셀 주소 → 좌표 일괄 변환 ================= */
+const xg = { wb: null, name: '', aoa: null, cache: new Map(), running: false, stop: false, out: null };
+function loadScriptOnce(src, test){
+  if (test()) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('라이브러리를 불러오지 못했습니다')); document.head.appendChild(s); });
+}
+const xgClean = v => { const t = String(v == null ? '' : v).trim(); return /^null$/i.test(t) ? '' : t.replace(/\s*-\s*/g, '-').replace(/\s+/g, ' '); };
+$('#xgCrs').innerHTML = crsOptions(store.get('xgCrs', 'EPSG:5186'));
+$('#xgCrs').onchange = () => store.set('xgCrs', $('#xgCrs').value);
+function xgLoadSheet(){
+  const ws = xg.wb.Sheets[$('#xgSheet').value || xg.wb.SheetNames[0]];
+  xg.aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: false });
+  const head = (xg.aoa[0] || []).map(h => String(h).trim());
+  // 기본 체크: 시도~번지 열이 있으면 그것(상세주소 제외), 없으면 '주소'가 들어간 열 하나
+  const parts = ['시도', '시군구', '읍면동', '리', '번지'];
+  let pick = head.map((h, i) => parts.includes(h) ? i : -1).filter(i => i >= 0);
+  if (pick.length < 3){ const a = head.findIndex(h => /주소|소재지|위치/.test(h)); pick = a >= 0 ? [a] : []; }
+  $('#xgCols').innerHTML = '<b>주소로 쓸 열:</b> ' + head.map((h, i) => h ? `<label style="white-space:nowrap;margin-right:6px"><input type="checkbox" class="xgC" value="${i}" ${pick.includes(i) ? 'checked' : ''}>${esc(h)}</label>` : '').join('');
+  xg.cache.clear(); xg.out = null; $('#xgSave').disabled = true;
+  $('#xgGo').disabled = false;
+  $('#xgMsg').textContent = `${Math.max(0, xg.aoa.length - 1).toLocaleString()}행을 읽었습니다. 열을 확인하고 '변환 시작'을 누르세요.`;
+  $$('.xgC').forEach(c => c.onchange = () => { xg.cache.clear(); xg.out = null; $('#xgSave').disabled = true; });
+}
+$('#xgFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#xgMsg').textContent = '여는 중…';
+  try {
+    await loadScriptOnce('https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js', () => window.XLSX);
+    xg.wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    xg.name = f.name.replace(/\.[^.]+$/, '');
+    const sel = $('#xgSheet');
+    sel.innerHTML = xg.wb.SheetNames.map(n => `<option>${esc(n)}</option>`).join('');
+    sel.hidden = xg.wb.SheetNames.length < 2; sel.onchange = xgLoadSheet;
+    xgLoadSheet();
+  } catch(err){ $('#xgMsg').textContent = '파일을 읽지 못했습니다: ' + err.message; }
+};
+function xgAddr(row, cols){ return cols.map(i => xgClean(row[i])).filter(Boolean).join(' '); }
+async function xgFind(addr, types){
+  for (const t of types){
+    let r = null, last = null;
+    for (let k = 0; k < 2; k++){           // 시간 초과 등은 한 번 더
+      try { r = await addrCoord(addr, t); last = null; break; }
+      catch(e){ last = e; if (/key|인증|도메인|domain|limit|한도/i.test(e.message)) throw e; await sleep(800); }
+    }
+    if (last) return { err: last.message };
+    if (r) return { lng: r.lng, lat: r.lat, text: r.text, how: t === 'road' ? '도로명' : '지번' };
+  }
+  return null;
+}
+$('#xgGo').onclick = async () => {
+  if (xg.running) return;
+  if (!getKey()){ $('#xgMsg').textContent = '브이월드 키가 필요합니다. ⚙ 설정에서 넣어주세요.'; return; }
+  const cols = $$('.xgC').filter(c => c.checked).map(c => +c.value);
+  if (!cols.length){ $('#xgMsg').textContent = '주소로 쓸 열을 하나 이상 체크하세요.'; return; }
+  const types = $('#xgType').value.split(',');
+  const rows = xg.aoa.slice(1);
+  const todo = [...new Set(rows.map(r => xgAddr(r, cols)).filter(a => a && !(xg.cache.has(a) && !xg.cache.get(a).err)))];
+  xg.running = true; xg.stop = false; $('#xgGo').disabled = true; $('#xgStop').disabled = false; $('#xgSave').disabled = true;
+  let done = 0, fatal = null, idx = 0;
+  const t0 = Date.now();
+  const worker = async () => {
+    while (!xg.stop && !fatal && idx < todo.length){
+      const a = todo[idx++];
+      try { xg.cache.set(a, (await xgFind(a, types)) || { none: true }); }
+      catch(e){ fatal = e.message; break; }
+      done++;
+      if (done % 10 === 0 || done === todo.length){
+        const left = (Date.now() - t0) / done * (todo.length - done) / 1000;
+        $('#xgMsg').textContent = `찾는 중… ${done.toLocaleString()} / ${todo.length.toLocaleString()} (고유 주소)` + (done < todo.length ? ` · 약 ${left > 90 ? Math.round(left / 60) + '분' : Math.round(left) + '초'} 남음` : '');
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  xg.running = false; $('#xgGo').disabled = false; $('#xgStop').disabled = true;
+
+  // 결과 열 만들기
+  const code = $('#xgCrs').value, tm = code !== 'EPSG:4326';
+  const addHead = ['경도', '위도', `X(${code})`, `Y(${code})`, '찾은 주소', '좌표결과'];
+  const width = Math.max(...xg.aoa.map(r => r.length));
+  let ok = 0, none = 0, err = 0, empty = 0, pend = 0; const feats = [];
+  const out = xg.aoa.map((r, i) => {
+    const base = r.concat(Array(width - r.length).fill(''));
+    if (i === 0) return base.concat(addHead);
+    const a = xgAddr(r, cols), c = a ? xg.cache.get(a) : null;
+    if (!a){ empty++; return base.concat(['', '', '', '', '', '주소 없음']); }
+    if (!c){ pend++; return base.concat(['', '', '', '', '', '미처리(중지됨)']); }
+    if (c.err){ err++; return base.concat(['', '', '', '', '', '오류: ' + c.err]); }
+    if (c.none){ none++; return base.concat(['', '', '', '', '', '찾지 못함']); }
+    ok++;
+    const [x, y] = tm ? proj4('EPSG:4326', code, [c.lng, c.lat]) : [c.lng, c.lat];
+    feats.push({ type: 'Feature', properties: { 주소: a, 찾은주소: c.text }, geometry: { type: 'Point', coordinates: [c.lng, c.lat] } });
+    return base.concat([+c.lng.toFixed(7), +c.lat.toFixed(7), tm ? +x.toFixed(3) : +x.toFixed(7), tm ? +y.toFixed(3) : +y.toFixed(7), c.text, 'OK(' + c.how + ')']);
+  });
+  xg.out = out; $('#xgSave').disabled = false;
+  $('#xgMsg').innerHTML = (fatal ? `<b style="color:#c92a2a">브이월드 오류로 멈췄습니다: ${esc(fatal)}</b> (키·도메인·일일 한도 확인 후 다시 누르면 이어서 합니다)<br>` : '')
+    + `${(out.length - 1).toLocaleString()}행 중 <b>${ok.toLocaleString()}행 좌표 찾음</b>` + (none ? ` · 찾지 못함 ${none}` : '') + (err ? ` · 오류 ${err}` : '') + (empty ? ` · 주소 없음 ${empty}` : '') + (pend ? ` · 미처리 ${pend}` : '')
+    + `. '결과 엑셀 받기'로 내려받으세요.` + (none || err ? ' (안 된 행은 마지막 열로 걸러서 확인)' : '');
+  if ($('#xgMap').checked && feats.length){
+    const o = addLayer(xg.name + ' 좌표', { type: 'FeatureCollection', features: feats }, { type: 'point' });
+    renderLayer(o);
+    map.fitBounds(L.latLngBounds(feats.map(f => [f.geometry.coordinates[1], f.geometry.coordinates[0]])).pad(0.1));
+  }
+};
+$('#xgStop').onclick = () => { xg.stop = true; $('#xgMsg').textContent = '멈추는 중…'; };
+$('#xgSave').onclick = () => {
+  if (!xg.out) return;
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(xg.out);
+  XLSX.utils.book_append_sheet(wb, ws, ($('#xgSheet').value || '좌표').slice(0, 31));
+  XLSX.writeFile(wb, xg.name + '_좌표.xlsx');
 };
 
 /* ================= 국가지하수정보센터(GIMS) WFS ================= */
