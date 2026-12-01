@@ -2369,7 +2369,11 @@ function renderLayer0(o){
         const st = Object.assign({}, lb, { text: String(v).trim().replace(/\r?\n/g, '|'), rotate: lrot[key] != null ? lrot[key] : (+lb.rotate || 0), _fixed: !isTextLyr(o) });
         const m = L.marker(ll, { draggable: !mapLocked, keyboard: false, icon: L.divIcon({ className: 'ann flbl', html: annHtml(st), iconSize: null, iconAnchor: [-(+lb.dx || 0), -(+lb.dy || 0)] }) });
         m.on('add', () => { const el = m.getElement(); if (el) el._lbl = { o, key, st }; });
-        m.on('dragend', () => { const q = m.getLatLng(); lpos[key] = [q.lat, q.lng]; schedCheckpoint(); });
+        let mvS = null, mvP = null;
+        m.on('mousedown', () => selOnlyDrop(o));
+        m.on('dragstart', () => { mvP = m.getLatLng(); mvS = (o._sel ? mgSnapOthers(o) : []); if (mvS.length) mgBegin(); });
+        m.on('drag', () => { if (mvS && mvS.length){ const c = m.getLatLng(); mgShift(mvS, c.lat - mvP.lat, c.lng - mvP.lng); } });
+        m.on('dragend', () => { const q = m.getLatLng(); lpos[key] = [q.lat, q.lng]; if (mvS && mvS.length) mgFinish(); mvS = null; schedCheckpoint(); });
         m.on('click', ev => { L.DomEvent.stopPropagation(ev); document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel')); const el = m.getElement(); if (el) el.classList.add('ann-sel');
           if (typeof selDraw !== 'undefined' && selDraw) deselectDraw(); if (selAnn) deselectAnn();
           { const oe = ev.originalEvent || {}; if (oe.ctrlKey || oe.metaKey || oe.shiftKey) o._sel = !o._sel; else { layers.forEach(x => x._sel = false); mselClear(); o._sel = true; } setTimeout(buildPanel, 0); }
@@ -3375,10 +3379,11 @@ function addAnn(a, skipList){
   delete a.marker; a.id = ++annSeq;
   a.marker = L.marker([a.lat, a.lng], { draggable: true, keyboard: false, icon: annIcon(a) });
   let mgS = null, mgP = null;
-  a.marker.on('dragstart', () => { mgS = mgSnapOthers(a); mgP = a.marker.getLatLng(); });
+  a.marker.on('mousedown', () => selOnlyDrop(a));
+  a.marker.on('dragstart', () => { mgS = mgSnapOthers(a); mgP = a.marker.getLatLng(); if (mgS.length) mgBegin(); });
   a.marker.on('drag', () => { if (mgS && mgS.length){ const c = a.marker.getLatLng(); mgShift(mgS, c.lat - mgP.lat, c.lng - mgP.lng); } });
-  a.marker.on('dragend', () => { const p = a.marker.getLatLng(); a.lat = p.lat; a.lng = p.lng; if (mgS && mgS.length){ updateSelHL(); buildDrawList(); } mgS = null; });
-  a.marker.on('click', e => { if (placing) return; if (e && e.originalEvent && e.originalEvent.shiftKey){ mselToggle(a); return; } selectAnn(a); mgExpand(a); });
+  a.marker.on('dragend', () => { const p = a.marker.getLatLng(); a.lat = p.lat; a.lng = p.lng; if (mgS && mgS.length) mgFinish(); mgS = null; });
+  a.marker.on('click', e => { if (placing) return; if (e && e.originalEvent && (e.originalEvent.shiftKey || e.originalEvent.ctrlKey || e.originalEvent.metaKey)){ mselToggle(a); return; } selectAnn(a); mgExpand(a); });
   a.marker.on('dblclick', e => { L.DomEvent.stop(e); if (!placing) editAnnText(a); });
   a.marker.on('contextmenu', e => { L.DomEvent.preventDefault(e.originalEvent); if (confirm(`'${a.text}' 글자를 지울까요?`)) delAnn(a); });
   anns.push(a);
@@ -3467,6 +3472,14 @@ function copySel(){
   if (sel.length){ clip = { kind: 'layers', data: sel }; showToast(`레이어 ${sel.length}개를 복사했습니다. Ctrl+V로 붙여넣기`); return true; }
   return false;
 }
+/* 붙여넣은 레이어를 원본 바로 아래(같은 폴더)에 놓기 */
+function placeBelow(news, srcs){
+  const ok = srcs.filter(o => layers.includes(o)); if (!ok.length) return;
+  news.forEach(n => { const i = layers.indexOf(n); if (i >= 0) layers.splice(i, 1); });
+  const at = Math.max(...ok.map(o => layers.indexOf(o))) + 1, g = ok[ok.length - 1].grp;
+  layers.splice(at, 0, ...news); news.forEach(n => { n.grp = g == null ? null : g; });
+  normalizeGroups();
+}
 function pasteClip(){
   if (!clip) return false;
   if (clip.kind === 'lbl'){
@@ -3474,7 +3487,7 @@ function pasteClip(){
     let i = 1; while (layers.some(o => o.name === '글자 ' + i)) i++;
     const lb = Object.assign(labelDefaults(), JSON.parse(JSON.stringify(c0.o.style.label || {})), { field: '이름', rotate: c0.rot || 0, dx: 0, dy: 0, pos: null });
     const n = addLayer('글자 ' + i, { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [ll.lng, ll.lat] }, properties: { 이름: c0.text } }] }, { type: 'point', style: { symbols: [], label: lb }, noLegend: true });
-    n.isText = true; renderLayer(n); refreshOrder(); buildPanel(); schedCheckpoint();
+    n.isText = true; placeBelow([n], [c0.o]); renderLayer(n); refreshOrder(); buildPanel(); schedCheckpoint();
     clip.data = Object.assign({}, c0, { lat: ll.lat, lng: ll.lng }); showToast(`'${n.name}' 레이어로 붙여넣었습니다.`); return true;
   }
   if (clip.kind === 'ann'){
@@ -3489,7 +3502,8 @@ function pasteClip(){
   }
   if (clip.kind === 'layers'){
     const out = clip.data.filter(o => layers.includes(o)).map(o => addLayer(o.name + ' 복사', JSON.parse(JSON.stringify(o.gj)), { type: o.type, style: JSON.parse(JSON.stringify(o.style || {})) }));
-    layers.forEach(o => o._sel = false); out.forEach(o => o._sel = true); buildPanel(); showToast(`레이어 ${out.length}개를 붙여넣었습니다.`); return out.length > 0;
+    placeBelow(out, clip.data); refreshOrder();
+    layers.forEach(o => o._sel = false); out.forEach(o => o._sel = true); buildPanel(); schedCheckpoint(); showToast(`레이어 ${out.length}개를 붙여넣었습니다.`); return out.length > 0;
   }
   return false;
 }
@@ -3670,15 +3684,15 @@ function renderDraw(d){
   });
   const d0 = d;
   const wire = hit => {
-  hit.on('click', e => { const d = pickDraw(e.containerPoint, d0); if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); if (e.originalEvent && e.originalEvent.shiftKey){ mselToggle(d); return; } selectDraw(d); mgExpand(d); });
+  hit.on('click', e => { const d = pickDraw(e.containerPoint, d0); if (drawing){ addDrawPoint(e); return; } if (sketch){ L.DomEvent.stop(e); map.fire('click', { latlng: e.latlng, containerPoint: e.containerPoint, originalEvent: e.originalEvent }); return; } L.DomEvent.stop(e); if (e.originalEvent && (e.originalEvent.shiftKey || e.originalEvent.ctrlKey || e.originalEvent.metaKey)){ mselToggle(d); return; } selectDraw(d); mgExpand(d); });
   hit.on('mousedown', e => {
     const d = pickDraw(e.containerPoint, d0);
-    if (drawing || sketch || mapLocked || (e.originalEvent && (e.originalEvent.button !== 0 || e.originalEvent.shiftKey))) return;
-    L.DomEvent.stop(e); if (selDraw !== d) selectDraw(d);
+    if (drawing || sketch || mapLocked || (e.originalEvent && (e.originalEvent.button !== 0 || e.originalEvent.shiftKey || e.originalEvent.ctrlKey || e.originalEvent.metaKey))) return;
+    L.DomEvent.stop(e); selOnlyDrop(d); if (selDraw !== d) selectDraw(d);
     const start = e.latlng, orig = d.pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.lat, p.lng]), others = mgSnapOthers(d); let moved = false;
     map.dragging.disable();
-    const mv = ev => { const dl = ev.latlng.lat - start.lat, dn = ev.latlng.lng - start.lng; if (!moved && Math.abs(dl) + Math.abs(dn) < 1e-9) return; moved = true; d.pts = orig.map(p => [p[0] + dl, p[1] + dn]); vtxGroup.clearLayers(); renderDraw(d); mgShift(others, dl, dn); };
-    const up = () => { map.off('mousemove', mv); map.off('mouseup', up); document.removeEventListener('mouseup', up); map.dragging.enable(); if (moved){ renderVertices(); buildDrawList(); if (others.length){ updateSelHL(); buildAnnList(); } if (typeof schedCheckpoint === 'function') schedCheckpoint(); } };
+    const mv = ev => { const dl = ev.latlng.lat - start.lat, dn = ev.latlng.lng - start.lng; if (!moved && Math.abs(dl) + Math.abs(dn) < 1e-9) return; if (!moved && others.length) mgBegin(); moved = true; d.pts = orig.map(p => [p[0] + dl, p[1] + dn]); vtxGroup.clearLayers(); renderDraw(d); mgShift(others, dl, dn); };
+    const up = () => { map.off('mousemove', mv); map.off('mouseup', up); document.removeEventListener('mouseup', up); map.dragging.enable(); if (moved){ renderVertices(); buildDrawList(); if (others.length){ mgFinish(); } if (typeof schedCheckpoint === 'function') schedCheckpoint(); } };
     map.on('mousemove', mv); map.on('mouseup', up); document.addEventListener('mouseup', up);
   });
   };
@@ -3752,15 +3766,31 @@ function arrangeMgFolders(box){   // 그룹에 속한 선·글자 줄을 📁 �
     body.appendChild(r);
   });
 }
+function selItems(){ return [...msel, ...layers.filter(o => o._sel && o.visible && isLyr(o))]; }
 function mgSnapOthers(src){
-  const mem = src.grp != null ? mgMembers(src.grp).filter(o => o !== src) : [];
-  return mem.map(o => o.pts ? { o, pts: o.pts.map(p => Array.isArray(p) ? p.slice() : [p.lat, p.lng]) } : o.marker ? { o, lat: o.lat, lng: o.lng } : { o, gj: JSON.parse(JSON.stringify(o.gj)) });
+  const set = new Set(src.grp != null ? mgMembers(src.grp) : []);
+  const sel = selItems();
+  if (sel.includes(src)) sel.forEach(o => set.add(o));       // 같이 잡은 것들은 같이 움직임
+  set.delete(src);
+  return [...set].map(o => o.pts ? { o, pts: o.pts.map(p => Array.isArray(p) ? p.slice() : [p.lat, p.lng]) } : o.marker ? { o, lat: o.lat, lng: o.lng } : { o, gj: JSON.parse(JSON.stringify(o.gj)), lp: JSON.parse(JSON.stringify((o.style && o.style.lblPos) || {})) });
+}
+function mgBegin(){ selHL.clearLayers(); mselGroup.clearLayers(); }
+function mgFinish(){ updateSelHL(); buildDrawList(); buildAnnList(); refreshOrder(); schedCheckpoint(); }
+/* 선택에 없는 것을 그냥 누르면 그것만 선택 (포토샵처럼) */
+function selContains(o){ return selItems().includes(o); }
+function selOnlyDrop(o){
+  if (selContains(o)) return;
+  let ch = false; layers.forEach(x => { if (x._sel){ x._sel = false; ch = true; } });
+  if (msel.size){ mselClear(); ch = true; }
+  if (ch){ updateSelHL(); buildPanel(); }
 }
 function mgShift(snap, dl, dn){
   const sh = c => typeof c[0] === 'number' ? [c[0] + dn, c[1] + dl].concat(c.slice(2)) : c.map(sh);
   snap.forEach(r => {
     if (r.pts){ r.o.pts = r.pts.map(p => [p[0] + dl, p[1] + dn]); renderDraw(r.o); }
-    else if (r.gj){ r.o.gj.features.forEach((ft, i) => { const g0 = r.gj.features[i].geometry; if (g0 && g0.coordinates) ft.geometry.coordinates = sh(g0.coordinates); }); renderLayer(r.o); }
+    else if (r.gj){ r.o.gj.features.forEach((ft, i) => { const g0 = r.gj.features[i].geometry; if (g0 && g0.coordinates) ft.geometry.coordinates = sh(g0.coordinates); });
+      if (r.lp && r.o.style){ const n = {}; Object.keys(r.lp).forEach(k => { n[k] = [r.lp[k][0] + dl, r.lp[k][1] + dn]; }); r.o.style.lblPos = n; }
+      renderLayer(r.o); }
     else { r.o.lat = r.lat + dl; r.o.lng = r.lng + dn; r.o.marker.setLatLng([r.o.lat, r.o.lng]); }
   });
 }
