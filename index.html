@@ -461,7 +461,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.26.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.27.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1314,7 +1314,7 @@ if (!Array.isArray(baseState)) baseState = defaultBaseState();
 BASES.forEach(([id]) => { if (!baseState.some(b => b.id === id)) baseState.push({ id, on: false, op: 70 }); });
 baseState = baseState.filter(b => BASES.some(x => x[0] === b.id));
 if (!baseState.some(b => b.on)) (baseState.find(b => b.id === (vwKey ? 'vBase' : 'osm')) || {}).on = true;
-let baseLayers = {};
+let baseLayers = {}, exportK = 0;   // exportK: 출력할 때만 배경 타일을 더 촘촘하게
 /* 회색조 타일: 그림을 캔버스에 옮겨 색을 빼므로 저장(JPEG·PDF)에도 그대로 나옴 */
 const GrayTileLayer = L.TileLayer.extend({
   createTile(coords, done){
@@ -1323,7 +1323,8 @@ const GrayTileLayer = L.TileLayer.extend({
     const img = new Image(), k = (this.options.gray || 0) / 100;
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const ctx = tile.getContext('2d'); ctx.drawImage(img, 0, 0, sz.x, sz.y);
+      const W = img.naturalWidth || sz.x, H = img.naturalHeight || sz.y; tile.width = W; tile.height = H;   // 원본 해상도로 그림 (작게 줄여 깔아도 선명)
+      const ctx = tile.getContext('2d'); ctx.drawImage(img, 0, 0, W, H); sz.x = W; sz.y = H;
       try {
         const d = ctx.getImageData(0, 0, sz.x, sz.y), a = d.data;
         for (let i = 0; i < a.length; i += 4){
@@ -1344,15 +1345,16 @@ function makeBase(id, op, gray, fine){
   const key = getKey();
   const T = (url, o) => gray > 0 ? new GrayTileLayer(url, Object.assign({ gray }, o)) : L.tileLayer(url, o);
   /* 세밀: 한 단계 높은 타일을 절반 크기로 깔아서 배경 글씨·선이 작고 선명하게 (QGIS와 비슷한 느낌) */
-  const FN = (nat, o) => fine ? Object.assign({}, o, { tileSize: 128, zoomOffset: 1, maxNativeZoom: nat - 1 }) : Object.assign({}, o, { maxNativeZoom: nat });
-  const vw = (lyr, ext, f) => T(`https://api.vworld.kr/req/wmts/1.0.0/${key}/${lyr}/{z}/{y}/{x}.${ext}`, f ? FN(18, { maxZoom: 20, opacity: op, attribution: '© 브이월드' }) : { maxNativeZoom: 18, maxZoom: 20, opacity: op, attribution: '© 브이월드' });
+  const kk = fine === true ? 1 : (+fine || 0);   // 몇 단계 높은 타일을 쓸지 (1: 화면용 '세밀', 2~3: 출력용)
+  const FN = (nat, o) => kk ? Object.assign({}, o, { tileSize: 256 / Math.pow(2, kk), zoomOffset: kk, maxNativeZoom: nat - kk }) : Object.assign({}, o, { maxNativeZoom: nat });
+  const vw = (lyr, ext, f) => T(`https://api.vworld.kr/req/wmts/1.0.0/${key}/${lyr}/{z}/{y}/{x}.${ext}`, kk ? FN(18, { maxZoom: 20, opacity: op, attribution: '© 브이월드' }) : { maxNativeZoom: 18, maxZoom: 20, opacity: op, attribution: '© 브이월드' });
   switch (id){
     case 'vBase': return vw('Base', 'png', fine);
     case 'vWhite': return vw('white', 'png', fine);
-    case 'vSat': return vw('Satellite', 'jpeg');
+    case 'vSat': return vw('Satellite', 'jpeg', fine);
     case 'vHyb': return vw('Hybrid', 'png', fine);
-    case 'osm': return T('https://tile.openstreetmap.org/{z}/{x}/{y}.png', fine ? FN(19, { maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' }) : { maxNativeZoom: 19, maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' });
-    case 'esriSat': return T('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 18, maxZoom: 20, opacity: op, attribution: '© Esri' });
+    case 'osm': return T('https://tile.openstreetmap.org/{z}/{x}/{y}.png', kk ? FN(19, { maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' }) : { maxNativeZoom: 19, maxZoom: 20, opacity: op, attribution: '© OpenStreetMap' });
+    case 'esriSat': return T('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', FN(18, { maxZoom: 20, opacity: op, attribution: '© Esri' }));
   }
 }
 function setBase(){
@@ -1360,7 +1362,7 @@ function setBase(){
   const key = getKey(), n = baseState.length;
   baseState.forEach((b, i) => {
     if (!b.on || (b.id.startsWith('v') && !key)) return;
-    const l = makeBase(b.id, b.op / 100, b.gray || 0, FINE_OK.includes(b.id) && b.fine !== false); if (!l) return;
+    const l = makeBase(b.id, b.op / 100, b.gray || 0, exportK || (FINE_OK.includes(b.id) && b.fine !== false ? 1 : 0)); if (!l) return;
     l.setZIndex(n - i);
     let err = 0;
     l.on('tileerror', () => {
@@ -4613,12 +4615,16 @@ async function capture2(){
     keepRef++; map.options.zoomSnap = 0; map.setView(anchorLL || back.c, cfg.paper.zRef, { animate: false }); map.options.zoomSnap = 0.25; layoutFrame(); keepRef--;
     for (let i = 0, ok = 0; i < 80 && ok < 3; i++){ await new Promise(r => setTimeout(r, 100)); ok = document.querySelector('#map .leaflet-tile-loading') ? 0 : ok + 1; }
   }
+  /* 출력 해상도에 맞춰 배경 타일을 더 높은 단계로 다시 불러 선명하게 (타일을 늘려 찍으면 흐려짐) */
+  const hiK = Math.min(3, Math.max(1, Math.ceil(Math.log2(Math.max(1, outScale())) - 1e-6)));
+  exportK = hiK; setBase();
+  for (let i = 0, ok = 0; i < 200 && ok < 3; i++){ await new Promise(r => setTimeout(r, 100)); ok = document.querySelector('#map .leaflet-tile-loading') ? 0 : ok + 1; }
   document.body.classList.add('exporting');
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e){}
   await new Promise(r => setTimeout(r, 200));
   try {
     return await html2canvas(frame, { useCORS: true, allowTaint: false, scale: outScale(), backgroundColor: '#ffffff', logging: false });
-  } finally { document.body.classList.remove('exporting');
+  } finally { document.body.classList.remove('exporting'); exportK = 0; setBase();
     if (back){ keepRef++; map.options.zoomSnap = 0; map.setView(back.c, back.z, { animate: false }); map.options.zoomSnap = 0.25; layoutFrame(); keepRef--; }
     renderVertices(); selHL.addTo(map); pickHL.addTo(map); editHL.addTo(map); if (sketch) sketch.tmp.addTo(map); }
 }
