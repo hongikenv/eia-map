@@ -256,7 +256,7 @@ body.outprev.bglock #artboard::after{display:none}
 #workbar button{font-size:12px;padding:3px 8px}
 #workbar #curFile{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#456;padding:0 4px}
 #workbar button.on{background:#1d3b2a;color:#fff;border-color:#1d3b2a}
-#coordBar{position:absolute;left:8px;bottom:8px;z-index:1200;background:rgba(255,255,255,.9);border:1px solid #ccd;border-radius:4px;padding:2px 7px;font:11.5px Consolas,monospace;color:#234;pointer-events:none}
+#coordBar{position:absolute;left:8px;bottom:3px;z-index:1200;background:rgba(255,255,255,.9);border:1px solid #ccd;border-radius:4px;padding:2px 7px;font:11.5px Consolas,monospace;color:#234;pointer-events:none}
 #lyrDock{width:340px;flex:none;height:100%;background:#f6f7f9;border-left:1px solid #99a;display:flex;flex-direction:column;position:relative;min-width:240px;max-width:700px}
 #lyrDock.off{display:none}
 #dockGrip{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:5}
@@ -461,7 +461,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.28.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.28.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -4280,7 +4280,7 @@ map.on('contextmenu', e => {
 /* 마우스 위치 좌표 (도면에는 안 나옴) */
 map.on('mousemove', e => {
   const c = $('#coordBar'), tm = toTM(e.latlng); c.hidden = false;
-  c.textContent = `위도 ${e.latlng.lat.toFixed(5)}  경도 ${e.latlng.lng.toFixed(5)}  ·  TM E ${fmtN(tm[0], 0)}  N ${fmtN(tm[1], 0)}  ·  우클릭: 좌표·주소${tool === 'select' ? '  ·  지도 이동: Space+끌기 / 휠 버튼 끌기' : ''}`;
+  c.textContent = `위도 ${e.latlng.lat.toFixed(5)}  경도 ${e.latlng.lng.toFixed(5)}  ·  TM E ${fmtN(tm[0], 0)}  N ${fmtN(tm[1], 0)}`;
 });
 map.on('mouseout', () => { $('#coordBar').hidden = true; });
 $('#identOn').checked = store.get('identOn', '1') === '1';
@@ -4910,7 +4910,7 @@ function fitBoard(force){
   if (!hasBoard()){ showToast('대지가 없습니다. ▭ 대지 그리기로 출력할 곳을 먼저 그려 주세요.'); return; }
   if (!force && (bgLock || mapLocked)){ showToast('지도가 잠겨 있어 맞출 수 없습니다. 잠금을 풀어 주세요.'); return; }
   const c = anchorLL || (cfg.paper.bc ? L.latLng(cfg.paper.bc) : map.getCenter()), z0 = cfg.paper.zRef != null ? cfg.paper.zRef : map.getZoom();
-  const z = force ? z0 : z0 + Math.log2(0.95 / 0.8);   // Ctrl+0: 화면의 95%까지 크게 (기준은 80%)
+  const z = z0 + Math.log2(0.93 / 0.8);   // 화면의 93%까지 크게 (기준은 80%). 아래 좌표줄에 안 가리게 약간 남김
   keepRef++; const sn = map.options.zoomSnap; map.options.zoomSnap = 0; const lk = bgLock; bgLock = false;
   map.setView(c, z, { animate: false }); bgLock = lk; map.options.zoomSnap = sn; keepRef--;
   anchorLL = c; layoutFrame(); placeFrame();
@@ -6580,7 +6580,7 @@ document.addEventListener('dblclick', e => {
     if (cur){ const t = TOOLS.find(x => x[0] === cur); $('#toolTitle').textContent = t[1]; $('#toolBody').scrollTop = 0; }
     if (cur && boardDraw) stopBoardDraw();
     document.body.classList.toggle('showovl', ['items', 'save'].includes(cur)); document.body.classList.toggle('outprev', ['items', 'save'].includes(cur));
-    if (cfg.paper.hasBoard && ['size', 'items', 'save'].includes(cur) && window.fitBoardForce) window.fitBoardForce();
+    if (cfg.paper.hasBoard && ['size', 'items', 'save'].includes(cur) && window.fitBoardForce){ window.fitBoardForce(); requestAnimationFrame(() => { if (cfg.paper.hasBoard) window.fitBoardForce(); }); }
     const lk = ['size', 'items', 'save'].includes(cur) && !!cfg.paper.hasBoard; setMapLock(lk);
     if (lk && typeof stopSketch === 'function') stopSketch();
     if (cur !== 'line' && typeof drawing !== 'undefined' && drawing) setDrawing(false);
