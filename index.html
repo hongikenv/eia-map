@@ -461,7 +461,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.28.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.29.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -6609,6 +6609,155 @@ document.addEventListener('dblclick', e => {
   drag(vs, e => { const r = side.getBoundingClientRect(); tp.style.flex = '0 0 ' + Math.max(100, Math.min(r.height - 140, r.bottom - e.clientY)) + 'px'; }, () => store.set('toolH', String(tp.offsetHeight)));
   if (window.ResizeObserver) new ResizeObserver(() => layoutFrame()).observe(work);
   layoutFrame();
+})();
+
+/* ================= 🖼 도면 맞추기: 가진 도면(그림)을 지도에 올려 위치를 맞추고 사업지구를 따라 그리기 ================= */
+(() => {
+  map.createPane('georefPane').style.zIndex = 250;
+  let gr = null;   // { url, ar, C:{x,y}(zoom0 투영좌표), w0, rot(rad), op, vis, edit, inOut, el }
+  const Z0 = ll => map.project(ll, 0), U0 = p => map.unproject(p, 0);
+  const bar = document.createElement('div'); bar.id = 'georefBar'; bar.hidden = true;
+  bar.innerHTML = `<b>🖼 도면 맞추기</b>
+    <label>투명도 <input type="range" id="grOp" min="10" max="100" value="60"></label>
+    <label>회전 <input type="number" id="grRot" step="0.5" value="0" style="width:58px">°</label>
+    <button id="grEdit" class="on" title="켜면 도면을 끌어 옮기고, 모서리로 크기, 위 동그라미로 회전">↔ 옮기기·크기·회전</button>
+    <button id="grTwo" title="도면의 기준점 2곳과 지도의 같은 위치 2곳을 눌러 자동으로 맞춤 (가장 정확)">🎯 두 점으로 맞추기</button>
+    <button id="grPoly" title="도면 위에서 사업지구를 따라 그릴 면 레이어를 새로 만듦">✏ 사업지구 따기</button>
+    <button id="grVis" title="도면 보이기/숨기기">👁 보이기</button>
+    <label title="켜면 출력(JPEG·PDF)에도 도면이 같이 찍힘"><input type="checkbox" id="grOut"> 출력에 포함</label>
+    <button id="grDel" title="올린 도면 지우기">🗑 지우기</button>
+    <div class="gh2" id="grHint">도면을 끌어 옮기고, 모서리 네모로 크기, 위쪽 동그라미로 회전하세요. 투명도를 낮추면 아래 지도가 비쳐 보입니다.</div>`;
+  document.body.appendChild(bar);
+  const hint = t => { $('#grHint').textContent = t; };
+  const rotM = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
+  function place(){
+    const w = $('#work').getBoundingClientRect(); bar.style.top = (w.top + 8) + 'px'; bar.style.left = (w.left + w.width / 2) + 'px';
+  }
+  function upd(zoom, center){
+    if (!gr || !gr.el) return;
+    zoom = zoom == null ? map.getZoom() : zoom;
+    const ll = U0(gr.C), pt = center ? map._latLngToNewLayerPoint(ll, zoom, center) : map.latLngToLayerPoint(ll);
+    const k = Math.pow(2, zoom), w = gr.w0 * k, h = w * gr.ar;
+    Object.assign(gr.el.style, { width: w + 'px', height: h + 'px', left: (pt.x - w / 2) + 'px', top: (pt.y - h / 2) + 'px', transform: `rotate(${gr.rot}rad)` });
+    gr.el.style.display = gr.vis ? '' : 'none';
+    gr.el.classList.toggle('edit', !!gr.edit);
+    map.getPane('georefPane').style.zIndex = gr.edit ? 640 : 250;   // 옮기는 동안만 맨 위로 (캔버스가 클릭을 가로채지 않게)
+    gr.el.classList.toggle('ex', !gr.inOut);
+  }
+  map.on('zoom viewreset move resize', () => upd());
+  map.on('zoomanim', e => upd(e.zoom, e.center));
+  window.addEventListener('resize', place);
+  function syncBar(){
+    $('#grRot').value = (((gr.rot * 180 / Math.PI) % 360 + 540) % 360 - 180).toFixed(1);
+    $('#grOp').value = Math.round(gr.op * 100); gr.el.firstChild.style.opacity = gr.op;
+    $('#grEdit').classList.toggle('on', !!gr.edit); $('#grVis').textContent = gr.vis ? '👁 보이는 중' : '— 숨김';
+  }
+  function load(file){
+    if (!file) return;
+    if (gr){ gr.el.remove(); try { URL.revokeObjectURL(gr.url); } catch(e){} }
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const w = $('#work'), z = map.getZoom(), cp = Z0(map.getCenter());
+      gr = { url, ar: im.naturalHeight / im.naturalWidth, C: cp, w0: Math.min(w.clientWidth * 0.6, w.clientHeight * 0.7 / (im.naturalHeight / im.naturalWidth)) / Math.pow(2, z), rot: 0, op: 0.6, vis: true, edit: true, inOut: false };
+      const el = document.createElement('div'); el.className = 'grimg';
+      el.innerHTML = `<img alt="" draggable="false" src="${url}"><i class="gh" data-h="nw"></i><i class="gh" data-h="ne"></i><i class="gh" data-h="sw"></i><i class="gh" data-h="se"></i><i class="gh rot" data-h="rot"></i>`;
+      map.getPane('georefPane').appendChild(el); gr.el = el; L.DomEvent.disableClickPropagation(el);
+      bindDrag(el); bar.hidden = false; place(); upd(); syncBar();
+      hint('도면을 끌어 옮기고, 모서리 네모로 크기, 위쪽 동그라미로 회전하세요. 더 정확히 맞추려면 🎯 두 점으로 맞추기를 쓰세요.');
+      showToast('도면을 올렸습니다. 먼저 지도를 도면이 있는 곳으로 옮겨 두면 맞추기 쉽습니다.');
+    };
+    im.onerror = () => showToast('이미지를 열 수 없습니다. JPG·PNG 파일인지 확인해 주세요.');
+    im.src = url;
+  }
+  function bindDrag(el){
+    el.addEventListener('mousedown', e => {
+      if (!gr || !gr.edit || e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      const h = e.target.dataset && e.target.dataset.h, rc = map.getContainer().getBoundingClientRect();
+      const cp = ev => L.point(ev.clientX - rc.left, ev.clientY - rc.top), s = cp(e);
+      const c0 = map.latLngToContainerPoint(U0(gr.C)), C0 = { x: gr.C.x, y: gr.C.y }, w00 = gr.w0, rot0 = gr.rot, z = map.getZoom(), k = Math.pow(2, z);
+      const cvec = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+      let mv;
+      if (!h){      // 이동
+        mv = ev => { const d = cvec(cp(ev), s); gr.C = { x: C0.x + d.x / k, y: C0.y + d.y / k }; upd(); };
+      } else if (h === 'rot'){
+        const a0 = Math.atan2(s.y - c0.y, s.x - c0.x);
+        mv = ev => { const q = cp(ev); gr.rot = rot0 + (Math.atan2(q.y - c0.y, q.x - c0.x) - a0); upd(); syncBar(); };
+      } else {      // 모서리: 반대쪽 모서리를 고정하고 크기 조절
+        const sx = h[1] === 'e' ? 1 : -1, sy = h[0] === 's' ? 1 : -1, wpx = w00 * k, hpx = wpx * gr.ar;
+        const off = rotM({ x: -sx * wpx / 2, y: -sy * hpx / 2 }, rot0), anchor = { x: c0.x + off.x, y: c0.y + off.y };
+        const d0 = Math.hypot(s.x - anchor.x, s.y - anchor.y) || 1;
+        mv = ev => { const q = cp(ev), f = Math.max(0.05, Math.hypot(q.x - anchor.x, q.y - anchor.y) / d0);
+          gr.w0 = w00 * f; const nc = { x: anchor.x + (c0.x - anchor.x) * f, y: anchor.y + (c0.y - anchor.y) * f };
+          gr.C = Z0(map.containerPointToLatLng(L.point(nc.x, nc.y))); upd(); };
+      }
+      const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    });
+  }
+  /* 🎯 두 점 맞추기: 도면 기준점1 → 지도 같은 위치 → 기준점2 → 같은 위치 (중간에 지도를 확대·이동해도 됨) */
+  let two = null;
+  function stopTwo(){ if (!two) return; map.off('click', two.h); map.getContainer().style.cursor = ''; $('#grTwo').classList.remove('on'); two = null; }
+  function startTwo(){
+    if (!gr) return; if (two){ stopTwo(); hint('두 점 맞추기를 취소했습니다.'); return; }
+    gr.edit = false; syncBar(); upd();
+    const steps = ['① 도면 위에서 기준점 1을 누르세요 (예: 도로 교차점, 하천 합류점)', '② 지도(배경)에서 같은 지점을 누르세요', '③ 도면 위에서 기준점 2를 누르세요 (1에서 멀수록 정확)', '④ 지도에서 그 지점을 누르세요'];
+    two = { n: 0, ip: [], tp: [] };
+    const toLocal = ll => { const P = Z0(ll), v = rotM({ x: P.x - gr.C.x, y: P.y - gr.C.y }, -gr.rot); return { x: v.x / gr.w0, y: v.y / gr.w0 }; };   // 폭 단위
+    two.h = e => {
+      const i = two.n;
+      if (i % 2 === 0) two.ip.push(toLocal(e.latlng)); else two.tp.push(Z0(e.latlng));
+      two.n++;
+      if (two.n < 4){ hint(steps[two.n]); return; }
+      const [A, B] = two.ip, [TA, TB] = two.tp, ab = { x: B.x - A.x, y: B.y - A.y }, tv = { x: TB.x - TA.x, y: TB.y - TA.y };
+      const lab = Math.hypot(ab.x, ab.y), ltv = Math.hypot(tv.x, tv.y);
+      if (lab < 1e-6 || ltv < 1e-9){ hint('두 점이 너무 가깝습니다. 다시 시도해 주세요.'); stopTwo(); return; }
+      const w1 = ltv / lab, dr = Math.atan2(tv.y, tv.x) - Math.atan2(ab.y, ab.x), ra = rotM({ x: A.x * w1, y: A.y * w1 }, gr.rot + dr);
+      gr.w0 = w1; gr.rot = gr.rot + dr; gr.C = { x: TA.x - ra.x, y: TA.y - ra.y };
+      stopTwo(); upd(); syncBar(); hint('맞췄습니다. 어긋나 있으면 다시 🎯를 누르거나 ↔로 미세 조정하세요. 맞으면 ✏ 사업지구 따기를 누르세요.');
+    };
+    map.on('click', two.h); map.getContainer().style.cursor = 'crosshair'; $('#grTwo').classList.add('on'); hint(steps[0]);
+  }
+  $('#grOp').oninput = e => { if (!gr) return; gr.op = +e.target.value / 100; gr.el.firstChild.style.opacity = gr.op; };
+  $('#grRot').onchange = e => { if (!gr) return; gr.rot = (+e.target.value || 0) * Math.PI / 180; upd(); };
+  $('#grEdit').onclick = () => { if (!gr) return; stopTwo(); gr.edit = !gr.edit; syncBar(); upd(); hint(gr.edit ? '도면을 끌어 옮기고, 모서리 네모로 크기, 위쪽 동그라미로 회전하세요.' : '옮기기를 껐습니다. 이제 지도를 움직이거나 선을 그릴 수 있습니다.'); };
+  $('#grTwo').onclick = startTwo;
+  $('#grVis').onclick = () => { if (!gr) return; gr.vis = !gr.vis; syncBar(); upd(); };
+  $('#grOut').onchange = e => { if (gr){ gr.inOut = e.target.checked; upd(); } };
+  $('#grDel').onclick = () => { if (!gr || !confirm('올린 도면을 지울까요? (지도에서 따 놓은 사업지구 레이어는 그대로 남습니다)')) return; stopTwo(); gr.el.remove(); try { URL.revokeObjectURL(gr.url); } catch(e){} gr = null; bar.hidden = true; };
+  $('#grPoly').onclick = () => {
+    if (!gr) return; stopTwo(); gr.edit = false; syncBar(); upd();
+    let n = '사업지구', i = 1; while (layers.some(o => o.name === n)) n = '사업지구 ' + (++i);
+    const o = addLayer(n, { type: 'FeatureCollection', features: [] }, { type: 'polygon' }); startSketch(o);
+    hint('도면 경계를 따라 점을 찍으세요. 더블클릭 또는 Enter로 끝냅니다. 도면이 안 보이면 투명도를 올리세요.');
+  };
+  /* 올리기 버튼 (대지 버튼 옆) + 파일 선택 */
+  const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/*'; fin.hidden = true; document.body.appendChild(fin);
+  fin.onchange = e => { load(e.target.files[0]); e.target.value = ''; };
+  const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'toolGeoref'; btn.textContent = '🖼 도면 올리기'; btn.title = '가지고 있는 도면(JPG·PNG)을 지도에 올려 위치를 맞추고, 사업지구 등을 따서 레이어로 만들기';
+  const tb = $('#toolBoard'); if (tb) tb.after(btn); else $('#tbRow2').appendChild(btn);
+  btn.onclick = () => { if (gr){ bar.hidden = !bar.hidden; if (!bar.hidden) place(); } else fin.click(); };
+  btn.oncontextmenu = e => { e.preventDefault(); fin.click(); };
+  btn.title += ' (이미 올렸으면 이 버튼은 조절줄 열기/닫기, 다른 도면은 우클릭)';
+  /* 출력에는 기본으로 안 나옴 */
+  const st = document.createElement('style');
+  st.textContent = `#georefPane{pointer-events:none}
+  .grimg{position:absolute;pointer-events:none;transform-origin:50% 50%}
+  .grimg img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .grimg.edit{pointer-events:auto;cursor:move;outline:2px dashed #e0359a}
+  .grimg .gh{display:none;position:absolute;width:13px;height:13px;background:#fff;border:2px solid #e0359a;box-sizing:border-box}
+  .grimg.edit .gh{display:block}
+  .gh[data-h=nw]{left:-7px;top:-7px;cursor:nwse-resize}.gh[data-h=ne]{right:-7px;top:-7px;cursor:nesw-resize}
+  .gh[data-h=sw]{left:-7px;bottom:-7px;cursor:nesw-resize}.gh[data-h=se]{right:-7px;bottom:-7px;cursor:nwse-resize}
+  .gh.rot{left:50%;top:-34px;margin-left:-7px;border-radius:50%;cursor:grab}
+  body.exporting .grimg.ex{display:none!important}
+  #georefBar{position:fixed;transform:translateX(-50%);z-index:9400;background:#fff;border:1px solid #99a;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:6px 10px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;max-width:92vw}
+  #georefBar[hidden]{display:none}
+  #georefBar button{padding:3px 8px;border:1px solid #99a;border-radius:4px;background:#f4f6fb;cursor:pointer;font-size:12px}
+  #georefBar button.on{background:#d6e6ff;border-color:#4d8de0}
+  #georefBar .gh2{flex-basis:100%;color:#456;font-size:11.5px}`;
+  document.head.appendChild(st);
+  window._georef = { get: () => gr, load };
 })();
 </script>
 </body>
