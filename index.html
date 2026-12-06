@@ -462,7 +462,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.30.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.31.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -620,7 +620,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
       <p class="hint" id="scanMsg" style="margin:2px 0"></p>
       <div id="scanRes"></div>
     </div>
-    <div class="row"><label><input type="checkbox" id="thNames"> 켜진 주제도에 이름 글씨 표시</label><span class="hint">이름 항목이 있는 도형 주제도에 한해 켜고 끕니다. (직접 정한 글씨 설정은 그대로)</span></div>
+    <div class="row"><label><input type="checkbox" id="thNames"> 켜진 주제도에 이름 글씨 표시</label><button id="thNamePick" title="이름 글씨를 보일 주제도 고르기 (소하천은 기본으로 꺼져 있음)">주제도 고르기 ▾</button><span class="hint">이름 항목이 있는 도형 주제도에 한해 켜고 끕니다. (직접 정한 글씨 설정은 그대로)</span></div>
     <div class="row"><label><input type="checkbox" id="identOn" checked> 지도를 클릭하면 그 자리 자료의 이름·속성 보기</label><span class="hint">우클릭은 항상: 이름·속성 + 좌표·주소 + 레이어로 추가</span></div>
     <div class="src">
       <div class="srch"><b>브이월드 (국토교통부)</b><span class="badge">실시간</span><div class="srcl">출처: 국토교통부 브이월드 2D데이터 API</div></div>
@@ -2375,10 +2375,12 @@ function renderLayer0(o){
         : L.marker(ll, { interactive: false, keyboard: false, icon: symIcon(s) }) }));
   });
   const lb = o.style.label;
-  if (((window.themeNamesOn && o.src && /^(vworld|egis|kei|rim|gsv)$/.test(o.src.kind))) && lb && !lb.field && o.gj.features.length){ const k = scanNameKey(o.gj.features); if (k){ lb.field = k; o._autoLbl = true; } }
+  if (lb && o.src && o._autoLbl && !nameAllowed(o)){ lb.field = ''; o._autoLbl = false; }   // 이름표시를 끈 주제도
+  if (((window.themeNamesOn && o.src && /^(vworld|egis|kei|rim|gsv)$/.test(o.src.kind) && nameAllowed(o))) && lb && !lb.field && o.gj.features.length){ const k = scanNameKey(o.gj.features); if (k){ lb.field = k; o._autoLbl = true; } }
   if (lb && lb.field){
     const fidx = new Map(); o.gj.features.forEach((f, i) => fidx.set(f, i));
     const lpos = (o.style.lblPos = o.style.lblPos || {}), lrot = (o.style.lblRot = o.style.lblRot || {});
+    const seenN = {}, zN = map.getZoom();   // 주제도: 같은 이름이 가까이 반복되면 하나만 (화면 기준 350px)
     g.addLayer(L.geoJSON(o.gj, { renderer, interactive: false, style: { stroke: false, fill: false },
       pointToLayer: (f, ll) => L.circleMarker(ll, { renderer, interactive: false, radius: 0, stroke: false, fill: false }),
       onEachFeature: (f, l) => {
@@ -2388,6 +2390,7 @@ function renderLayer0(o){
         const key = fidx.get(f), at = lb.pos ? edgeLatLng(f.geometry, lb.pos) : null;
         let ll = lpos[key] ? L.latLng(lpos[key]) : at ? L.latLng(at) : (l.getLatLng ? l.getLatLng() : (() => { const lp = labelPoint(f.geometry); if (lp) return L.latLng(lp[1], lp[0]); try { return L.latLngBounds([].concat(l.getLatLngs()).flat(3)).getCenter(); } catch(e){ return null; } })());
         if (!ll) return;
+        if (o.src && !lpos[key] && lb.field !== '__text'){ const P = map.project(ll, zN), nm = String(v).trim(), arr = (seenN[nm] = seenN[nm] || []); if (arr.some(q => Math.hypot(q.x - P.x, q.y - P.y) < 350)) return; arr.push(P); }
         const st = Object.assign({}, lb, { text: String(v).trim().replace(/\r?\n/g, '|'), rotate: lrot[key] != null ? lrot[key] : (+lb.rotate || 0), _fixed: !isTextLyr(o) });
         const m = L.marker(ll, { draggable: !mapLocked, keyboard: false, icon: L.divIcon({ className: 'ann flbl', html: annHtml(st), iconSize: null, iconAnchor: [-(+lb.dx || 0), -(+lb.dy || 0)] }) });
         m.on('add', () => { const el = m.getElement(); if (el) el._lbl = { o, key, st }; });
@@ -2410,6 +2413,9 @@ function renderLayer0(o){
   }
   o.group = g;
 }
+const nameOffSet = (() => { let a = null; try { a = JSON.parse(store.get('thNameOff', 'null')); } catch(e){} return new Set(Array.isArray(a) ? a : ['eg_smallriver']); })();   // 자동 이름표시를 끌 주제도 (소하천은 기본으로 끔)
+const nameKeyOf = o => String((o.src && (o.src.id || o.src.code)) || o.name);
+const nameAllowed = o => !(o.src && nameOffSet.has(nameKeyOf(o)));
 const isLyr = o => !o.src || o.pinned;          // 레이어 시트에 있는 것 (직접 올린 것 + 주제도에서 잡은 것)
 /* 그림자: 화면 픽셀만큼 옮긴 복사본을 흐리게 겹쳐 그림 (확대·축소·회전하면 다시 계산) */
 function shiftFC(fc, dx, dy){
@@ -6014,6 +6020,32 @@ $('#thNames').onchange = e => {
   });
   refreshOrder(); buildPanel();
 };
+
+/* 이름 글씨를 보일 주제도 고르기 + 확대·축소하면 겹침 정리를 다시 계산 */
+(() => {
+  let pop = null; const close = () => { if (pop){ pop.remove(); pop = null; } };
+  const NAMEKIND = /^(vworld|egis|kei|rim|gsv)$/;
+  document.addEventListener('mousedown', e => { if (pop && !pop.contains(e.target) && e.target.id !== 'thNamePick') close(); }, true);
+  $('#thNamePick').onclick = e => {
+    if (pop){ close(); return; }
+    const list = layers.filter(o => o.src && NAMEKIND.test(o.src.kind) && o.visible);
+    pop = document.createElement('div'); pop.id = 'namePick';
+    pop.innerHTML = '<div class="hint" style="margin:0 0 4px">이름 글씨를 보일 주제도를 체크하세요.' + (window.themeNamesOn ? '' : '<br>※ 먼저 "켜진 주제도에 이름 글씨 표시"를 켜야 보입니다.') + '</div>'
+      + (list.length ? list.map((o, i) => `<label style="display:block;white-space:nowrap"><input type="checkbox" data-i="${i}" ${nameAllowed(o) ? 'checked' : ''}> ${esc(o.name)}</label>`).join('') : '<div class="hint">켜져 있는 주제도가 없습니다.</div>');
+    const r = e.target.getBoundingClientRect();
+    Object.assign(pop.style, { position: 'fixed', zIndex: 9500, background: '#fff', border: '1px solid #99a', borderRadius: '6px', boxShadow: '0 4px 14px rgba(0,0,0,.3)', padding: '8px 10px', maxHeight: '50vh', overflow: 'auto', left: Math.min(r.left, innerWidth - 300) + 'px', top: (r.bottom + 3) + 'px', fontSize: '12.5px', maxWidth: '290px' });
+    pop.onchange = ev => {
+      const cb = ev.target; if (!cb.dataset || cb.dataset.i == null) return; const o = list[+cb.dataset.i], k = nameKeyOf(o);
+      if (cb.checked) nameOffSet.delete(k); else nameOffSet.add(k);
+      store.set('thNameOff', JSON.stringify([...nameOffSet]));
+      if (!cb.checked && o.style.label && o._autoLbl){ o.style.label.field = ''; o._autoLbl = false; }
+      renderLayer(o); refreshOrder();
+    };
+    document.body.appendChild(pop);
+  };
+  let zt = null;
+  map.on('zoomend', () => { clearTimeout(zt); zt = setTimeout(() => { if (!window.themeNamesOn) return; layers.forEach(o => { if (o.src && NAMEKIND.test(o.src.kind) && o.visible && o.style && o.style.label && o.style.label.field) renderLayer(o); }); }, 400); });
+})();
 
 /* ================= 왼쪽 패널: Shift+끌기로 네모칸 한꺼번에 켜고 끄기 ================= */
 (function(){
