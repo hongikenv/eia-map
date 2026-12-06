@@ -463,7 +463,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.31.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.32.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -5785,10 +5785,10 @@ function scanTargets(){
 var scanItems = function(){
   const out = [];
   THEMES.forEach(([grp, list]) => { if (grp === '보호구역 · 별도관리지역') list.forEach(t => { if (!themeUnavail.has(t[0])) out.push({ kind: 'vw', grp: '브이월드 ' + grp, code: t[0], name: t[1], type: t[2], color: t[3] }); }); });
-  ECO_GRADES.forEach(d => out.push({ kind: 'eco', grp: '에코뱅크 생태자연도', g: d[0], name: d[1] }));
+  out.push({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: '1', name: '에코뱅크(국립생태원) - 생태자연도 1등급' });   // 반경 찾기에서는 1등급만
   EGIS.forEach(d => { if (!/^eg_c_/.test(d[0])) out.push({ kind: 'eg', grp: '환경공간정보서비스 환경주제도', id: d[0], name: d[1] }); });
   RIVER.forEach(d => { if (!d[4].byList) out.push({ kind: 'riv', grp: '하천', id: d[0], name: d[1] }); });
-  KEI.forEach(d => { if (d[0] === 'kei_l1') out.push({ kind: 'kei', grp: '백두대간', id: d[0], name: d[1] }); });
+  KEI.forEach(d => out.push({ kind: 'kei', grp: '백두대간 및 산줄기', id: d[0], name: d[1] }));   // 백두대간·정맥·기맥·지맥
   return out;   // 물환경정보시스템(수계)은 반경 찾기에서 제외
 
 };
@@ -5906,7 +5906,7 @@ async function scanEco(){
   const partial = typeof j.totalFeatures === 'number' && j.totalFeatures > arr.length;
   ECO_GRADES.forEach(d => by[d[0]] = []);
   arr.forEach(f => { if (!f.geometry) return; const g = ecoGrade((f.properties || {}).eczm_grad); if (by[g]) by[g].push({ type: 'Feature', properties: f.properties || {}, geometry: { type: f.geometry.type, coordinates: to4326(f.geometry.coordinates) } }); });
-  ECO_GRADES.forEach(d => { const m = scMeasure(by[d[0]]); m.partial = partial || m.capped; res[d[0]] = m; });
+  ['1'].forEach(g => { const m = scMeasure(by[g]); m.partial = partial || m.capped; res[g] = m; });   // 1등급만 계산
   return res;
 }
 function scanApply(list, zone, on){
@@ -5985,7 +5985,8 @@ async function scanRun(){
     }
   }
   upd();
-  const ecoP = scanEco().then(m => { ECO_GRADES.forEach(d => addRow({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: d[0], name: d[1] }, m[d[0]])); }).catch(e => ECO_GRADES.forEach(d => addRow({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: d[0], name: d[1] }, null, e.message)));
+  const ecoIt = { kind: 'eco', grp: '에코뱅크 (국립생태원)', g: '1', name: '에코뱅크(국립생태원) - 생태자연도 1등급' };
+  const ecoP = scanEco().then(m => addRow(ecoIt, m['1'])).catch(e => addRow(ecoIt, null, e.message));
   await Promise.all([worker(), worker(), worker(), ecoP]);
   $('#scanBtn').disabled = false; $('#scanStop').hidden = true;
   const order = items.map(i => i.kind + (i.code || i.id || i.g));
