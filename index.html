@@ -463,7 +463,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.32.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.32.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -5993,7 +5993,7 @@ async function scanRun(){
   rows.sort((a, b) => order.indexOf(a.it.kind + (a.it.code || a.it.id || a.it.g)) - order.indexOf(b.it.kind + (b.it.code || b.it.id || b.it.g)));
   const hit = rows.filter(x => x.r && x.r.hit), bad = rows.filter(x => x.err);
   msg.textContent = `${scanAbort ? '중지됨. ' : ''}'${o.name}' 에서 반경 ${R} km 안에 ${hit.length}개 주제도의 자료가 있습니다.` + (bad.length ? ` 받지 못한 주제도 ${bad.length}개는 확인하지 못했습니다.` : '');
-  let h = '<div class="row"><button id="scanOn" class="pri">체크한 주제도 켜기</button><button id="scanOff">체크한 주제도 끄기</button><button id="scanAll">전체 체크</button><button id="scanNone">전체 해제</button></div><div class="row"><button id="scanCopy">📋 이격거리 표 복사</button><button id="scanClr">반경 흐림·선 지우기</button></div><table><tr><th></th><th>주제도 (이름을 누르면 지도에 표시)</th><th>이격거리</th></tr>';
+  let h = '<div class="row"><button id="scanOn" class="pri">체크한 주제도 켜기</button><button id="scanOff">체크한 주제도 끄기</button><button id="scanAll">전체 체크</button><button id="scanNone">전체 해제</button></div><div class="row"><button id="scanCopy">📋 이격거리 표 복사</button></div><div class="row"><button id="scanClr" title="표·반경 흐림·거리선을 지움 (켜 둔 주제도는 그대로)">✕ 결과 닫기</button><button id="scanClr2" title="표를 닫고, 표에 있던 주제도도 지도에서 끔">✕ 닫고 주제도도 끄기</button></div><p class="hint" style="margin:2px 0">☑ 는 <b>선택 표시</b>입니다. 위의 "체크한 주제도 켜기/끄기"를 누르면 ☑ 된 주제도만 지도에 켜거나 끕니다. (지금 켜져 있다는 뜻이 아닙니다)</p><table><tr><th></th><th>주제도 (이름을 누르면 지도에 표시)</th><th>이격거리</th></tr>';
   let lastG = '';
   const show = hit.slice();
   const imgs = [{ kind: 'img', sel: '#asbList', name: ASB.name }, { kind: 'img', sel: '#cenList', name: CEN.name }];
@@ -6002,7 +6002,7 @@ async function scanRun(){
   show.forEach((x, i) => {
     if (x.it.grp !== lastG){ lastG = x.it.grp; h += `<tr><td colspan="3"><b>${esc(lastG)}</b></td></tr>`; }
     const r = x.r, nm = r.names.map(q => `${esc(q.n)}${q.d > 0 ? ' ' + fmtKm(q.d) : ''}`).join(', ');
-    h += `<tr><td><input type="checkbox" class="scanCk" data-i="${i}" checked></td><td><span class="scanNm" data-i="${i}" style="cursor:pointer;text-decoration:underline dotted">${esc(x.it.name)}</span><br><small>${nm}</small></td><td><b>${r.minD === 0 ? '저촉' : fmtKm(r.minD)}</b><br><small>반경 내 ${r.hit}곳${r.partial ? '<br>⚠ 일부만 조회됨' : ''}</small></td></tr>`;
+    h += `<tr><td><input type="checkbox" class="scanCk" data-i="${i}" checked title="체크하면 위 켜기·끄기 버튼의 대상이 됩니다"></td><td><span class="scanNm" data-i="${i}" style="cursor:pointer;text-decoration:underline dotted">${esc(x.it.name)}</span><br><small>${nm}</small></td><td><b>${r.minD === 0 ? '저촉' : fmtKm(r.minD)}</b><br><small>반경 내 ${r.hit}곳${r.partial ? '<br>⚠ 일부만 조회됨' : ''}</small></td></tr>`;
   });
   if (!show.length) h += `<tr><td colspan="3">반경 ${R} km 안에 도형 주제도 자료가 없습니다.</td></tr>`;
   h += '<tr><td colspan="3"><b>그림 주제도 (거리는 확인 불가)</b></td></tr>';
@@ -6011,7 +6011,12 @@ async function scanRun(){
   $$('.scanNm').forEach(sp => sp.onclick = () => scanShowPair(show[+sp.dataset.i].r));
   $('#scanAll').onclick = () => $$('.scanCk').forEach(c => c.checked = true);
   $('#scanNone').onclick = () => $$('.scanCk').forEach(c => c.checked = false);
-  $('#scanClr').onclick = scanClearMap;
+  const scanClose = offToo => {
+    if (offToo){ const all = show.map(x => x.it); if (all.length) scanApply(all, null, false); }
+    scanClearMap(); res.innerHTML = ''; msg.textContent = offToo ? '결과를 닫고 주제도를 껐습니다.' : '결과를 닫았습니다. (켜 둔 주제도는 그대로입니다)';
+  };
+  $('#scanClr').onclick = () => scanClose(false);
+  $('#scanClr2').onclick = () => scanClose(true);
   $('#scanCopy').onclick = () => {
     const lines = ['주제도\t이격거리\t가장 가까운 대상'].concat(hit.map(x => `${x.it.name}\t${x.r.minD === 0 ? '저촉' : x.r.minD.toFixed(1) + ' km'}\t${x.r.names.map(q => q.n).join(', ')}`));
     const t = lines.join('\n'); const done = () => showToast('이격거리 표를 복사했습니다. 엑셀·한글에 붙여넣으세요.');
