@@ -118,6 +118,7 @@ body.board.exporting #artboard{display:none}
 #artboard .ab-tr{right:-8px;top:-8px;cursor:nesw-resize}#artboard .ab-bl{left:-8px;bottom:-8px;cursor:nesw-resize}
 body.outprev #artboard .ab-h,body.bdraw #artboard .ab-h,body:not(.abedit) #artboard .ab-h{display:none}
 body.abhide #artboard{display:none!important}
+.scanTip{font-weight:700;color:#d00;background:#fff;border:1px solid #d00;font-size:12px;padding:1px 6px}
 #boardMenu{position:fixed;z-index:9500;background:#fff;border:1px solid #99a;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:4px;min-width:240px}
 #boardMenu button{display:block;width:100%;text-align:left;font-size:12.5px;padding:6px 12px;border:none;background:transparent;cursor:pointer;color:#234}
 #boardMenu button:hover:not(:disabled){background:#e6f0ff}
@@ -461,7 +462,7 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.29.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.30.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -614,7 +615,8 @@ body.v3 #dockGrip,body.v3 #lyrWinClose{display:none}
     <div class="row"><button id="thAllOff">미리보기 모두 끄기</button><span class="hint">체크하면 지도에 <b>미리보기</b>로 켜집니다.</span></div>
     <div class="pinhelp">📌 이름을 <b>두 번 클릭</b>하거나, 지도에서 그 자료를 <b>우클릭 → 레이어로 추가</b>하면 도면에 쓸 레이어로 잡혀 오른쪽 레이어 창과 범례에 들어갑니다. 다시 두 번 클릭하면 미리보기로 돌아갑니다.</div>
     <div class="scanbox">
-      <div class="row"><b>범위 안 주제도 찾기</b><select id="scanTgt" style="flex:1;min-width:120px"></select><button id="scanBtn" class="pri">찾기</button><button id="scanStop" hidden>중지</button></div>
+      <div class="row"><b>반경 안 주제도 찾기 · 이격거리</b></div>
+      <div class="row"><select id="scanTgt" style="flex:1;min-width:110px" title="기준이 되는 레이어 (예: 사업지구)"></select><span>반경</span><input type="number" id="scanR" value="20" min="0.1" max="100" step="1" style="width:56px"><span>km</span><button id="scanBtn" class="pri">찾기</button><button id="scanStop" hidden>중지</button></div>
       <p class="hint" id="scanMsg" style="margin:2px 0"></p>
       <div id="scanRes"></div>
     </div>
@@ -5768,9 +5770,9 @@ buildGeoList();
 var scanAbort = false;
 function scanTargets(){
   const sel = $('#scanTgt'); if (!sel) return; const keep = sel.value; sel.innerHTML = '';
-  const cand = layers.filter(o => !o.src && o.gj && o.gj.features.some(f => f.geometry && /Polygon/.test(f.geometry.type)));
-  cand.slice().sort((a, b) => ((b.buf ? b.buf.dist : 0) - (a.buf ? a.buf.dist : 0))).forEach(o => { const op = document.createElement('option'); op.value = o.id; op.textContent = o.name; sel.appendChild(op); });
-  if (!cand.length){ const op = document.createElement('option'); op.value = ''; op.textContent = '(면 레이어가 없습니다. 버퍼를 먼저 만들어 주세요)'; sel.appendChild(op); }
+  const cand = layers.filter(o => !o.src && o.gj && o.gj.features.some(f => f.geometry));
+  cand.slice().sort((a, b) => (/사업지구|사업/.test(b.name) ? 1 : 0) - (/사업지구|사업/.test(a.name) ? 1 : 0)).forEach(o => { const op = document.createElement('option'); op.value = o.id; op.textContent = o.name; sel.appendChild(op); });
+  if (!cand.length){ const op = document.createElement('option'); op.value = ''; op.textContent = '(기준 레이어가 없습니다. 사업지구를 먼저 그려 주세요)'; sel.appendChild(op); }
   if (keep && [...sel.options].some(x => x.value === keep)) sel.value = keep;
 }
 var scanItems = function(){
@@ -5803,12 +5805,79 @@ function scanNames(feats){
   }
   return r;
 }
-async function scanOne(it, zone, bb, Lb){
+/* ---- 이격거리 계산: 기준 레이어와 각 자료 사이의 가장 짧은 거리 (km, 작은 범위의 평면 근사) ---- */
+var _sc = null;
+const scXY = p => [(p[0] - _sc.lon0) * _sc.kx, (p[1] - _sc.lat0) * _sc.ky];
+const scLL = q => [q[0] / _sc.kx + _sc.lon0, q[1] / _sc.ky + _sc.lat0];
+function scThin(pts, max){ if (pts.length <= max) return pts; const st = Math.ceil(pts.length / max), o = []; for (let i = 0; i < pts.length; i += st) o.push(pts[i]); o.push(pts[pts.length - 1]); return o; }
+function scShapes(g, max){
+  const out = [];
+  (function add(g){
+    if (!g) return; const t = g.type, c = g.coordinates, R = r => scThin(r.map(scXY), max);
+    if (t === 'Point') out.push({ kind: 'pt', rings: [[scXY(c)]] });
+    else if (t === 'MultiPoint') c.forEach(p => out.push({ kind: 'pt', rings: [[scXY(p)]] }));
+    else if (t === 'LineString') out.push({ kind: 'line', rings: [R(c)] });
+    else if (t === 'MultiLineString') c.forEach(l => out.push({ kind: 'line', rings: [R(l)] }));
+    else if (t === 'Polygon') out.push({ kind: 'poly', rings: c.map(R) });
+    else if (t === 'MultiPolygon') c.forEach(pg => out.push({ kind: 'poly', rings: pg.map(R) }));
+    else if (t === 'GeometryCollection') (g.geometries || []).forEach(add);
+  })(g);
+  return out;
+}
+function scBox(sh){ let a = 1e9, b = 1e9, c = -1e9, d = -1e9; sh.forEach(s => s.rings.forEach(r => r.forEach(p => { if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0]; if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1]; }))); return [a, b, c, d]; }
+function scInRing(r, p){ let ins = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++){ const a = r[i], b = r[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins; } return ins; }
+function scInPoly(s, p){ return s.rings.length && scInRing(s.rings[0], p) && !s.rings.slice(1).some(h => scInRing(h, p)); }
+function scPtSeg(p, a, b){ const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); const c = [a[0] + t * dx, a[1] + t * dy]; return { d: Math.hypot(p[0] - c[0], p[1] - c[1]), a: p, b: c }; }
+function scSegSeg(p1, p2, q1, q2){
+  const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const d1 = o(q1, q2, p1), d2 = o(q1, q2, p2), d3 = o(p1, p2, q1), d4 = o(p1, p2, q2);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))){ const t = d1 / (d1 - d2), x = [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])]; return { d: 0, a: x, b: x }; }
+  let b = scPtSeg(p1, q1, q2), r;
+  if ((r = scPtSeg(p2, q1, q2)).d < b.d) b = r;
+  if ((r = scPtSeg(q1, p1, p2)).d < b.d) b = { d: r.d, a: r.b, b: r.a };
+  if ((r = scPtSeg(q2, p1, p2)).d < b.d) b = { d: r.d, a: r.b, b: r.a };
+  return b;
+}
+function scMin(A, B){
+  for (const sa of A) for (const sb of B){
+    if (sb.kind === 'poly' && sa.rings[0].length && scInPoly(sb, sa.rings[0][0])) return { d: 0, a: sa.rings[0][0], b: sa.rings[0][0] };
+    if (sa.kind === 'poly' && sb.rings[0].length && scInPoly(sa, sb.rings[0][0])) return { d: 0, a: sb.rings[0][0], b: sb.rings[0][0] };
+  }
+  let best = { d: Infinity };
+  for (const sa of A) for (const sb of B) for (const ra of sa.rings) for (const rb of sb.rings){
+    const na = Math.max(1, ra.length - 1), nb = Math.max(1, rb.length - 1);
+    for (let i = 0; i < na; i++){ const p1 = ra[i], p2 = ra[Math.min(i + 1, ra.length - 1)];
+      for (let j = 0; j < nb; j++){ const r = scSegSeg(p1, p2, rb[j], rb[Math.min(j + 1, rb.length - 1)]); if (r.d < best.d){ best = r; if (r.d === 0) return best; } } }
+  }
+  return best;
+}
+function scName1(f){
+  const pr = f.properties || {}, bad = v => !v || /^[\d.\-\s]+$/.test(v);
+  for (const k of NAME_KEYS){ const x = pr[k] != null ? pr[k] : pr[k.toUpperCase()]; if (x != null && !bad(String(x).trim())) return String(x).trim(); }
+  const k = Object.keys(pr).find(k => /(^|_)(nm|name)$|명$|nam$/i.test(k) && typeof pr[k] === 'string' && !bad(pr[k].trim()));
+  return k ? pr[k].trim() : '';
+}
+function scMeasure(feats){
+  const A = _sc.shapes, r = _sc.r, sb = _sc.bb, cand = [];
+  feats.forEach(f => {
+    if (!f.geometry) return; const B = scShapes(f.geometry, 300), bb = scBox(B);
+    const gx = Math.max(0, bb[0] - sb[2], sb[0] - bb[2]), gy = Math.max(0, bb[1] - sb[3], sb[1] - bb[3]), bd = Math.hypot(gx, gy);
+    if (bd <= r) cand.push({ f, B, bd });
+  });
+  cand.sort((a, b) => a.bd - b.bd);
+  const capped = cand.length > 600, res = [];
+  cand.slice(0, 600).forEach(c => { const m = scMin(A, c.B); if (m.d <= r) res.push({ f: c.f, m }); });
+  res.sort((a, b) => a.m.d - b.m.d);
+  const nm = [], seen = new Set();
+  res.forEach(x => { const n = scName1(x.f); if (n && !seen.has(n) && nm.length < 3){ seen.add(n); nm.push({ n, d: x.m.d }); } });
+  return { hit: res.length, minD: res.length ? res[0].m.d : null, pair: res.length ? [scLL(res[0].m.a), scLL(res[0].m.b)] : null, names: nm, capped, total: feats.length };
+}
+async function scanOne(it){
   let feats = [], partial = false;
-  const b4 = [bb[0], bb[1], bb[2], bb[3]];
+  const b4 = _sc.q4, Lb = L.latLngBounds([b4[1], b4[0]], [b4[3], b4[2]]);
   if (it.kind === 'vw'){
     if (!getKey()) throw new Error('브이월드 키 없음');
-    let n = 0; await vwData(it.code, Lb, f => { feats.push(f); n++; }, 2); partial = n >= 2000;
+    let n = 0; await vwData(it.code, Lb, f => { feats.push(f); n++; }, 4); partial = n >= 4000;
   } else if (it.kind === 'eg' || it.kind === 'riv' || it.kind === 'kei'){
     const def = egisDef(it.id), q = def[4];
     const url = it.kind === 'kei' ? keiUrl(q, b4) : q.rim ? rimUrl(q, b4) : egisUrl(q, b4);
@@ -5819,24 +5888,18 @@ async function scanOne(it, zone, bb, Lb){
     for (const u of [url, relayUrl ? relayWrap(url) : null]){ if (!u) continue; try { const r = await fetch(u); if (!r.ok){ err = 'HTTP ' + r.status; continue; } j = JSON.parse(await r.text()); break; } catch(e){ err = '연결 실패'; } }
     if (!j) throw new Error(err); feats = j.features || [];
   }
-  const hit = feats.filter(f => f.geometry && zone.some(z => { try { return turf.booleanIntersects(f, z); } catch(e){ return true; } }));
-  return { hit: hit.length, total: feats.length, partial, names: scanNames(hit) };
+  const m = scMeasure(feats); m.partial = partial || m.capped; return m;
 }
 /* 에코뱅크는 한 번 받아서 등급별로 나눔 */
-async function scanEco(zone, bb){
+async function scanEco(){
   if (!getDataKey()) throw new Error('공공데이터포털 키 없음');
-  const a = proj4('EPSG:4326', 'EPSG:5186', [bb[0], bb[1]]), c = proj4('EPSG:4326', 'EPSG:5186', [bb[2], bb[3]]);
+  const bb = _sc.q4, a = proj4('EPSG:4326', 'EPSG:5186', [bb[0], bb[1]]), c = proj4('EPSG:4326', 'EPSG:5186', [bb[2], bb[3]]);
   const j = await ecoFetchJson(ecoWfsUrl([Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])], 1000));
-  const arr = j.features || [], res = {};
-  ECO_GRADES.forEach(d => res[d[0]] = { hit: 0, total: 0, partial: false, names: [] });
+  const arr = j.features || [], by = {}, res = {};
   const partial = typeof j.totalFeatures === 'number' && j.totalFeatures > arr.length;
-  arr.forEach(f => {
-    if (!f.geometry) return;
-    const g = ecoGrade((f.properties || {}).eczm_grad), r = res[g]; if (!r) return;
-    const gj = { type: 'Feature', properties: {}, geometry: { type: f.geometry.type, coordinates: to4326(f.geometry.coordinates) } };
-    r.total++; r.partial = partial;
-    if (zone.some(z => { try { return turf.booleanIntersects(gj, z); } catch(e){ return true; } })) r.hit++;
-  });
+  ECO_GRADES.forEach(d => by[d[0]] = []);
+  arr.forEach(f => { if (!f.geometry) return; const g = ecoGrade((f.properties || {}).eczm_grad); if (by[g]) by[g].push({ type: 'Feature', properties: f.properties || {}, geometry: { type: f.geometry.type, coordinates: to4326(f.geometry.coordinates) } }); });
+  ECO_GRADES.forEach(d => { const m = scMeasure(by[d[0]]); m.partial = partial || m.capped; res[d[0]] = m; });
   return res;
 }
 function scanApply(list, zone, on){
@@ -5857,59 +5920,89 @@ function scanApply(list, zone, on){
   refreshOrder(); buildPanel(); renderLegendAll(); rebuildThemeLists(); buildEcoList();
   if (on) setTimeout(() => { updateThemes(); updateEgis(); updateEco(); updateGsv(); }, 700);
 }
+var scanLines = L.layerGroup().addTo(map);
+function scanClearMap(){ scanLines.clearLayers(); }
+function scanShowPair(r){
+  if (!r || !r.pair) return; scanLines.clearLayers();
+  const a = L.latLng(r.pair[0][1], r.pair[0][0]), b = L.latLng(r.pair[1][1], r.pair[1][0]);
+  L.polyline([a, b], { color: '#e00', weight: 3, dashArray: '7 6', interactive: false }).addTo(scanLines)
+    .bindTooltip(r.minD === 0 ? '겹침' : fmtKm(r.minD), { permanent: true, direction: 'top', className: 'scanTip' });
+  [a, b].forEach(p => L.circleMarker(p, { radius: 5, color: '#e00', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(scanLines));
+  if (r.minD > 0) map.fitBounds(L.latLngBounds([a, b]).pad(0.6), { maxZoom: 16 });
+}
+function fmtKm(d){ return d < 0.05 ? '50 m 미만' : d < 1 ? Math.round(d * 1000 / 10) * 10 + ' m' : d.toFixed(1) + ' km'; }
 async function scanRun(){
   const o = layerById(+$('#scanTgt').value), msg = $('#scanMsg'), res = $('#scanRes');
-  if (!o){ msg.textContent = '범위로 쓸 면 레이어(버퍼 등)를 먼저 골라 주세요.'; return; }
+  if (!o){ msg.textContent = '기준이 될 레이어(예: 사업지구)를 먼저 골라 주세요.'; return; }
   if (!window.turf){ msg.textContent = '도구를 불러오지 못했습니다.'; return; }
-  const zone = o.gj.features.filter(f => f.geometry && /Polygon/.test(f.geometry.type));
-  const bb = turf.bbox({ type: 'FeatureCollection', features: zone }), Lb = L.latLngBounds([bb[1], bb[0]], [bb[3], bb[2]]);
-  map.fitBounds(Lb.pad(0.05));
+  let R = parseFloat($('#scanR').value); if (!(R > 0)) R = 20; R = Math.min(100, R); $('#scanR').value = R; store.set('scanR', String(R));
+  const feats = o.gj.features.filter(f => f.geometry);
+  if (!feats.length){ msg.textContent = '이 레이어에는 도형이 없습니다.'; return; }
+  const bb0 = turf.bbox({ type: 'FeatureCollection', features: feats }), la = (bb0[1] + bb0[3]) / 2;
+  const kx = 111.32 * Math.cos(la * Math.PI / 180), ky = 110.574;
+  _sc = { lon0: (bb0[0] + bb0[2]) / 2, lat0: la, kx, ky, r: R };
+  _sc.shapes = []; feats.forEach(f => scShapes(f.geometry, 150).forEach(s => _sc.shapes.push(s)));
+  _sc.bb = scBox(_sc.shapes);
+  const dLat = R / ky, dLon = R / kx; _sc.q4 = [bb0[0] - dLon, bb0[1] - dLat, bb0[2] + dLon, bb0[3] + dLat];
+  const Lb = L.latLngBounds([_sc.q4[1], _sc.q4[0]], [_sc.q4[3], _sc.q4[2]]);
+  scanLines.clearLayers();
+  try {   // 반경 표시 (점선)
+    const buf = feats.length <= 40 ? feats.map(f => turf.buffer(f, R, { units: 'kilometers' })) : [turf.bboxPolygon(_sc.q4)];
+    L.geoJSON({ type: 'FeatureCollection', features: buf.filter(Boolean) }, { style: { color: '#e07000', weight: 2, dashArray: '8 6', fill: false }, interactive: false }).addTo(scanLines);
+  } catch(e){}
+  map.fitBounds(Lb.pad(0.03));
   const items = scanItems(); scanAbort = false; res.innerHTML = '';
   $('#scanBtn').disabled = true; $('#scanStop').hidden = false;
-  window._scanZone = zone;
   const rows = []; let done = 0, idx = 0;
-  const upd = () => { msg.textContent = `찾는 중… ${done}/${items.length}`; };
+  const upd = () => { msg.textContent = `반경 ${R} km 안을 찾는 중… ${done}/${items.length}`; };
   const addRow = (it, r, err) => rows.push({ it, r, err });
   async function worker(){
     while (!scanAbort && idx < items.length){
       const it = items[idx++];
       if (it.kind === 'eco') { done++; continue; }
-      try { addRow(it, await scanOne(it, zone, bb, Lb)); } catch(e){ addRow(it, null, e.message || '실패'); }
-      done++; upd();
+      try { addRow(it, await scanOne(it)); } catch(e){ addRow(it, null, e.message || '실패'); }
+      done++; upd(); await new Promise(r => setTimeout(r, 0));
     }
   }
   upd();
-  const ecoP = scanEco(zone, bb).then(m => { ECO_GRADES.forEach(d => addRow({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: d[0], name: d[1] }, m[d[0]])); }).catch(e => ECO_GRADES.forEach(d => addRow({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: d[0], name: d[1] }, null, e.message)));
+  const ecoP = scanEco().then(m => { ECO_GRADES.forEach(d => addRow({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: d[0], name: d[1] }, m[d[0]])); }).catch(e => ECO_GRADES.forEach(d => addRow({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: d[0], name: d[1] }, null, e.message)));
   await Promise.all([worker(), worker(), worker(), ecoP]);
   $('#scanBtn').disabled = false; $('#scanStop').hidden = true;
   const order = items.map(i => i.kind + (i.code || i.id || i.g));
   rows.sort((a, b) => order.indexOf(a.it.kind + (a.it.code || a.it.id || a.it.g)) - order.indexOf(b.it.kind + (b.it.code || b.it.id || b.it.g)));
   const hit = rows.filter(x => x.r && x.r.hit), bad = rows.filter(x => x.err);
-  msg.textContent = `${scanAbort ? '중지됨. ' : ''}'${o.name}' 안에서 ${hit.length}개 주제도에 자료가 있습니다.` + (bad.length ? ` 받지 못한 주제도 ${bad.length}개는 확인하지 못했습니다.` : '');
-  let h = '<div class="row"><button id="scanOn" class="pri">체크한 주제도 켜기</button><button id="scanOff">체크한 주제도 끄기</button><button id="scanAll">전체 체크</button><button id="scanNone">전체 해제</button></div><table><tr><th></th><th>주제도</th><th>범위 안</th></tr>';
+  msg.textContent = `${scanAbort ? '중지됨. ' : ''}'${o.name}' 에서 반경 ${R} km 안에 ${hit.length}개 주제도의 자료가 있습니다.` + (bad.length ? ` 받지 못한 주제도 ${bad.length}개는 확인하지 못했습니다.` : '');
+  let h = '<div class="row"><button id="scanOn" class="pri">체크한 주제도 켜기</button><button id="scanOff">체크한 주제도 끄기</button><button id="scanAll">전체 체크</button><button id="scanNone">전체 해제</button></div><div class="row"><button id="scanCopy">📋 이격거리 표 복사</button><button id="scanClr">범위·선 지우기</button></div><table><tr><th></th><th>주제도 (이름을 누르면 지도에 표시)</th><th>이격거리</th></tr>';
   let lastG = '';
-  const show = rows.filter(x => x.r && x.r.hit);
+  const show = hit.slice();
   const imgs = [{ kind: 'img', sel: '#asbList', name: ASB.name }, { kind: 'img', sel: '#cenList', name: CEN.name }];
   const why = {}; bad.forEach(x => { why[x.err] = (why[x.err] || 0) + 1; });
   const whyTxt = Object.keys(why).map(k => `${k} ${why[k]}개`).join(', ');
   show.forEach((x, i) => {
     if (x.it.grp !== lastG){ lastG = x.it.grp; h += `<tr><td colspan="3"><b>${esc(lastG)}</b></td></tr>`; }
-    h += x.r ? `<tr><td><input type="checkbox" class="scanCk" data-i="${i}" checked></td><td>${esc(x.it.name)}<br><small>${esc(x.r.names.join(', '))}</small></td><td>${x.r.hit}개${x.r.partial ? '<br><small>일부만 조회됨</small>' : ''}</td></tr>`
-      : `<tr class="none"><td></td><td>${esc(x.it.name)}</td><td title="${esc(x.err)}">⚠ ${esc(x.err).slice(0, 24)}</td></tr>`;
+    const r = x.r, nm = r.names.map(q => `${esc(q.n)}${q.d > 0 ? ' ' + fmtKm(q.d) : ''}`).join(', ');
+    h += `<tr><td><input type="checkbox" class="scanCk" data-i="${i}" checked></td><td><span class="scanNm" data-i="${i}" style="cursor:pointer;text-decoration:underline dotted">${esc(x.it.name)}</span><br><small>${nm}</small></td><td><b>${r.minD === 0 ? '겹침' : fmtKm(r.minD)}</b><br><small>반경 내 ${r.hit}곳${r.partial ? '<br>⚠ 일부만 조회됨' : ''}</small></td></tr>`;
   });
-  if (!show.length) h += '<tr><td colspan="3">범위 안에 겹치는 도형 주제도가 없습니다.</td></tr>';
-  h += '<tr><td colspan="3"><b>그림 주제도 (범위 안 여부는 확인 불가)</b></td></tr>';
+  if (!show.length) h += `<tr><td colspan="3">반경 ${R} km 안에 도형 주제도 자료가 없습니다.</td></tr>`;
+  h += '<tr><td colspan="3"><b>그림 주제도 (거리는 확인 불가)</b></td></tr>';
   imgs.forEach(it => { show.push({ it, r: null }); h += `<tr><td><input type="checkbox" class="scanCk" data-i="${show.length - 1}" checked></td><td>${esc(it.name)}</td><td><small>켜서 눈으로 확인</small></td></tr>`; });
-  res.innerHTML = h + '</table><p class="hint">겹치지 않는 주제도는 표에 넣지 않았습니다. 이름은 범위 안 자료의 일부 예시입니다.</p>' + (bad.length ? `<p class="hint" style="color:#b33">⚠ 받지 못함: ${esc(whyTxt)}</p>` : '');
+  res.innerHTML = h + '</table><p class="hint">이격거리는 기준 레이어와 자료 사이의 가장 짧은 직선거리입니다(작은 오차 있음). 반경 밖 주제도는 표에 넣지 않았습니다. "일부만 조회됨"은 자료가 많아 다 받지 못한 것이라 실제로는 더 가까울 수 있습니다.</p>' + (bad.length ? `<p class="hint" style="color:#b33">⚠ 받지 못함: ${esc(whyTxt)}</p>` : '');
+  $$('.scanNm').forEach(sp => sp.onclick = () => scanShowPair(show[+sp.dataset.i].r));
   $('#scanAll').onclick = () => $$('.scanCk').forEach(c => c.checked = true);
   $('#scanNone').onclick = () => $$('.scanCk').forEach(c => c.checked = false);
+  $('#scanClr').onclick = scanClearMap;
+  $('#scanCopy').onclick = () => {
+    const lines = ['주제도\t이격거리\t가장 가까운 대상'].concat(hit.map(x => `${x.it.name}\t${x.r.minD === 0 ? '겹침' : x.r.minD.toFixed(1) + ' km'}\t${x.r.names.map(q => q.n).join(', ')}`));
+    const t = lines.join('\n'); const done = () => showToast('이격거리 표를 복사했습니다. 엑셀·한글에 붙여넣으세요.');
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(done).catch(() => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ showToast('복사하지 못했습니다.'); } ta.remove(); });
+  };
   $('#scanOff').onclick = () => { const sel = $$('.scanCk').filter(c => c.checked).map(c => show[+c.dataset.i].it); if (!sel.length) return; scanApply(sel, null, false); msg.textContent = `${sel.length}개 주제도를 껐습니다.`; };
-  $('#scanOn').onclick = () => { const sel = $$('.scanCk').filter(c => c.checked).map(c => show[+c.dataset.i].it); if (!sel.length) return; scanApply(sel, zone); msg.textContent = `${sel.length}개 주제도를 미리보기로 켰습니다. 두 번 클릭하면 레이어로 잡힙니다.`; };
+  $('#scanOn').onclick = () => { const sel = $$('.scanCk').filter(c => c.checked).map(c => show[+c.dataset.i].it); if (!sel.length) return; scanApply(sel, null); msg.textContent = `${sel.length}개 주제도를 미리보기로 켰습니다. 두 번 클릭하면 레이어로 잡힙니다.`; };
 }
 $('#scanBtn').onclick = scanRun;
 $('#scanStop').onclick = () => { scanAbort = true; };
 var _bpScan = buildPanel; buildPanel = function(){ const r = _bpScan.apply(this, arguments); try { scanTargets(); } catch(e){} return r; };
-scanTargets();
+scanTargets(); { const r0 = store.get('scanR', ''); if (r0) $('#scanR').value = r0; }
 
 window.themeNamesOn = store.get('thNames', '') === '1';
 $('#thNames').checked = window.themeNamesOn;
