@@ -523,7 +523,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.34.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.34.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -7080,6 +7080,14 @@ document.addEventListener('dblclick', e => {
   }, true);
   document.addEventListener('mouseout', e => { if (tEl && !(e.relatedTarget && tEl.contains(e.relatedTarget))) tipHide(); }, true);
   document.addEventListener('mousedown', tipHide, true); document.addEventListener('pointerdown', tipHide, true); document.addEventListener('wheel', tipHide, { capture: true, passive: true });
+})();
+/* 스타일을 고치는 동안(레이어 카드 안쪽에 마우스가 있을 때)에는 지도의 선택 표시(빨간 테두리·빗금)를 숨겨서 실제 모양을 보면서 바꿀 수 있게 함 */
+(function(){
+  let hid = false;
+  const set = h => { if (h === hid) return; hid = h; const c = selSvg && selSvg._container; if (c){ c.style.transition = 'opacity .12s'; c.style.opacity = h ? '0' : ''; } };
+  document.addEventListener('mouseover', e => { const t = e.target; set(!!(t.closest && t.closest('.lyr') && !t.closest('.lh'))); });
+  document.addEventListener('mouseleave', () => set(false));
+  window._selHLhide = set;
 })();
 </script>
 </body>
