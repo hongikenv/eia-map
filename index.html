@@ -555,7 +555,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.42.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.42.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1981,7 +1981,9 @@ const THEMES = [
     ['LT_C_DAMYOD', '단지용도지역', 'polygon', '#bcaaa4'], ['LT_C_DAMYUCH', '단지유치업종', 'polygon', '#90a4ae']]],
   ['수자원', [
     ['LT_C_WKMBBSN', '대권역', 'polygon', '#1565c0'], ['LT_C_WKMMBSN', '중권역', 'polygon', '#1e88e5'],
-    ['LT_C_WKMSBSN', '표준권역', 'polygon', '#64b5f6'], ['LT_C_WKMSTRM', '하천망', 'line', '#2f6fd0']]]
+    ['LT_C_WKMSBSN', '표준권역', 'polygon', '#64b5f6'], ['LT_C_WKMSTRM', '하천망', 'line', '#2f6fd0']]],
+  ['도로 · 교통', [
+    ['LT_L_MOCTLINK', '교통링크 (표준노드링크 도로)', 'line', '#e8590c']]]
 ];
 const themeUnavail = new Set();
 const themeInfo = code => { for (const [, list] of THEMES){ const t = list.find(x => x[0] === code); if (t) return t; } return null; };
