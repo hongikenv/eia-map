@@ -555,7 +555,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.41.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.42.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -2482,6 +2482,23 @@ function edgeLatLng(g, pos){
 let kmTimer = 0;
 function kmSoon(){ clearTimeout(kmTimer); kmTimer = setTimeout(() => window.kmRefresh && window.kmRefresh(), 250); }
 function renderLayer(o){ kmSoon(); return renderLayer0(o); }
+/* 교통링크: 도로 등급별 색 (고속국도 빨강 … 기타 하늘색). 등급 코드: 101 고속국도, 102 도시고속국도, 103 일반국도, 104 특별·광역시도, 105 국가지원지방도, 106 지방도, 107 시·군도, 108 기타 */
+const ROAD_RANK = { 101: ['고속국도', '#e60000', 3.2], 102: ['도시고속국도', '#ff7f00', 3], 103: ['일반국도', '#ffe600', 2.6], 104: ['특별·광역시도', '#5b2bd6', 2], 105: ['국가지원지방도', '#2fc400', 2.2], 106: ['지방도', '#1239d6', 2], 107: ['시·군도', '#777777', 1.1], 108: ['기타', '#19e0e0', 1] };
+function roadRankOf(p){
+  p = p || {};
+  const k = Object.keys(p).find(x => /rank/i.test(x)); let v = k ? String(p[k]).trim() : '';
+  if (ROAD_RANK[v]) return +v;
+  const hit = Object.keys(ROAD_RANK).find(c => v && (v === ROAD_RANK[c][0] || v.replace(/[·\s]/g, '').indexOf(ROAD_RANK[c][0].replace(/[·\s]/g, '')) === 0));
+  return hit ? +hit : 108;
+}
+function roadLayers(o, lines){
+  const out = [], by = {};
+  lines.features.forEach(f => { (by[roadRankOf(f.properties)] = by[roadRankOf(f.properties)] || []).push(f); });
+  const order = [108, 107, 106, 105, 104, 103, 102, 101], mul = o.style.roadW || 1, cas = o.style.roadCase !== false;
+  if (cas) order.forEach(r => { if (by[r]) out.push(L.geoJSON({ type: 'FeatureCollection', features: by[r] }, { renderer, interactive: false, style: { color: '#ffffff', weight: (ROAD_RANK[r][2] + 1.6) * mul, opacity: .85, lineCap: 'round', lineJoin: 'round', fill: false } })); });
+  order.forEach(r => { if (by[r]) out.push(L.geoJSON({ type: 'FeatureCollection', features: by[r] }, { renderer, interactive: false, style: { color: ROAD_RANK[r][1], weight: ROAD_RANK[r][2] * mul, opacity: 1, lineCap: 'round', lineJoin: 'round', fill: false } })); });
+  return out;
+}
 function renderLayer0(o){
   if (o.group) map.removeLayer(o.group);
   if (o.src && o.src.kind === 'ecobank'){ o.group = L.layerGroup(); return; }   // 이전 버전(그림 방식) 자료는 표시하지 않음
@@ -2539,6 +2556,10 @@ function renderLayer0(o){
     return;
   }
   const g = L.layerGroup(), feats = o.gj.features || [];
+  if (o.src && o.src.code === 'LT_L_MOCTLINK' && o.style.byRank !== false){
+    roadLayers(o, { features: feats.filter(f => f.geometry && /LineString/.test(f.geometry.type)) }).forEach(l => g.addLayer(l));
+    o.group = g; return;
+  }
   const pick = re => ({ type: 'FeatureCollection', features: feats.filter(f => f.geometry && re.test(f.geometry.type)) });
   const polys = pick(/Polygon/), lines = pick(/LineString/), pts = pick(/Point/);
   const maxW = Math.max(1, ...(o.style.symbols || []).filter(x => x.k === 'stroke').map(x => +x.w || 1));
