@@ -555,7 +555,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.40.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.41.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1991,7 +1991,8 @@ const THEME_STYLE = {
   LT_C_WKMBBSN: () => [S('stroke', { color: '#1565c0', w: 3, dash: 'solid' })],
   LT_C_WKMMBSN: () => [S('stroke', { color: '#1e88e5', w: 2, dash: 'dash' })],
   LT_C_WKMSBSN: () => [S('stroke', { color: '#64b5f6', w: 1.2, dash: 'dot' })],
-  LT_C_WKMSTRM: () => [S('stroke', { color: '#2f6fd0', w: 1.5, dash: 'solid' })]
+  LT_C_WKMSTRM: () => [S('stroke', { color: '#2f6fd0', w: 1.5, dash: 'solid' })],
+  LT_L_MOCTLINK: () => [S('stroke', { color: '#ffffff', w: 3.6, dash: 'solid', op: 90 }), S('stroke', { color: '#e8590c', w: 1.8, dash: 'solid' })]
 };
 function themeStyle(type, color, code){
   if (code && THEME_STYLE[code]) return { symbols: THEME_STYLE[code](), label: labelDefaults() };
@@ -2037,6 +2038,7 @@ function toggleTheme(code, name, type, color, on, batch){
     if (!on) return;
     o = addLayer(name, { type: 'FeatureCollection', features: [] }, { type, style: themeStyle(type, color || '#e60012', code), src: { kind: 'vworld', code }, quiet: batch });
   } else o.visible = on;
+  if (on && code === 'LT_L_MOCTLINK' && map.getZoom() < 12) showToast('도로는 지도를 더 확대(12단계 이상)하면 나타납니다.');
   if (!batch) afterThemeToggle(on);
 }
 $('#thAllOff').onclick = () => { layers.forEach(o => { if (o.src && !o.pinned) o.visible = false; }); afterThemeToggle(false); rebuildThemeLists(); };
@@ -2048,14 +2050,14 @@ $('#thAllOff').onclick = () => { layers.forEach(o => { if (o.src && !o.pinned) o
   $('#thCode').value = ''; $('#thName').value = '';
   toggleTheme(code, name, type, PALETTE[layers.length % PALETTE.length], true);
 };
-const themeMinZ = type => type === 'point' ? 9 : 8;
+const themeMinZ = (type, code) => code === 'LT_L_MOCTLINK' ? 12 : type === 'point' ? 9 : 8;
 let themeBusy = false;
 async function updateThemes(){
   if (themeBusy || !getKey()) return;
   themeBusy = true;
   try {
     for (const o of layers.filter(x => x.src && x.src.kind === 'vworld' && x.visible && x.src.mode !== 'wms')){
-      if (map.getZoom() < themeMinZ(o.type)) continue;
+      if (map.getZoom() < themeMinZ(o.type, o.src.code)) continue;
       const b = map.getBounds().pad(0.1);
       o._fetched = o._fetched || [];
       if (o._fetched.some(fb => fb.contains(b))) continue;
@@ -2066,7 +2068,7 @@ async function updateThemes(){
           const k = JSON.stringify(f.properties || {}) + (f.properties && Object.keys(f.properties).length ? '' : JSON.stringify(f.geometry).slice(0, 80));
           if (o._keys.has(k)) return;
           o._keys.add(k); o.gj.features.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {} }); added++;
-        });
+       }, o.src.code === 'LT_L_MOCTLINK' ? 12 : 5);
         o._fetched.push(b); o.src.err = '';
       } catch(e){
         const msg = e.message || '';
