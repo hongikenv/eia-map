@@ -554,7 +554,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.38.2</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.38.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -7093,10 +7093,12 @@ document.addEventListener('dblclick', e => {
 })();
 /* ================= 🏷 스티커: 도로표지·산·학교·주유소·시종점 동그라미 등 (글씨만 바꿔 쓰는 그림) ================= */
 const STK = {
-  shield: { name: '국도 방패', cat: '도로', text: '15', w: 60, h: 70, bg: '#4d4d4d', bd: '#ffffff', tx: '#ffffff' },
-  oval:   { name: '번호 타원', cat: '도로', text: '23', w: 70, h: 42, bg: '#454b5c', bd: '#ffffff', tx: '#ffffff' },
-  plate:  { name: '번호판 (사각)', cat: '도로', text: '102', w: 64, h: 40, bg: '#dcdcdc', bd: '#333333', tx: '#111111' },
-  hwy:    { name: '고속도로', cat: '도로', text: '1', w: 60, h: 56, bg: '#00843d', bd: '#ffffff', tx: '#ffffff' },
+  hwy:    { name: '고속국도', cat: '도로', text: '1', w: 60, h: 70, bg: '#1760b8', bd: '#ffffff', tx: '#ffffff' },
+  oval:   { name: '일반국도', cat: '도로', text: '43', w: 70, h: 42, bg: '#1760b8', bd: '#ffffff', tx: '#ffffff' },
+  city:   { name: '시내·군도', cat: '도로', text: '66', w: 66, h: 56, bg: '#ffffff', bd: '#14286e', tx: '#14286e' },
+  local:  { name: '지방도', cat: '도로', text: '20', w: 64, h: 40, bg: '#f5c400', bd: '#14286e', tx: '#14286e' },
+  shield: { name: '국도 방패(예전)', cat: '도로', text: '15', w: 60, h: 70, bg: '#4d4d4d', bd: '#ffffff', tx: '#ffffff', hide: 1 },
+  plate:  { name: '번호판(예전)', cat: '도로', text: '102', w: 64, h: 40, bg: '#dcdcdc', bd: '#333333', tx: '#111111', hide: 1 },
   circle: { name: '동그라미 (시점·종점)', cat: '표시', text: '시점', w: 46, h: 46, bg: '#e60012', bd: '#ffffff', tx: '#ffffff' },
   ball:   { name: '구슬 (선 끝)', cat: '표시', text: '', w: 30, h: 30, bg: '#9aa0a6', bd: '#ffffff', tx: '#222222' },
   pin:    { name: '위치 핀', cat: '표시', text: '1', w: 38, h: 50, bg: '#d7001a', bd: '#ffffff', tx: '#d7001a' },
@@ -7117,7 +7119,9 @@ function stkSvg(a, uid){
     case 'shield': b = `<path d="M6 15 L30 4 L54 15 L54 42 Q54 60 30 67 Q6 60 6 42 Z" fill="${bg}" stroke="${bd}" stroke-width="3" stroke-linejoin="round"/><path d="M10 17 L30 8 L50 17" fill="none" stroke="${bd}" stroke-width="1.6" opacity=".8"/>${T(30, 40, 38, 28)}`; break;
     case 'oval': b = `<ellipse cx="35" cy="21" rx="32" ry="18" fill="${bg}" stroke="${bd}" stroke-width="3"/>${T(35, 22, 50, 24)}`; break;
     case 'plate': b = `<rect x="2" y="2" width="60" height="36" rx="3" fill="${bg}" stroke="${bd}" stroke-width="2"/><rect x="5.5" y="5.5" width="53" height="29" rx="1.5" fill="none" stroke="${bd}" stroke-width="1"/>${T(32, 21, 48, 24)}`; break;
-    case 'hwy': b = `<rect x="3" y="3" width="54" height="50" rx="11" fill="${bg}" stroke="${bd}" stroke-width="3"/><rect x="8" y="8" width="44" height="40" rx="7" fill="none" stroke="${bd}" stroke-width="1.4"/>${T(30, 29, 36, 28)}`; break;
+    case 'hwy': b = `<defs><clipPath id="${uid}c"><path d="M6 20 C4 12 12 10 14 8 C20 2 26 8 30 8 C34 8 40 2 46 8 C48 10 56 12 54 20 L54 44 Q54 60 30 67 Q6 60 6 44 Z"/></clipPath></defs><g clip-path="url(#${uid}c)"><rect x="0" y="0" width="60" height="70" fill="${bg}"/><rect x="0" y="0" width="60" height="25" fill="#c8102e"/></g><path d="M6 20 C4 12 12 10 14 8 C20 2 26 8 30 8 C34 8 40 2 46 8 C48 10 56 12 54 20 L54 44 Q54 60 30 67 Q6 60 6 44 Z" fill="none" stroke="${bd}" stroke-width="3" stroke-linejoin="round"/>${T(30, 45, 34, 30)}`; break;
+    case 'city': b = `<polygon points="3,28 17,4 49,4 63,28 49,52 17,52" fill="${bg}" stroke="${bd}" stroke-width="3.2" stroke-linejoin="round"/><polygon points="9,28 20,9 46,9 57,28 46,47 20,47" fill="none" stroke="${bd}" stroke-width="1.2" stroke-linejoin="round"/>${T(33, 29, 34, 28)}`; break;
+    case 'local': b = `<rect x="2" y="2" width="60" height="36" rx="3" fill="${bg}" stroke="${bd}" stroke-width="3.4"/>${T(32, 21, 46, 28)}`; break;
     case 'circle': b = `<circle cx="23" cy="23" r="21.5" fill="rgba(0,0,0,.35)"/><circle cx="23" cy="23" r="20" fill="${bg}" stroke="${bd}" stroke-width="3"/>${T(23, 24, 30, 17)}`; break;
     case 'ball': b = `<defs><radialGradient id="${uid}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${bg}"/><stop offset="1" stop-color="#3a3f44"/></radialGradient></defs><circle cx="15" cy="15" r="12" fill="url(#${uid})" stroke="${bd}" stroke-width="2.4"/>${T(15, 16, 18, 11)}`; break;
     case 'pin': b = `<path d="M19 3 C9 3 3 10 3 18 C3 30 19 47 19 47 C19 47 35 30 35 18 C35 10 29 3 19 3 Z" fill="${bg}" stroke="${bd}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="19" cy="18" r="9.5" fill="${bd}"/>${T(19, 19, 16, 13)}`; break;
@@ -7142,10 +7146,10 @@ function stkDefaults(kind, thumb){
 }
 (function(){
   const sec = $$('#side .sec').find(s => (s.querySelector(':scope>h2') || {}).textContent.includes('스티커')); if (!sec) return;
-  const cats = [...new Set(Object.values(STK).map(x => x.cat))];
+  const cats = [...new Set(Object.values(STK).filter(x => !x.hide).map(x => x.cat))];
   sec.innerHTML = `<h2>스티커</h2>
     <p class="hint" style="margin:2px 0 6px">그림을 고른 뒤 지도에서 붙일 곳을 누르세요. 붙인 스티커는 끌어서 옮기고, 아래에서 <b>글씨·색·크기</b>를 바꿉니다.</p>
-    ${cats.map(c => `<div class="stk-cat">${c}</div><div class="stk-gal">${Object.keys(STK).filter(k => STK[k].cat === c).map(k => `<button type="button" class="stk-th" data-k="${k}" title="${STK[k].name}"><span class="stk-pv" style="font-size:15px">${stickerInner(Object.assign(stkDefaults(k, true), { id: 'th' + k }))}</span><small>${STK[k].name.split(' ')[0]}</small></button>`).join('')}</div>`).join('')}
+    ${cats.map(c => `<div class="stk-cat">${c}</div><div class="stk-gal">${Object.keys(STK).filter(k => STK[k].cat === c && !STK[k].hide).map(k => `<button type="button" class="stk-th" data-k="${k}" title="${STK[k].name}"><span class="stk-pv" style="font-size:15px">${stickerInner(Object.assign(stkDefaults(k, true), { id: 'th' + k }))}</span><small>${STK[k].name.split(' ')[0]}</small></button>`).join('')}</div>`).join('')}
     <div class="row" style="margin-top:8px"><button id="stkStop" hidden>■ 그만 붙이기 (Esc)</button></div>
     <div id="stkTitle" class="stk-title">스티커를 붙이거나 지도에서 누르면 여기서 고칠 수 있습니다</div>
     <div class="grid" id="stkForm" style="opacity:.45;pointer-events:none">
