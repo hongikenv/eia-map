@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@300;400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbit&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gugi&family=Yeon+Sung&family=Single+Day&family=Cute+Font&family=Gamja+Flower&family=Poor+Story&family=Stylish&family=Gaegu:wght@300;400;700&family=Hi+Melody&family=East+Sea+Dokdo&family=Kirang+Haerang&family=Gasoek+One&family=Bagel+Fat+One&family=Diphylleia&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+Mono&family=Black+And+White+Picture&family=Dokdo&family=Moirai+One&family=Grandiflora+One&display=swap">
 <style>
 @font-face{font-family:'KoPubDotum';font-weight:300;font-style:normal;font-display:swap;src:local('KoPubDotum Light'),url('fonts/KoPubDotum-Light.woff') format('woff')}
 @font-face{font-family:'KoPubDotum';font-weight:500;font-style:normal;font-display:swap;src:local('KoPubDotum Medium'),url('fonts/KoPubDotum-Medium.woff') format('woff')}
@@ -51,7 +52,7 @@
 @font-face{font-family:'KoPubWorldBatang';font-weight:500;font-style:normal;font-display:swap;src:local('KoPubWorldBatang Medium'),url('fonts/KoPubWorldBatang-Medium.woff') format('woff')}
 @font-face{font-family:'KoPubWorldBatang';font-weight:700;font-style:normal;font-display:swap;src:local('KoPubWorldBatang Bold'),url('fonts/KoPubWorldBatang-Bold.woff') format('woff')}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;font-size:13px;color:#222}
+html,body{margin:0;height:100%;font-family:"KoPubWorldDotum","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;font-size:13px;color:#222}
 body{display:flex}
 #side{width:400px;flex:none;height:100%;overflow-y:auto;background:#f6f7f9;border-right:1px solid #ccd}
 #side h1{font-size:16px;margin:0;padding:12px 14px;background:#1d3b2a;color:#fff}
@@ -181,10 +182,10 @@ body.outprev.bglock #artboard::after{display:none}
 .a-admin b{width:1.45em;height:1.45em;background:var(--bg);border:1px solid var(--bd)}
 .a-ridge b{width:1.7em;height:1.7em;border-radius:50%;background:var(--bg);border:.12em solid #fff;box-shadow:0 0 0 1px var(--bd)}
 .v{flex-direction:column}
-.a-text{text-align:center;background:var(--bg);padding:0 .1em}
-.a-box,.a-obox{background:var(--bg);border:.12em solid var(--bd);padding:.2em .8em;text-align:center}
-.a-round{background:var(--bg);border:.08em solid var(--bd);border-radius:1em;padding:.2em .9em;text-align:center}
-.a-under{background:var(--bg);border-bottom:.12em solid var(--bd);padding:0 .2em .1em;text-align:center}
+.a-text{text-align:center;background:var(--bg);padding:var(--py,0em) var(--px,.1em)}
+.a-box,.a-obox{background:var(--bg);border:.12em solid var(--bd);padding:var(--py,.2em) var(--px,.8em);text-align:center}
+.a-round{background:var(--bg);border:.08em solid var(--bd);border-radius:1em;padding:var(--py,.2em) var(--px,.9em);text-align:center}
+.a-under{background:var(--bg);border-bottom:.12em solid var(--bd);padding:0 var(--px,.2em) var(--py,.1em);text-align:center}
 .a-dot{display:flex;align-items:center;gap:.3em}
 .a-dot i{width:.6em;height:.6em;border-radius:50%;background:var(--bg);border:1.5px solid var(--bd);flex:none}
 .leaflet-tooltip.flabel{background:none;border:none;box-shadow:none;padding:0;white-space:nowrap;line-height:1.2}
@@ -554,7 +555,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.38.3</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.40.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -647,6 +648,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
       <label>글자 모양</label><select id="dTType"></select>
       <label>상자 색</label><span><label><input type="checkbox" id="dTCustom">직접 지정</label> 배경 <input type="color" id="dTBg" value="#e60012"> 테두리 <input type="color" id="dTBd" value="#e60012"></span>
       <label>상자 투명도</label><span><input type="range" id="dTBgOp" min="0" max="100" value="100" style="width:110px"> <span id="dTBgOpV">100</span>% <span class="hint">(배경만, 0=투명)</span></span>
+      <label>글자 정렬</label><select id="dTAlign" title="선 위·가운데·아래 글자를 선의 어느 쪽에 붙일지"><option value="l">왼쪽 정렬 (선 왼쪽 끝에 붙임)</option><option value="c" selected>가운데 정렬</option><option value="r">오른쪽 정렬 (선 오른쪽 끝에 붙임)</option></select>
       <label>글자 꾸밈</label><span><label><input type="checkbox" id="dTHalo" checked>흰 외곽선</label><label><input type="checkbox" id="dTAlong" checked>선 방향 따라 기울이기</label></span>
     </div>
     <div class="row" style="margin-top:6px"><label><input type="checkbox" id="drawShowAll" checked> 선 모두 보이기</label><span class="hint" id="drawCount"></span></div>
@@ -997,15 +999,49 @@ const FONT_GROUPS = [
     ['Nanum Gothic', '나눔고딕'], ['Nanum Myeongjo', '나눔명조'], ['Gothic A1', '고딕 A1'], ['IBM Plex Sans KR', 'IBM 플렉스 산스'],
     ['Gowun Dodum', '고운돋움'], ['Gowun Batang', '고운바탕'], ['Hahmlet', '함렛'], ['Black Han Sans', '검은고딕'], ['Do Hyeon', '도현'],
     ['Jua', '주아'], ['Sunflower', '해바라기'], ['Song Myung', '송명'], ['Nanum Pen Script', '나눔손글씨 펜'], ['Nanum Brush Script', '나눔손글씨 붓'],
-    ['Dongle', '동글'], ['Orbit', '오르빗']]],
+    ['Dongle', '동글'], ['Orbit', '오르빗'],
+    ['Gugi', '구기'], ['Yeon Sung', '연성'], ['Single Day', '싱글데이'], ['Cute Font', '귀여운체'], ['Gamja Flower', '감자꽃'], ['Poor Story', '푸어스토리'],
+    ['Stylish', '스타일리시'], ['Gaegu', '개구'], ['Hi Melody', '하이멜로디'], ['East Sea Dokdo', '동해독도'], ['Kirang Haerang', '기랑해랑'], ['Gasoek One', '가석원'],
+    ['Bagel Fat One', '베이글팻원'], ['Diphylleia', '디필레이아'], ['Nanum Gothic Coding', '나눔고딕코딩'], ['Dokdo', '독도']]],
   ['KoPub 글꼴 (사이트에 포함)', [['KoPubWorldDotum', 'KoPubWorld 돋움'], ['KoPubWorldBatang', 'KoPubWorld 바탕'], ['KoPubDotum', 'KoPub 돋움'], ['KoPubBatang', 'KoPub 바탕']]],
   ['윈도우 기본 글꼴', [['Malgun Gothic', '맑은 고딕'], ['굴림', '굴림'], ['돋움', '돋움'], ['바탕', '바탕'], ['궁서', '궁서'],
     ['Arial', 'Arial'], ['Times New Roman', 'Times New Roman']]],
   ['PC에 설치되어 있을 때만', [['HY견고딕', 'HY견고딕'], ['HY헤드라인M', 'HY헤드라인M'], ['HY견명조', 'HY견명조'], ['함초롬돋움', '함초롬돋움'],
     ['함초롬바탕', '함초롬바탕'], ['나눔바른고딕', '나눔바른고딕'], ['나눔스퀘어', '나눔스퀘어']]]
 ];
-const fontStack = f => `'${f || 'Malgun Gothic'}','Malgun Gothic','맑은 고딕',sans-serif`;
-const fontOptions = sel => FONT_GROUPS.map(([g, list]) => `<optgroup label="${g}">${opts(list, sel)}</optgroup>`).join('');
+const fontStack = f => `'${f || 'KoPubWorldDotum'}','KoPubWorldDotum','Malgun Gothic','맑은 고딕',sans-serif`;
+const fontOptions = sel => FONT_GROUPS.map(([g, list]) => `<optgroup label="${g}">${opts(list, sel)}</optgroup>`).join('') + `<optgroup label="그 밖의 글꼴"><option value="__local">＋ 내 PC 글꼴 불러오기…</option></optgroup>`;
+/* 내 PC 글꼴 불러오기 (Chrome/Edge: queryLocalFonts) */
+const LOCAL_FONT_KEY = 'eia_local_fonts';
+function addLocalFontGroup(names){
+  if (!names || !names.length) return;
+  FONT_GROUPS.splice(FONT_GROUPS.findIndex(g => g[0] === '내 PC 글꼴'), FONT_GROUPS.some(g => g[0] === '내 PC 글꼴') ? 1 : 0);
+  FONT_GROUPS.push(['내 PC 글꼴', names.map(n => [n, n])]);
+  document.querySelectorAll('select').forEach(sel => {
+    if (![...sel.options].some(o => o.value === '__local')) return;
+    const v = sel.value; sel.innerHTML = fontOptions(v); sel.value = v;
+  });
+}
+try { addLocalFontGroup(JSON.parse(localStorage.getItem(LOCAL_FONT_KEY) || '[]')); } catch (e) {}
+(function(){
+  let prev = new WeakMap();
+  const keep = e => { const t = e.target; if (t && t.tagName === 'SELECT' && t.value !== '__local') prev.set(t, t.value); };
+  ['focusin', 'mousedown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, keep, true));
+  document.addEventListener('change', async e => {
+    const t = e.target; if (!t || t.tagName !== 'SELECT' || t.value !== '__local') return;
+    e.stopImmediatePropagation();
+    const back = prev.get(t) || 'KoPubWorldDotum'; t.value = back;
+    if (!window.queryLocalFonts){ alert('이 브라우저는 PC 글꼴 목록 읽기를 지원하지 않습니다.\n크롬 또는 엣지(PC)에서 이용해 주세요.'); return; }
+    try {
+      const list = await window.queryLocalFonts();
+      const known = new Set(FONT_GROUPS.flatMap(g => g[0] === '내 PC 글꼴' ? [] : g[1].map(x => x[0])));
+      const names = [...new Set(list.map(f => f.family))].filter(n => !known.has(n)).sort((a, b) => a.localeCompare(b, 'ko'));
+      addLocalFontGroup(names);
+      try { localStorage.setItem(LOCAL_FONT_KEY, JSON.stringify(names)); } catch (er) {}
+      showToast(`내 PC 글꼴 ${names.length}개를 목록에 추가했습니다 (맨 아래 '내 PC 글꼴')`);
+    } catch (er) { alert('글꼴 읽기 권한이 허용되지 않았습니다. 주소창 옆 권한에서 "글꼴"을 허용해 주세요.'); }
+  }, true);
+})();
 const WEIGHTS = [[100, '100 아주 가늘게'], [200, '200'], [300, '300 가늘게'], [400, '400 보통'], [500, '500'], [600, '600'], [700, '700 굵게'], [800, '800'], [900, '900 아주 굵게']];
 const FRAMES = [['single', '실선'], ['double', '이중선'], ['thick', '굵은선'], ['none', '없음']];
 const DASHES = [['solid', '실선'], ['dash', '파선'], ['longdash', '긴 파선'], ['even', '등간격 파선'], ['dot', '점선'], ['dashdot', '일점쇄선'], ['dashdot2', '이점쇄선']];
@@ -1039,7 +1075,7 @@ $$('.frameSel').forEach(s => s.innerHTML = opts(FRAMES, 'single'));
 const ANN_TYPES = [['text', '일반 글자'], ['admin', '네모칸 (□충□주□시)'], ['ridge', '원형 (○백○두)'], ['box', '채운 박스'],
   ['obox', '테두리 박스'], ['round', '둥근 박스'], ['dot', '점 + 글자'], ['under', '밑줄 글자']];
 const annTypeName = t => t === 'sticker' ? '스티커' : (ANN_TYPES.find(x => x[0] === t) || ['', ''])[1].split(' ')[0];
-const TS_BASE = { size: 16, rotate: 0, font: 'Malgun Gothic', weight: 700, italic: false, vertical: false, spacing: 0 };
+const TS_BASE = { size: 16, rotate: 0, font: 'KoPubWorldDotum', weight: 700, italic: false, vertical: false, spacing: 0 };
 const TS_COL = {
   text:  { textColor: '#222222', bgColor: '#ffffff', bgOp: 0,   borderColor: '#222222', haloColor: '#ffffff', haloW: 1.5 },
   admin: { textColor: '#222222', bgColor: '#ffffff', bgOp: 100, borderColor: '#333333', haloColor: '#ffffff', haloW: 0 },
@@ -1061,7 +1097,8 @@ function labelInner(a){
   if (a.type === 'sticker') return stickerInner(a);
   const sp = +a.spacing || 0;
   const st = `font-size:calc(${a.size}px * ${a._fixed ? 'var(--ps,1)' : 'var(--zs,1)'});font-family:${fontStack(a.font)};font-weight:${a.weight || 400};font-style:${a.italic ? 'italic' : 'normal'};`
-    + `letter-spacing:${sp}em;color:${a.textColor};text-shadow:${haloCss(a.haloColor, a.haloW)};--bg:${rgba(a.bgColor, a.bgOp)};--bd:${a.borderColor};--gap:${Math.max(0, 0.2 + sp)}em`;
+    + `letter-spacing:${sp}em;color:${a.textColor};text-shadow:${haloCss(a.haloColor, a.haloW)};--bg:${rgba(a.bgColor, a.bgOp)};--bd:${a.borderColor};--gap:${Math.max(0, 0.2 + sp)}em`
+    + (a.padX != null && a.padX !== '' ? `;--px:${+a.padX}em` : '') + (a.padY != null && a.padY !== '' ? `;--py:${+a.padY}em` : '');
   const raw = String(a.text == null ? '' : a.text);
   const chars = [...raw.replace(/[\s|]/g, '')].map(c => `<b>${esc(c)}</b>`).join('');
   const lines = a.vertical ? [...raw.replace(/[|\r\n]/g, '')].map(esc).join('<br>') : esc(raw).replace(/\r?\n|\|/g, '<br>');
@@ -1088,6 +1125,7 @@ function annHtml(a){
   const dot = a.type === 'dot';
   return `<div class="aw" style="font-size:calc(${a.size}px * ${a._fixed ? 'var(--ps,1)' : 'var(--zs,1)'});transform:${dot ? 'translate(-0.3em,-50%)' : 'translate(-50%,-50%)'} rotate(${a.rotate || 0}deg);transform-origin:${dot ? '0.3em 50%' : '50% 50%'}">${labelInner(a)}<span class="rot-h" title="끌어서 회전 (Shift: 15° 단위) · 더블클릭: 0°"></span></div>`;
 }
+const TS_PAD = { text: [0.1, 0], box: [0.8, 0.2], obox: [0.8, 0.2], round: [0.9, 0.2], under: [0.2, 0.1], admin: [0, 0], ridge: [0, 0], dot: [0, 0] };
 function tsFormHtml(withText){
   return `<div class="grid">
     ${withText ? '<label>글자</label><textarea data-ts="text" rows="2" placeholder="Enter로 줄바꿈. 비워두면 클릭할 때 물어봄"></textarea>' : ''}
@@ -1098,6 +1136,7 @@ function tsFormHtml(withText){
     <label>글자색</label><span><input type="color" data-ts="textColor"><label><input type="checkbox" data-ts="italic">기울임</label><label><input type="checkbox" data-ts="vertical">세로</label></span>
     <label>배경색</label><span><input type="color" data-ts="bgColor"><input type="range" data-ts="bgOp" min="0" max="100" style="width:80px"><span class="pv" data-pv="bgOp"></span></span>
     <label>테두리색</label><input type="color" data-ts="borderColor">
+    <label>박스 여백</label><span title="글자와 테두리 사이 간격 (글자 크기 기준 em)">가로 <input type="number" data-ts="padX" step="0.1" min="0" max="6" style="width:56px"> 세로 <input type="number" data-ts="padY" step="0.1" min="0" max="6" style="width:56px"> em</span>
     <label>글자 외곽선</label><span><input type="color" data-ts="haloColor"><input type="range" data-ts="haloW" min="0" max="6" step="0.5" style="width:80px"><span class="pv" data-pv="haloW"></span></span>
   </div>`;
 }
@@ -1106,6 +1145,7 @@ function fillTsForm(root, o){
   root.querySelectorAll('[data-ts]').forEach(inp => {
     const v = o[inp.dataset.ts];
     if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v == null ? '' : v;
+    if (inp.dataset.ts === 'padX' || inp.dataset.ts === 'padY'){ const dp = TS_PAD[o.type] || TS_PAD.text; inp.placeholder = dp[inp.dataset.ts === 'padX' ? 0 : 1]; }
   });
   updPv(root, o);
 }
@@ -1115,6 +1155,7 @@ function bindTsForm(root, getObj, onChange){
     inp.addEventListener(ev, () => {
       const o = getObj(); if (!o) return;
       const k = inp.dataset.ts;
+      if ((inp.dataset.ts === 'padX' || inp.dataset.ts === 'padY') && inp.value === ''){ delete o[inp.dataset.ts]; onChange(inp.dataset.ts, o); return; }
       let v = inp.type === 'checkbox' ? inp.checked : (inp.type === 'number' || inp.type === 'range' || k === 'weight') ? +inp.value : inp.value;
       if (typeof v === 'number' && !isFinite(v)) return;
       o[k] = v;
@@ -1341,11 +1382,11 @@ function bindSymEditor(root, type, getSyms, setSyms, onChange, onRebuild, onlySt
 
 /* ================= 상태 ================= */
 const cfg = {
-  legend: { extra: [], title: '범 례', showTitle: true, font: 'Malgun Gothic', size: 13, weight: 400, color: '#222222', frame: 'table', bgColor: '#ffffff', bgOp: 100, cols: 1, sym: 1, align: 'center' },
-  scale: { style: 'alt', unit: 'auto', ratio: false, frame: 'single', bgColor: '#ffffff', bgOp: 100, font: 'Malgun Gothic', size: 12, weight: 400, len: 230, divs: 4, custom: 0 },
+  legend: { extra: [], title: '범 례', showTitle: true, font: 'KoPubWorldDotum', size: 13, weight: 400, color: '#222222', frame: 'table', bgColor: '#ffffff', bgOp: 100, cols: 1, sym: 1, align: 'center' },
+  scale: { style: 'alt', unit: 'auto', ratio: false, frame: 'single', bgColor: '#ffffff', bgOp: 100, font: 'KoPubWorldDotum', size: 12, weight: 400, len: 230, divs: 4, custom: 0 },
   north: { style: 'compass', size: 64, stroke: '#000000', fill: '#000000', light: '#ffffff', sw: 1, halo: 0, haloColor: '#ffffff',
     nShow: true, nSize: 15, nFont: 'Arial', nColor: '#000000', frame: 'none', bgColor: '#ffffff', bgOp: 0 },
-  title: { font: 'Malgun Gothic', size: 20, weight: 700, color: '#222222', frame: 'single', bgColor: '#ffffff', bgOp: 100 },
+  title: { font: 'KoPubWorldDotum', size: 20, weight: 700, color: '#222222', frame: 'single', bgColor: '#ffffff', bgOp: 100 },
   inset: { lyr: false, view: null, frame: 'single', mode: 'auto', img: '', size: 150, labels: [], showTitle: false, titleText: 'KEY MAP', titleSize: 11, titleColor: '#ffffff', titleBg: '#444444', titleBorder: true },
   doguk: { style: 'double', width: 5 },
   paper: { textZ: null, w: 297, h: 420, margin: 0, dpi: 200 },
@@ -2403,7 +2444,7 @@ function migrateStyle(type, s){
   }
   const lb = labelDefaults();
   if (s.labelField){
-    Object.assign(lb, tsDefaults(s.labelType || 'text'), { field: s.labelField, size: s.labelSize || 12, font: s.labelFont || 'Malgun Gothic', weight: s.labelBold === false ? 400 : 700 });
+    Object.assign(lb, tsDefaults(s.labelType || 'text'), { field: s.labelField, size: s.labelSize || 12, font: s.labelFont || 'KoPubWorldDotum', weight: s.labelBold === false ? 400 : 700 });
     if (s.labelColor) lb.textColor = s.labelColor;
   }
   return { symbols: sym, label: lb };
@@ -3748,8 +3789,8 @@ const DRAW_PRE = {
   line:   { color: '#e60012', w: 2.5, dash: 'solid', start: 'none', end: 'none', cap: 12, halo: false },
   wave:   { color: '#111111', w: 3, dash: 'solid', start: 'none', end: 'arrow', cap: 16, halo: false, wave: true }
 };
-$('#dTType').innerHTML = opts(ANN_TYPES, 'text'); $('#dTWeight').innerHTML = opts(WEIGHTS, 700); $('#dTFont').innerHTML = fontOptions('Malgun Gothic');
-const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, barA: 'mc', lyr: '', tSize: 14, tWeight: 700, tColor: '#e60012', tFont: 'Malgun Gothic', tHalo: true, tAlong: true, tType: 'text', tCustom: false, tBg: '#e60012', tBgOp: 100, tBd: '#e60012' };
+$('#dTType').innerHTML = opts(ANN_TYPES, 'text'); $('#dTWeight').innerHTML = opts(WEIGHTS, 700); $('#dTFont').innerHTML = fontOptions('KoPubWorldDotum');
+const DRAW_TXT = { lenU: 'auto', lenD: 'auto', top: '', mid: '', bot: '', barS: 0, barE: 0, barA: 'mc', lyr: '', tSize: 14, tWeight: 700, tColor: '#e60012', tFont: 'KoPubWorldDotum', tHalo: true, tAlong: true, tAlign: 'c', tType: 'text', tCustom: false, tBg: '#e60012', tBgOp: 100, tBd: '#e60012' };
 Object.keys(DRAW_PRE).forEach(k => { DRAW_PRE[k] = Object.assign({}, DRAW_TXT, DRAW_PRE[k], { tColor: DRAW_PRE[k].color }); });
 const draws = []; let drawSeq = 0, selDraw = null, drawing = null;
 let drawDraft = Object.assign({}, DRAW_PRE.dim);
@@ -3761,10 +3802,10 @@ function paintBarA(){
   w.querySelectorAll('button').forEach(b => b.onclick = () => { $('#dBarA').value = b.dataset.a; paintBarA(); onDrawForm(); });
 }
 function drawFromForm(){ return { color: $('#dColor').value, w: +$('#dW').value || 2, dash: $('#dDash').value, gapk: +$('#dGapK').value || 1, start: $('#dStart').value, end: $('#dEnd').value, cap: +$('#dCap').value || 12, barA: normBarA($('#dBarA').value), barS: +$('#dBarS').value || 0, barE: +$('#dBarE').value || 0, halo: $('#dHalo').checked, wave: $('#dWave').checked,
-  top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tType: $('#dTType').value, tCustom: $('#dTCustom').checked, tBg: $('#dTBg').value, tBgOp: +$('#dTBgOp').value, tBd: $('#dTBd').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
+  top: $('#dTop').value, mid: $('#dMid').value, bot: $('#dBot').value, tSize: +$('#dTSize').value || 15, tWeight: +$('#dTWeight').value, tColor: $('#dTColor').value, tFont: $('#dTFont').value, tHalo: $('#dTHalo').checked, tAlong: $('#dTAlong').checked, tAlign: $('#dTAlign').value, tType: $('#dTType').value, tCustom: $('#dTCustom').checked, tBg: $('#dTBg').value, tBgOp: +$('#dTBgOp').value, tBd: $('#dTBd').value, lenU: $('#dLenU').value, lenD: $('#dLenD').value }; }
 function formFromDraw(d){ d = Object.assign({}, DRAW_TXT, d);
   $('#dColor').value = d.color; $('#dW').value = d.w; $('#dDash').value = d.dash; $('#dGapK').value = d.gapk || 1; $('#dStart').value = d.start; $('#dEnd').value = d.end; $('#dCap').value = d.cap; $('#dHalo').checked = !!d.halo; $('#dWave').checked = !!d.wave;
-  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = normBarA(d.barA); paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTType').value = d.tType || 'text'; $('#dTCustom').checked = !!d.tCustom; $('#dTBg').value = d.tBg || d.tColor || '#e60012'; $('#dTBd').value = d.tBd || d.tColor || '#e60012'; $('#dTBgOp').value = d.tBgOp == null ? 100 : d.tBgOp; $('#dTBgOpV').textContent = $('#dTBgOp').value; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
+  $('#dTop').value = d.top || ''; $('#dMid').value = d.mid || ''; $('#dBarA').value = normBarA(d.barA); paintBarA(); $('#dBarS').value = d.barS || 0; $('#dBarE').value = d.barE || 0; $('#dBot').value = d.bot || ''; $('#dTSize').value = d.tSize; $('#dTWeight').value = d.tWeight; $('#dTColor').value = d.tColor; $('#dTFont').value = d.tFont; $('#dTHalo').checked = !!d.tHalo; $('#dTAlong').checked = !!d.tAlong; $('#dTAlign').value = d.tAlign || 'c'; $('#dTType').value = d.tType || 'text'; $('#dTCustom').checked = !!d.tCustom; $('#dTBg').value = d.tBg || d.tColor || '#e60012'; $('#dTBd').value = d.tBd || d.tColor || '#e60012'; $('#dTBgOp').value = d.tBgOp == null ? 100 : d.tBgOp; $('#dTBgOpV').textContent = $('#dTBgOp').value; $('#dLenU').value = d.lenU || 'auto'; $('#dLenD').value = d.lenD || 'auto'; }
 const drawLen = d => { let m = 0; for (let i = 1; i < d.pts.length; i++) m += map.distance(d.pts[i - 1], d.pts[i]); return m; };
 function fmtLen(m, unit, dec){
   unit = unit || 'auto'; if (unit === 'auto') unit = m >= 1000 ? 'km' : 'm';
@@ -3776,25 +3817,29 @@ const lenText = (t, d) => String(t || '').replace(/\{길이\}/g, () => fmtLen(dr
 /* 선 가운데(길이 기준)에 위·아래 글자 배치 */
 function lineTextMarkers(d){
   const out = []; if (!d.top && !d.bot && !d.mid) return out;
-  const P = d.pts.map(ll => map.latLngToContainerPoint(ll)); let tot = 0; const seg = [];
+  const P0 = d.pts.map(ll => map.latLngToContainerPoint(ll));
+  const P = P0.length > 1 && P0[0].x > P0[P0.length - 1].x ? P0.slice().reverse() : P0;   // 왼쪽 끝 → 오른쪽 끝 순서
+  let tot = 0; const seg = [];
   for (let i = 1; i < P.length; i++){ const l = P[i].distanceTo(P[i - 1]); seg.push(l); tot += l; }
   if (!tot) return out;
-  let acc = 0, k = 0; while (k < seg.length - 1 && acc + seg[k] < tot / 2){ acc += seg[k]; k++; }
-  const t = seg[k] ? (tot / 2 - acc) / seg[k] : 0, a = P[k], b = P[k + 1];
-  const mid = L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-  let ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-  if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
-  if (!d.tAlong) ang = 0;
-  const r = ang * Math.PI / 180, nx = Math.sin(r), ny = -Math.cos(r);   // 글자 기준 '위쪽' 방향
+  const at = sd => { let acc = 0, k = 0; while (k < seg.length - 1 && acc + seg[k] < sd){ acc += seg[k]; k++; }
+    const t = seg[k] ? Math.max(0, Math.min(1, (sd - acc) / seg[k])) : 0, a = P[k], b = P[k + 1];
+    return { pt: L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), a, b }; };
   [['top', 1], ['mid', 0], ['bot', -1]].forEach(([key, sgn]) => {
     const text = lenText(d[key], d).trim(); if (!text) return;
     const ty = d.tType || 'text', filled = ['box', 'round', 'ridge', 'dot'].includes(ty);
-    const st = Object.assign(tsDefaults(ty), { text, size: d.tSize, weight: d.tWeight, font: d.tFont, rotate: ang },
+    const st = Object.assign(tsDefaults(ty), { text, size: d.tSize, weight: d.tWeight, font: d.tFont, rotate: 0 },
       ty === 'text' || ty === 'under' ? { textColor: d.tColor, borderColor: d.tColor, haloColor: '#ffffff', haloW: (d.tHalo || key === 'mid') ? 2 : 0 }
         : filled ? (ty === 'dot' ? { textColor: d.tColor, bgColor: d.tColor, haloW: d.tHalo ? 1.5 : 0 } : { textColor: '#ffffff', bgColor: d.tColor, borderColor: d.tColor, haloW: 0 })
         : { textColor: d.tColor, borderColor: d.tColor, haloW: 0 });
     if (d.tCustom && ['box', 'obox', 'round', 'ridge', 'admin', 'dot', 'under'].includes(ty)) Object.assign(st, { bgColor: d.tBg, bgOp: d.tBgOp == null ? 100 : d.tBgOp, borderColor: d.tBd });
     const sz = measureLabel(Object.assign({}, st, { rotate: 0 })), dist = sgn ? d.w / 2 + 4 + sz[1] / 2 : 0;
+    const al = d.tAlign || 'c', sd = al === 'l' ? Math.min(sz[0] / 2, tot) : al === 'r' ? Math.max(tot - sz[0] / 2, 0) : tot / 2, lc = at(sd);
+    let ang = Math.atan2(lc.b.y - lc.a.y, lc.b.x - lc.a.x) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+    if (!d.tAlong) ang = 0;
+    st.rotate = ang;
+    const r = ang * Math.PI / 180, nx = Math.sin(r), ny = -Math.cos(r), mid = lc.pt;   // 글자 기준 '위쪽' 방향
     const c = map.containerPointToLatLng([mid.x + nx * dist * sgn, mid.y + ny * dist * sgn]);
     out.push(L.marker(c, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ann', html: annHtml(st), iconSize: null }) }));
   });
@@ -4115,7 +4160,7 @@ function buildDrawList(){
     });
   });
 }
-['#dColor', '#dDash', '#dStart', '#dEnd', '#dHalo', '#dWave', '#dTWeight', '#dTColor', '#dTFont', '#dTHalo', '#dTAlong', '#dTType', '#dTCustom', '#dTBg', '#dTBd', '#dLenU', '#dLenD'].forEach(s => $(s).addEventListener('change', onDrawForm));
+['#dColor', '#dDash', '#dStart', '#dEnd', '#dHalo', '#dWave', '#dTWeight', '#dTColor', '#dTFont', '#dTHalo', '#dTAlong', '#dTAlign', '#dTType', '#dTCustom', '#dTBg', '#dTBd', '#dLenU', '#dLenD'].forEach(s => $(s).addEventListener('change', onDrawForm));
 $('#dTBgOp').addEventListener('input', () => { $('#dTBgOpV').textContent = $('#dTBgOp').value; onDrawForm(); });
 ['#dTBg', '#dTBd'].forEach(s => $(s).addEventListener('input', onDrawForm));
 ['#dGapK', '#dW', '#dCap', '#dBarS', '#dBarE', '#dTop', '#dMid', '#dBot', '#dTSize'].forEach(s => $(s).addEventListener('input', onDrawForm));
@@ -7093,7 +7138,7 @@ document.addEventListener('dblclick', e => {
 })();
 /* ================= 🏷 스티커: 도로표지·산·학교·주유소·시종점 동그라미 등 (글씨만 바꿔 쓰는 그림) ================= */
 const STK = {
-  hwy:    { name: '고속국도', cat: '도로', text: '1', w: 60, h: 70, bg: '#1760b8', bd: '#ffffff', tx: '#ffffff' },
+  hwy:    { name: '고속국도', cat: '도로', text: '1', w: 72, h: 60, bg: '#1760b8', bd: '#ffffff', tx: '#ffffff' },
   oval:   { name: '일반국도', cat: '도로', text: '43', w: 70, h: 42, bg: '#1760b8', bd: '#ffffff', tx: '#ffffff' },
   city:   { name: '시내·군도', cat: '도로', text: '66', w: 66, h: 56, bg: '#ffffff', bd: '#14286e', tx: '#14286e' },
   local:  { name: '지방도', cat: '도로', text: '20', w: 64, h: 40, bg: '#f5c400', bd: '#14286e', tx: '#14286e' },
@@ -7113,13 +7158,13 @@ const stkTw = t => [...String(t)].reduce((s, c) => s + (/[0-9]/.test(c) ? 0.6 : 
 const stkFs = (t, maxW, base) => Math.max(4, Math.min(base, maxW / Math.max(1, stkTw(t))));
 function stkSvg(a, uid){
   const d = STK[a.kind] || STK.circle, w = d.w, h = d.h, bg = a.bgColor, bd = a.borderColor, tx = a.textColor, t = String(a.text == null ? '' : a.text).replace(/[\r\n|]+/g, ' ');
-  const T = (x, y, maxW, base) => t ? `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${stkFs(t, maxW, base).toFixed(1)}" font-weight="${a.weight || 700}" font-family="${fontStack(a.font).replace(/"/g, '')}" fill="${tx}">${esc(t)}</text>` : '';
+  const T = (x, y, maxW, base) => t ? `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${(stkFs(t, maxW, base) * (a.fscale || 100) / 100).toFixed(1)}" font-weight="${a.weight || 700}" font-family="${fontStack(a.font).replace(/"/g, '')}" fill="${tx}">${esc(t)}</text>` : '';
   let b = '';
   switch (a.kind){
     case 'shield': b = `<path d="M6 15 L30 4 L54 15 L54 42 Q54 60 30 67 Q6 60 6 42 Z" fill="${bg}" stroke="${bd}" stroke-width="3" stroke-linejoin="round"/><path d="M10 17 L30 8 L50 17" fill="none" stroke="${bd}" stroke-width="1.6" opacity=".8"/>${T(30, 40, 38, 28)}`; break;
     case 'oval': b = `<ellipse cx="35" cy="21" rx="32" ry="18" fill="${bg}" stroke="${bd}" stroke-width="3"/>${T(35, 22, 50, 24)}`; break;
     case 'plate': b = `<rect x="2" y="2" width="60" height="36" rx="3" fill="${bg}" stroke="${bd}" stroke-width="2"/><rect x="5.5" y="5.5" width="53" height="29" rx="1.5" fill="none" stroke="${bd}" stroke-width="1"/>${T(32, 21, 48, 24)}`; break;
-    case 'hwy': b = `<defs><clipPath id="${uid}c"><path d="M6 20 C4 12 12 10 14 8 C20 2 26 8 30 8 C34 8 40 2 46 8 C48 10 56 12 54 20 L54 44 Q54 60 30 67 Q6 60 6 44 Z"/></clipPath></defs><g clip-path="url(#${uid}c)"><rect x="0" y="0" width="60" height="70" fill="${bg}"/><rect x="0" y="0" width="60" height="25" fill="#c8102e"/></g><path d="M6 20 C4 12 12 10 14 8 C20 2 26 8 30 8 C34 8 40 2 46 8 C48 10 56 12 54 20 L54 44 Q54 60 30 67 Q6 60 6 44 Z" fill="none" stroke="${bd}" stroke-width="3" stroke-linejoin="round"/>${T(30, 45, 34, 30)}`; break;
+    case 'hwy': b = `<defs><clipPath id="${uid}c"><path d="M4 17 Q4 9 12 8 C19 7 24 3 36 6 C48 9 53 7 60 8 Q68 9 68 17 L68 36 Q68 50 36 57 Q4 50 4 36 Z"/></clipPath></defs><g clip-path="url(#${uid}c)"><rect x="0" y="0" width="72" height="60" fill="${bg}"/><rect x="0" y="0" width="72" height="23" fill="#c8102e"/></g><path d="M4 17 Q4 9 12 8 C19 7 24 3 36 6 C48 9 53 7 60 8 Q68 9 68 17 L68 36 Q68 50 36 57 Q4 50 4 36 Z" fill="none" stroke="${bd}" stroke-width="3" stroke-linejoin="round"/>${T(36, 38, 46, 26)}`; break;
     case 'city': b = `<polygon points="3,28 17,4 49,4 63,28 49,52 17,52" fill="${bg}" stroke="${bd}" stroke-width="3.2" stroke-linejoin="round"/><polygon points="9,28 20,9 46,9 57,28 46,47 20,47" fill="none" stroke="${bd}" stroke-width="1.2" stroke-linejoin="round"/>${T(33, 29, 34, 28)}`; break;
     case 'local': b = `<rect x="2" y="2" width="60" height="36" rx="3" fill="${bg}" stroke="${bd}" stroke-width="3.4"/>${T(32, 21, 46, 28)}`; break;
     case 'circle': b = `<circle cx="23" cy="23" r="21.5" fill="rgba(0,0,0,.35)"/><circle cx="23" cy="23" r="20" fill="${bg}" stroke="${bd}" stroke-width="3"/>${T(23, 24, 30, 17)}`; break;
@@ -7137,7 +7182,7 @@ function stkSvg(a, uid){
 function stickerInner(a){
   const d = STK[a.kind] || STK.circle, uid = 'sg' + (a.id || Math.random().toString(36).slice(2, 7));
   const lab = d.label && String(a.text || '').trim()
-    ? `<div class="stk-l" style="color:${a.textColor};font-family:${fontStack(a.font)};font-weight:${a.weight || 700};text-shadow:${haloCss(a.haloColor, a.haloW)}">${esc(String(a.text).replace(/[\r\n|]+/g, ' '))}</div>` : '';
+    ? `<div class="stk-l" style="font-size:${(.62 * (a.fscale || 100) / 100).toFixed(3)}em;color:${a.textColor};font-family:${fontStack(a.font)};font-weight:${a.weight || 700};text-shadow:${haloCss(a.haloColor, a.haloW)}">${esc(String(a.text).replace(/[\r\n|]+/g, ' '))}</div>` : '';
   return `<div class="a-stk">${stkSvg(a, uid)}${lab}</div>`;
 }
 function stkDefaults(kind, thumb){
@@ -7156,6 +7201,7 @@ function stkDefaults(kind, thumb){
       <label>글씨</label><input type="text" data-st="text" placeholder="번호·이름">
       <label>종류</label><select data-st="kind">${Object.keys(STK).map(k => `<option value="${k}">${STK[k].name}</option>`).join('')}</select>
       <label>크기·회전</label><span><input type="number" data-st="size" min="4" max="400"> <input type="number" data-st="rotate" step="5" min="-180" max="180">°</span>
+      <label>글씨 크기</label><span><input type="range" data-st="fscale" min="40" max="250" step="5" style="width:110px"> <b id="stkFsV"></b>%</span>
       <label>본체 색</label><input type="color" data-st="bgColor">
       <label>테두리 색</label><input type="color" data-st="borderColor">
       <label>글씨 색</label><input type="color" data-st="textColor">
@@ -7169,14 +7215,14 @@ function stkDefaults(kind, thumb){
     form.style.opacity = a ? '' : '.45'; form.style.pointerEvents = a ? '' : 'none'; $('#stkAct').hidden = !a;
     $('#stkTitle').textContent = a ? `선택한 스티커 수정 중: ${STK[a.kind] ? STK[a.kind].name : ''}` : '스티커를 붙이거나 지도에서 누르면 여기서 고칠 수 있습니다';
     $('#stkTitle').classList.toggle('editing', !!a);
-    if (a) form.querySelectorAll('[data-st]').forEach(i => { i.value = a[i.dataset.st] == null ? '' : a[i.dataset.st]; });
+    if (a){ form.querySelectorAll('[data-st]').forEach(i => { i.value = i.dataset.st === 'fscale' ? (a.fscale || 100) : (a[i.dataset.st] == null ? '' : a[i.dataset.st]); }); $('#stkFsV').textContent = a.fscale || 100; }
   };
   window._stkFill = fill;
   form.querySelectorAll('[data-st]').forEach(i => {
     i.addEventListener(i.tagName === 'SELECT' || i.type === 'color' ? 'change' : 'input', () => {
       const a = cur(); if (!a) return; const k = i.dataset.st;
       if (k === 'kind'){ const d = STK[i.value]; Object.assign(a, { kind: i.value, bgColor: d.bg, borderColor: d.bd, textColor: d.tx, haloW: d.label ? 2 : 0 }); fill(a); }
-      else { const v = (i.type === 'number') ? +i.value : i.value; if (typeof v === 'number' && !isFinite(v)) return; a[k] = v; }
+      else { const v = (i.type === 'number') ? +i.value : i.value; if (typeof v === 'number' && !isFinite(v)) return; a[k] = v; if (k === 'fscale') $('#stkFsV').textContent = v; }
       refreshAnn(a); if (k === 'text' || k === 'kind') buildAnnList(); schedCheckpoint();
     });
   });
