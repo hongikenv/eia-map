@@ -539,11 +539,22 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .sy-fx .fxh{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#234;cursor:pointer}
 .sy-fxb{display:grid;grid-template-columns:72px 1fr;gap:7px 8px;align-items:center;margin-top:8px}
 .sy-fxb>label{font-size:11px;color:#567}.sy-fxb[hidden]{display:none}
+/* 스티커 */
+.a-stk{display:flex;flex-direction:column;align-items:center;line-height:1}
+.a-stk svg{filter:drop-shadow(0 .03em .06em rgba(0,0,0,.35))}
+.stk-l{font-size:.62em;margin-top:.15em;white-space:nowrap;line-height:1.15}
+.stk-cat{font-size:11px;color:#678;margin:8px 0 3px;font-weight:600}
+.stk-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.stk-th{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;padding:6px 2px 3px;border:1px solid #d3dae0;border-radius:6px;background:#fff;cursor:pointer;min-height:68px}
+.stk-th:hover{background:#f1f6fb;border-color:#9bb8d8}.stk-th.on{background:#dbe9ff;border-color:#2f6fd0;box-shadow:0 0 0 1px #2f6fd0 inset}
+.stk-th small{font-size:10px;color:#456;white-space:nowrap}
+.stk-pv{display:flex;align-items:center;justify-content:center;flex:1;pointer-events:none}.stk-pv .a-stk svg{filter:none}
+.stk-title{margin:10px 0 4px;font-size:12px;font-weight:700;color:#345}.stk-title.editing{color:#1f6feb}
 </style>
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.37.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.38.2</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -602,6 +613,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
     <div class="row" style="margin-top:8px"><label><input type="checkbox" id="annShowAll" checked> 글자 모두 보이기</label><span class="hint" id="annCount"></span></div>
     <div id="annList"></div>
     <p class="hint">목록이나 지도에서 글자를 누르면 위 설정에서 바로 고칠 수 있습니다. 지도에서 끌어 옮기기 · 우클릭 삭제 · Esc 선택 해제</p>
+  </div>
+
+  <div class="sec">
+    <h2>스티커</h2>
   </div>
 
   <div class="sec">
@@ -1023,7 +1038,7 @@ $$('.frameSel').forEach(s => s.innerHTML = opts(FRAMES, 'single'));
 /* ================= 글자 모양 (글자 삽입 · 행정구역 이름 · 레이어 이름 공용) ================= */
 const ANN_TYPES = [['text', '일반 글자'], ['admin', '네모칸 (□충□주□시)'], ['ridge', '원형 (○백○두)'], ['box', '채운 박스'],
   ['obox', '테두리 박스'], ['round', '둥근 박스'], ['dot', '점 + 글자'], ['under', '밑줄 글자']];
-const annTypeName = t => (ANN_TYPES.find(x => x[0] === t) || ['', ''])[1].split(' ')[0];
+const annTypeName = t => t === 'sticker' ? '스티커' : (ANN_TYPES.find(x => x[0] === t) || ['', ''])[1].split(' ')[0];
 const TS_BASE = { size: 16, rotate: 0, font: 'Malgun Gothic', weight: 700, italic: false, vertical: false, spacing: 0 };
 const TS_COL = {
   text:  { textColor: '#222222', bgColor: '#ffffff', bgOp: 0,   borderColor: '#222222', haloColor: '#ffffff', haloW: 1.5 },
@@ -1043,6 +1058,7 @@ function haloCss(color, w){
   return out.join(',');
 }
 function labelInner(a){
+  if (a.type === 'sticker') return stickerInner(a);
   const sp = +a.spacing || 0;
   const st = `font-size:calc(${a.size}px * ${a._fixed ? 'var(--ps,1)' : 'var(--zs,1)'});font-family:${fontStack(a.font)};font-weight:${a.weight || 400};font-style:${a.italic ? 'italic' : 'normal'};`
     + `letter-spacing:${sp}em;color:${a.textColor};text-shadow:${haloCss(a.haloColor, a.haloW)};--bg:${rgba(a.bgColor, a.bgOp)};--bd:${a.borderColor};--gap:${Math.max(0, 0.2 + sp)}em`;
@@ -3566,20 +3582,22 @@ function addAnn(a, skipList){
   return a;
 }
 function editAnnText(a){
-  selectAnn(a); if (window.ensureTool) ensureTool('text');
-  setTimeout(() => { const f = $('#annForm textarea, #annForm input[type=text]'); if (f){ f.focus(); try { f.select(); } catch (e) {} } }, 80);
+  selectAnn(a); if (window.ensureTool) ensureTool(a.type === 'sticker' ? 'stk' : 'text');
+  setTimeout(() => { const f = a.type === 'sticker' ? $('#stkForm [data-st="text"]') : $('#annForm textarea, #annForm input[type=text]'); if (f){ f.focus(); try { f.select(); } catch (e) {} } }, 80);
 }
 function markSel(){ anns.forEach(x => { const el = x.marker.getElement(); if (el) el.classList.toggle('ann-sel', x === selAnn); }); }
 function refreshAnn(a){ a.marker.setIcon(annIcon(a)); markSel(); }
 function selectAnn(a){
   selLbl = null; document.querySelectorAll('.flbl.ann-sel').forEach(x => x.classList.remove('ann-sel'));
   if (selDraw) deselectDraw();
-  selAnn = a; fillTsForm($('#annForm'), a);
+  selAnn = a; if (a.type === 'sticker'){ if (window.ensureTool) ensureTool('stk'); if (window._stkFill) _stkFill(a); markSel(); buildAnnList(); return; }
+  if (window._stkFill) _stkFill(null);
+  fillTsForm($('#annForm'), a);
   $('#annFormTitle').textContent = `선택한 글자 수정 중: ${String(a.text).replace(/[|\r\n]+/g, ' ')}`; $('#annFormTitle').classList.add('editing');
   markSel(); buildAnnList();
 }
 function deselectAnn(){
-  selAnn = null; annDraft.text = '';
+  selAnn = null; annDraft.text = ''; if (window._stkFill) _stkFill(null);
   fillTsForm($('#annForm'), annDraft);
   $('#annFormTitle').textContent = '새 글자 기본 설정'; $('#annFormTitle').classList.remove('editing');
   markSel(); buildAnnList();
@@ -3620,7 +3638,7 @@ function renderAnnLyrPanel(box){
     const nm = String(a.text).replace(/[|\r\n]+/g, ' ');
     const el = document.createElement('div'); el.className = 'alyr'; if (a.grp != null) el.dataset.mg = a.grp; el.style.cssText = 'border:1px solid #cfe0cf;border-radius:6px;margin:5px 0;background:' + (a === selAnn || msel.has(a) ? '#d6e6ff' : '#f6fbf6') + (a === selAnn || msel.has(a) ? ';outline:2px solid #4d8de0' : '');
     el.innerHTML = `<div class="row" style="padding:5px 6px;gap:4px;align-items:center"><input type="checkbox" class="vis" ${a.visible ? 'checked' : ''} title="보이기/숨기기"><span style="font-weight:700">✎</span>
-      <b class="anm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:none" title="누르면 이 글자가 잡힙니다 · Ctrl/Shift+클릭: 여러 개 · 오른쪽 클릭: 글자 고치기">${a.mg ? '🔗 ' : ''}글자: ${esc(nm)}</b>
+      <b class="anm" style="flex:1;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:none" title="누르면 이 글자가 잡힙니다 · Ctrl/Shift+클릭: 여러 개 · 오른쪽 클릭: 글자 고치기">${a.mg ? '🔗 ' : ''}${a.type === 'sticker' ? '🏷 스티커: ' + esc(nm || (STK[a.kind] || {}).name || '') : '글자: ' + esc(nm)}</b>
       <button data-a="zoom" title="이 글자로 이동">◎</button><button data-a="del" title="삭제">✕</button></div>`;
     el.querySelector('.vis').onclick = e => { a.visible = e.target.checked; applyAnnVis(); };
     el.querySelector('.anm').onclick = e => { if (window._lyrDragged) return; if (e.ctrlKey || e.metaKey || e.shiftKey){ mselToggle(a); buildPanel(); } else { layers.forEach(x => x._sel = false); mselClear(); selectAnn(a); mgExpand(a); } };
@@ -5275,7 +5293,7 @@ function selectByBox(p1, p2, add){
 })();
 /* 선택 도구로 지도를 클릭하면 그 자리 레이어 선택 */
 map.on('click', e => {
-  if (drawing || placing || sketch || mapLocked || window._measuring) return;
+  if (drawing || placing || sketch || mapLocked || window._measuring || window._stkArm) return;
   const oe = e.originalEvent || {};
   if (oe.ctrlKey || oe.metaKey){ const h = hitsAt(e)[0]; if (h) togglePick(h); else showToast('그 자리에 담을 도형이 없습니다.'); return; }
   if (tool !== 'select') return;
@@ -6816,6 +6834,7 @@ document.addEventListener('dblclick', e => {
     ['|'],
     ['meas', '📏 거리재기', '지도에서 거리·면적 재기'],
     ['text', '🔤 글자 삽입', '글자 넣기', '글자 삽입'],
+    ['stk', '🏷 스티커', '도로표지·산·학교·주유소·시종점 동그라미 등 스티커 붙이기', '스티커'],
     ['line', '↗ 선·화살표', '선·화살표 그리기 (구간선·지시선·화살표·글자)', '선 · 화살표'],
     ['buf', '⭕ 버퍼', '버퍼·대상지역 설정', '버퍼'],
     ['rot', '🧭 지도 회전', '지도 회전', '지도 회전'],
@@ -6873,6 +6892,7 @@ document.addEventListener('dblclick', e => {
     if (lk && typeof stopSketch === 'function') stopSketch();
     if (cur !== 'line' && typeof drawing !== 'undefined' && drawing) setDrawing(false);
     if (cur !== 'text' && typeof placing !== 'undefined' && placing) setPlacing(false);
+    if (cur !== 'stk' && window._stk && _stk.arm) _stk.disarm();
     requestAnimationFrame(layoutFrame);
   };
   window.ensureTool = key => { if (cur !== key) showTool(key); };
@@ -7071,6 +7091,112 @@ document.addEventListener('dblclick', e => {
   document.head.appendChild(st);
   window._georef = { get: () => gr, load };
 })();
+/* ================= 🏷 스티커: 도로표지·산·학교·주유소·시종점 동그라미 등 (글씨만 바꿔 쓰는 그림) ================= */
+const STK = {
+  shield: { name: '국도 방패', cat: '도로', text: '15', w: 60, h: 70, bg: '#4d4d4d', bd: '#ffffff', tx: '#ffffff' },
+  oval:   { name: '번호 타원', cat: '도로', text: '23', w: 70, h: 42, bg: '#454b5c', bd: '#ffffff', tx: '#ffffff' },
+  plate:  { name: '번호판 (사각)', cat: '도로', text: '102', w: 64, h: 40, bg: '#dcdcdc', bd: '#333333', tx: '#111111' },
+  hwy:    { name: '고속도로', cat: '도로', text: '1', w: 60, h: 56, bg: '#00843d', bd: '#ffffff', tx: '#ffffff' },
+  circle: { name: '동그라미 (시점·종점)', cat: '표시', text: '시점', w: 46, h: 46, bg: '#e60012', bd: '#ffffff', tx: '#ffffff' },
+  ball:   { name: '구슬 (선 끝)', cat: '표시', text: '', w: 30, h: 30, bg: '#9aa0a6', bd: '#ffffff', tx: '#222222' },
+  pin:    { name: '위치 핀', cat: '표시', text: '1', w: 38, h: 50, bg: '#d7001a', bd: '#ffffff', tx: '#d7001a' },
+  mountain: { name: '산', cat: '시설·지형', text: '○○산', w: 52, h: 38, bg: '#2e7d32', bd: '#ffffff', tx: '#1b2a1c', label: 1 },
+  school: { name: '학교', cat: '시설·지형', text: '○○초', w: 46, h: 44, bg: '#1f6feb', bd: '#ffffff', tx: '#102a56', label: 1 },
+  gas:    { name: '주유소', cat: '시설·지형', text: '주유소', w: 42, h: 44, bg: '#e8590c', bd: '#ffffff', tx: '#5a2200', label: 1 },
+  hospital: { name: '병원', cat: '시설·지형', text: '병원', w: 42, h: 42, bg: '#e60012', bd: '#ffffff', tx: '#6b0010', label: 1 },
+  tree:   { name: '숲·공원', cat: '시설·지형', text: '공원', w: 40, h: 46, bg: '#2f9e44', bd: '#ffffff', tx: '#14471f', label: 1 },
+  drop:   { name: '물·하천', cat: '시설·지형', text: '하천', w: 34, h: 46, bg: '#1c7ed6', bd: '#ffffff', tx: '#0b3a6b', label: 1 }
+};
+const stkTw = t => [...String(t)].reduce((s, c) => s + (/[0-9]/.test(c) ? 0.6 : /[A-Za-z.\-+]/.test(c) ? 0.62 : c === ' ' ? 0.3 : 1.0), 0);
+const stkFs = (t, maxW, base) => Math.max(4, Math.min(base, maxW / Math.max(1, stkTw(t))));
+function stkSvg(a, uid){
+  const d = STK[a.kind] || STK.circle, w = d.w, h = d.h, bg = a.bgColor, bd = a.borderColor, tx = a.textColor, t = String(a.text == null ? '' : a.text).replace(/[\r\n|]+/g, ' ');
+  const T = (x, y, maxW, base) => t ? `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${stkFs(t, maxW, base).toFixed(1)}" font-weight="${a.weight || 700}" font-family="${fontStack(a.font).replace(/"/g, '')}" fill="${tx}">${esc(t)}</text>` : '';
+  let b = '';
+  switch (a.kind){
+    case 'shield': b = `<path d="M6 15 L30 4 L54 15 L54 42 Q54 60 30 67 Q6 60 6 42 Z" fill="${bg}" stroke="${bd}" stroke-width="3" stroke-linejoin="round"/><path d="M10 17 L30 8 L50 17" fill="none" stroke="${bd}" stroke-width="1.6" opacity=".8"/>${T(30, 40, 38, 28)}`; break;
+    case 'oval': b = `<ellipse cx="35" cy="21" rx="32" ry="18" fill="${bg}" stroke="${bd}" stroke-width="3"/>${T(35, 22, 50, 24)}`; break;
+    case 'plate': b = `<rect x="2" y="2" width="60" height="36" rx="3" fill="${bg}" stroke="${bd}" stroke-width="2"/><rect x="5.5" y="5.5" width="53" height="29" rx="1.5" fill="none" stroke="${bd}" stroke-width="1"/>${T(32, 21, 48, 24)}`; break;
+    case 'hwy': b = `<rect x="3" y="3" width="54" height="50" rx="11" fill="${bg}" stroke="${bd}" stroke-width="3"/><rect x="8" y="8" width="44" height="40" rx="7" fill="none" stroke="${bd}" stroke-width="1.4"/>${T(30, 29, 36, 28)}`; break;
+    case 'circle': b = `<circle cx="23" cy="23" r="21.5" fill="rgba(0,0,0,.35)"/><circle cx="23" cy="23" r="20" fill="${bg}" stroke="${bd}" stroke-width="3"/>${T(23, 24, 30, 17)}`; break;
+    case 'ball': b = `<defs><radialGradient id="${uid}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${bg}"/><stop offset="1" stop-color="#3a3f44"/></radialGradient></defs><circle cx="15" cy="15" r="12" fill="url(#${uid})" stroke="${bd}" stroke-width="2.4"/>${T(15, 16, 18, 11)}`; break;
+    case 'pin': b = `<path d="M19 3 C9 3 3 10 3 18 C3 30 19 47 19 47 C19 47 35 30 35 18 C35 10 29 3 19 3 Z" fill="${bg}" stroke="${bd}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="19" cy="18" r="9.5" fill="${bd}"/>${T(19, 19, 16, 13)}`; break;
+    case 'mountain': b = `<path d="M2 36 L19 8 L28 22 L34 14 L50 36 Z" fill="${bg}" stroke="${bd}" stroke-width="2.2" stroke-linejoin="round"/><path d="M14.5 15.5 L19 8 L23.5 15.5 L20 13.5 L17.5 16 Z" fill="${bd}"/>`; break;
+    case 'school': b = `<rect x="2" y="16" width="42" height="26" rx="2" fill="${bg}" stroke="${bd}" stroke-width="2.2"/><path d="M0 17 L23 4 L46 17 Z" fill="${bg}" stroke="${bd}" stroke-width="2.2" stroke-linejoin="round"/><rect x="19" y="28" width="8" height="14" fill="${bd}"/><rect x="7" y="22" width="7" height="7" fill="${bd}"/><rect x="32" y="22" width="7" height="7" fill="${bd}"/><circle cx="23" cy="14" r="2.6" fill="${bd}"/>`; break;
+    case 'gas': b = `<rect x="2" y="2" width="38" height="40" rx="9" fill="${bg}" stroke="${bd}" stroke-width="2.4"/><rect x="9" y="9" width="15" height="25" rx="2" fill="${bd}"/><rect x="12" y="12" width="9" height="7" fill="${bg}"/><path d="M24 15 L29 15 Q32 15 32 18 L32 27 Q32 30 35 30" fill="none" stroke="${bd}" stroke-width="2.4" stroke-linecap="round"/><rect x="7" y="34" width="19" height="2.8" fill="${bd}"/>`; break;
+    case 'hospital': b = `<rect x="2" y="2" width="38" height="38" rx="8" fill="${bg}" stroke="${bd}" stroke-width="2.4"/><path d="M17 8 H25 V17 H34 V25 H25 V34 H17 V25 H8 V17 H17 Z" fill="${bd}"/>`; break;
+    case 'tree': b = `<rect x="17" y="30" width="6" height="14" fill="#7b5230" stroke="${bd}" stroke-width="1.4"/><circle cx="20" cy="15" r="11.5" fill="${bg}" stroke="${bd}" stroke-width="2.2"/><circle cx="12.5" cy="22" r="8" fill="${bg}" stroke="${bd}" stroke-width="2.2"/><circle cx="27.5" cy="22" r="8" fill="${bg}" stroke="${bd}" stroke-width="2.2"/><circle cx="20" cy="21" r="9" fill="${bg}"/>`; break;
+    case 'drop': b = `<path d="M17 3 C17 3 3 21 3 30 C3 38 9.5 44 17 44 C24.5 44 31 38 31 30 C31 21 17 3 17 3 Z" fill="${bg}" stroke="${bd}" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 29 Q10 35 16 37" fill="none" stroke="${bd}" stroke-width="2" stroke-linecap="round" opacity=".85"/>`; break;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="display:block;width:${(w / 24).toFixed(3)}em;height:${(h / 24).toFixed(3)}em;overflow:visible">${b}</svg>`;
+}
+function stickerInner(a){
+  const d = STK[a.kind] || STK.circle, uid = 'sg' + (a.id || Math.random().toString(36).slice(2, 7));
+  const lab = d.label && String(a.text || '').trim()
+    ? `<div class="stk-l" style="color:${a.textColor};font-family:${fontStack(a.font)};font-weight:${a.weight || 700};text-shadow:${haloCss(a.haloColor, a.haloW)}">${esc(String(a.text).replace(/[\r\n|]+/g, ' '))}</div>` : '';
+  return `<div class="a-stk">${stkSvg(a, uid)}${lab}</div>`;
+}
+function stkDefaults(kind, thumb){
+  const d = STK[kind], base = tsDefaults('text');
+  return Object.assign(base, { type: 'sticker', kind, text: d.text, size: thumb ? 24 : defTextPx(24), rotate: 0, weight: 700, bgColor: d.bg, borderColor: d.bd, textColor: d.tx, haloColor: '#ffffff', haloW: d.label ? 2 : 0, bgOp: 100 });
+}
+(function(){
+  const sec = $$('#side .sec').find(s => (s.querySelector(':scope>h2') || {}).textContent.includes('스티커')); if (!sec) return;
+  const cats = [...new Set(Object.values(STK).map(x => x.cat))];
+  sec.innerHTML = `<h2>스티커</h2>
+    <p class="hint" style="margin:2px 0 6px">그림을 고른 뒤 지도에서 붙일 곳을 누르세요. 붙인 스티커는 끌어서 옮기고, 아래에서 <b>글씨·색·크기</b>를 바꿉니다.</p>
+    ${cats.map(c => `<div class="stk-cat">${c}</div><div class="stk-gal">${Object.keys(STK).filter(k => STK[k].cat === c).map(k => `<button type="button" class="stk-th" data-k="${k}" title="${STK[k].name}"><span class="stk-pv" style="font-size:15px">${stickerInner(Object.assign(stkDefaults(k, true), { id: 'th' + k }))}</span><small>${STK[k].name.split(' ')[0]}</small></button>`).join('')}</div>`).join('')}
+    <div class="row" style="margin-top:8px"><button id="stkStop" hidden>■ 그만 붙이기 (Esc)</button></div>
+    <div id="stkTitle" class="stk-title">스티커를 붙이거나 지도에서 누르면 여기서 고칠 수 있습니다</div>
+    <div class="grid" id="stkForm" style="opacity:.45;pointer-events:none">
+      <label>글씨</label><input type="text" data-st="text" placeholder="번호·이름">
+      <label>종류</label><select data-st="kind">${Object.keys(STK).map(k => `<option value="${k}">${STK[k].name}</option>`).join('')}</select>
+      <label>크기·회전</label><span><input type="number" data-st="size" min="4" max="400"> <input type="number" data-st="rotate" step="5" min="-180" max="180">°</span>
+      <label>본체 색</label><input type="color" data-st="bgColor">
+      <label>테두리 색</label><input type="color" data-st="borderColor">
+      <label>글씨 색</label><input type="color" data-st="textColor">
+    </div>
+    <div class="row" id="stkAct" style="margin-top:6px" hidden><button id="stkCopy">복제</button><button id="stkDel">삭제</button></div>
+    <p class="hint">끌어서 옮기기 · 더블클릭: 글씨 고치기 · 위쪽 점을 끌어 회전 · Ctrl+C / Ctrl+V 복사 · Esc 선택 해제</p>`;
+  let arm = '';
+  const form = $('#stkForm'), fld = k => form.querySelector(`[data-st="${k}"]`);
+  const cur = () => (selAnn && selAnn.type === 'sticker') ? selAnn : null;
+  const fill = a => {
+    form.style.opacity = a ? '' : '.45'; form.style.pointerEvents = a ? '' : 'none'; $('#stkAct').hidden = !a;
+    $('#stkTitle').textContent = a ? `선택한 스티커 수정 중: ${STK[a.kind] ? STK[a.kind].name : ''}` : '스티커를 붙이거나 지도에서 누르면 여기서 고칠 수 있습니다';
+    $('#stkTitle').classList.toggle('editing', !!a);
+    if (a) form.querySelectorAll('[data-st]').forEach(i => { i.value = a[i.dataset.st] == null ? '' : a[i.dataset.st]; });
+  };
+  window._stkFill = fill;
+  form.querySelectorAll('[data-st]').forEach(i => {
+    i.addEventListener(i.tagName === 'SELECT' || i.type === 'color' ? 'change' : 'input', () => {
+      const a = cur(); if (!a) return; const k = i.dataset.st;
+      if (k === 'kind'){ const d = STK[i.value]; Object.assign(a, { kind: i.value, bgColor: d.bg, borderColor: d.bd, textColor: d.tx, haloW: d.label ? 2 : 0 }); fill(a); }
+      else { const v = (i.type === 'number') ? +i.value : i.value; if (typeof v === 'number' && !isFinite(v)) return; a[k] = v; }
+      refreshAnn(a); if (k === 'text' || k === 'kind') buildAnnList(); schedCheckpoint();
+    });
+  });
+  const setArm = k => {
+    arm = k || ''; window._stkArm = !!arm;
+    sec.querySelectorAll('.stk-th').forEach(b => b.classList.toggle('on', b.dataset.k === arm));
+    $('#stkStop').hidden = !arm; $('#map').classList.toggle('annmode', !!arm);
+    if (arm){ if (placing) setPlacing(false); if (typeof drawing !== 'undefined' && drawing) setDrawing(false); if (selAnn) deselectAnn(); }
+  };
+  window._stk = { disarm: () => setArm(''), get arm(){ return arm; } };
+  sec.querySelectorAll('.stk-th').forEach(b => b.onclick = () => setArm(arm === b.dataset.k ? '' : b.dataset.k));
+  $('#stkStop').onclick = () => setArm('');
+  $('#stkDel').onclick = () => { const a = cur(); if (a) delAnn(a); };
+  $('#stkCopy').onclick = () => { const a = cur(); if (!a) return; copySel(); pasteClip(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && arm) setArm(''); });
+  map.on('click', e => {
+    if (!arm || mapLocked || (typeof drawing !== 'undefined' && drawing)) return;
+    const a = addAnn(Object.assign(stkDefaults(arm), { lat: e.latlng.lat, lng: e.latlng.lng }));
+    setArm(''); selectAnn(a); mgExpand && 0; schedCheckpoint();
+    setTimeout(() => { const t = fld('text'); if (t){ t.focus(); try { t.select(); } catch (er) {} } }, 60);
+  });
+  fill(null);
+})();
+
 /* ===== UI 개선 (v3.33): 저장 표시·슬라이더 말풍선·밀어서 삭제·툴팁 ===== */
 (function(){
   /* 저장 버튼: 저장되면 잠깐 초록색 ✓ */
