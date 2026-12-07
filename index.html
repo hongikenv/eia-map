@@ -555,7 +555,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.42.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.43.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1688,12 +1688,12 @@ function labelPoint(g){
   return [bx, c[1]];
 }
 /* 브이월드 2D 데이터 API: 범위 안 자료를 쪽(page)마다 받아 onFeature로 넘김 */
-async function vwData(code, b, onFeature, maxPage = 5){
-  const box = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => v.toFixed(5)).join(',');
+async function vwData(code, b, onFeature, maxPage = 5, attr = ''){
+  const box = b ? [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => v.toFixed(5)).join(',') : '';
   let page = 1, total = 1;
   do {
     const url = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json'
-      + `&size=1000&page=${page}&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=BOX(${box})`
+      + `&size=1000&page=${page}&geometry=true&attribute=true&crs=EPSG:4326`+ (b ? `&geomFilter=BOX(${box})` : '') + (attr ? `&attrFilter=${encodeURIComponent(attr)}` : '')
       + `&data=${code}&key=${encodeURIComponent(getKey())}&domain=${encodeURIComponent(location.origin)}`;
     const d = await jsonp(url), r = d && d.response;
     if (!r) throw new Error('응답 없음');
@@ -4490,6 +4490,26 @@ function identify(e, withPoint){
         h.o.gj = { type: 'FeatureCollection', features: h.o.gj.features.filter(x => x !== h.f) }; h.o.gjv = (h.o.gjv || 0) + 1;
         renderLayer(h.o); refreshOrder(); buildPanel(); renderLegendAll(); schedCheckpoint(); done('도형을 지웠습니다. (Ctrl+Z로 되돌리기)');
       }]);
+      if (name && h.o.type !== 'point'){
+        const same = h.o.gj.features.filter(x => x.geometry && guessName(h.o, x.properties || {}) === name);
+        if (same.length > 1) acts.push([`🧲 같은 이름 '${name}' 모두 새 레이어로 (${same.length}개)`, 'pin', () => {
+          addLayer(name, { type: 'FeatureCollection', features: same.map(x => JSON.parse(JSON.stringify({ type: 'Feature', geometry: x.geometry, properties: x.properties || {} }))) },
+            { type: h.o.type, style: JSON.parse(JSON.stringify(h.o.style)) });
+          done(`📌 '${name}' ${same.length}개를 한 레이어로 추가했습니다.`);
+        }]);
+        const fk = Object.keys(p).find(k => String(p[k]).trim() === name);
+        if (h.o.src && h.o.src.kind === 'vworld' && fk) acts.push([`🌐 '${name}' 전체를 브이월드에서 받아 새 레이어로`, 'pin', async () => {
+          map.closePopup(); showToast(`'${name}'을(를) 브이월드에서 찾는 중…`);
+          const got = [], seen = new Set();
+          try {
+            await vwData(h.o.src.code, null, f => { const k = JSON.stringify(f.properties || {}); if (seen.has(k) || !f.geometry) return; seen.add(k); got.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {} }); }, 30, `${fk}:like:${name}`);
+          } catch (er){ showToast(`받지 못했습니다: ${er.message || er}`); return; }
+          const exact = got.filter(x => String((x.properties || {})[fk]).trim() === name);
+          if (!exact.length){ showToast('같은 이름의 자료를 찾지 못했습니다.'); return; }
+          addLayer(name, { type: 'FeatureCollection', features: exact }, { type: h.o.type, style: JSON.parse(JSON.stringify(h.o.style)) });
+          showToast(`📌 '${name}' ${exact.length}개를 한 레이어로 추가했습니다.`);
+        }]);
+      }
       acts.push([name ? `'${name}'만 새 레이어로` : '이 도형만 새 레이어로', '', () => {
         const nm = name || h.o.name + ' (일부)';
         addLayer(nm, { type: 'FeatureCollection', features: [JSON.parse(JSON.stringify({ type: 'Feature', geometry: h.f.geometry, properties: h.f.properties || {} }))] },
