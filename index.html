@@ -555,7 +555,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.43.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.44.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -897,6 +897,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 
   <div class="sec">
     <h2>3. 저장</h2>
+    <div class="row"><label style="display:flex;flex-direction:row;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="saveGray"> 흑백으로 저장 (JPEG·PDF)</label></div>
     <div class="row"><button class="pri" id="btnJpg">JPEG 저장</button><button class="pri" id="btnPdf">PDF 저장</button></div>
     <p class="hint">PDF는 위 도면 크기(mm) 그대로 만들어집니다.</p>
   </div>
@@ -4876,7 +4877,18 @@ $('#fileIn').onchange = e => { handleFiles(e.target.files); e.target.value = '';
 /* ================= 저장 ================= */
 function download(name, url){ const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 const fileBase = () => ($('#titleIn').value || '도면').replace(/[\\/:*?"<>|]/g, '_');
-async function capture(){ return capture2(); }
+async function capture(){
+  const cv = await capture2(), g = $('#saveGray');
+  if (g && g.checked){
+    const ctx = cv.getContext('2d'), h = 512;
+    for (let y = 0; y < cv.height; y += h){
+      const hh = Math.min(h, cv.height - y), im = ctx.getImageData(0, y, cv.width, hh), d = im.data;
+      for (let i = 0; i < d.length; i += 4){ const v = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0; d[i] = d[i + 1] = d[i + 2] = v; }
+      ctx.putImageData(im, 0, y);
+    }
+  }
+  return cv;
+}
 async function capture2(){
   if (!cfg.paper.hasBoard) throw new Error('대지가 없습니다. ▭ 대지 그리기로 출력할 곳을 먼저 그려 주세요.');
   vtxGroup.clearLayers(); map.closePopup(); map.removeLayer(selHL); map.removeLayer(pickHL); map.removeLayer(editHL); if (sketch) map.removeLayer(sketch.tmp);
@@ -4900,6 +4912,16 @@ async function capture2(){
   document.body.classList.add('exporting');
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e){}
   await new Promise(r => setTimeout(r, 300));
+  /* 타일 사이 이음매(격자 무늬) 방지: 불투명한 배경 타일을 오른쪽·아래로 1px 겹쳐 그림 */
+  try {
+    document.querySelectorAll('#map .leaflet-layer').forEach(Ly => {
+      if (+getComputedStyle(Ly).opacity < 0.99) return;
+      Ly.querySelectorAll('.leaflet-tile').forEach(t => {
+        const w = parseFloat(t.style.width) || t.offsetWidth, h = parseFloat(t.style.height) || t.offsetHeight;
+        if (w && h){ t.style.width = (w + 1) + 'px'; t.style.height = (h + 1) + 'px'; }
+      });
+    });
+  } catch(e){}
   try {
     return await html2canvas(frame, { useCORS: true, allowTaint: false, scale: outScale(), backgroundColor: '#ffffff', logging: false });
   } finally { document.body.classList.remove('exporting'); exportK = 0; setBase();
@@ -6039,7 +6061,7 @@ var scanItems = function(){
   THEMES.forEach(([grp, list]) => { if (grp === '보호구역 · 별도관리지역') list.forEach(t => { if (!themeUnavail.has(t[0])) out.push({ kind: 'vw', grp: '브이월드 ' + grp, code: t[0], name: t[1], type: t[2], color: t[3] }); }); });
   out.push({ kind: 'eco', grp: '에코뱅크 (국립생태원)', g: '1', name: '에코뱅크(국립생태원) - 생태자연도 1등급' });   // 반경 찾기에서는 1등급만
   EGIS.forEach(d => { if (!/^eg_c_/.test(d[0])) out.push({ kind: 'eg', grp: '환경공간정보서비스 환경주제도', id: d[0], name: d[1] }); });
-  RIVER.forEach(d => { if (!d[4].byList) out.push({ kind: 'riv', grp: '하천', id: d[0], name: d[1] }); });
+  RIVER.forEach(d => out.push({ kind: 'riv', grp: '하천', id: d[0], name: d[1] }));
   KEI.forEach(d => out.push({ kind: 'kei', grp: '백두대간 및 산줄기', id: d[0], name: d[1] }));   // 백두대간·정맥·기맥·지맥
   return out;   // 물환경정보시스템(수계)은 반경 찾기에서 제외
 
@@ -6140,7 +6162,8 @@ async function scanOne(it){
   } else if (it.kind === 'eg' || it.kind === 'riv' || it.kind === 'kei'){
     const def = egisDef(it.id), q = def[4];
     const url = it.kind === 'kei' ? keiUrl(q, b4) : q.rim ? rimUrl(q, b4) : egisUrl(q, b4);
-    const j = await egisFetch(url, 45000); feats = j.features || [];
+    if (q.byList){ feats = (await fetchRiverByList({}, q, b4)).features || []; }   // 국가하천: 범위 안 하천을 하천별로 받아(처음엔 오래 걸림) 보관
+    else { const j = await egisFetch(url, 45000); feats = j.features || []; }
   } else if (it.kind === 'gsv'){
     const url = GSV + 'wfs?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=' + encodeURIComponent(it.code) + '&bbox=' + b4.join(',') + ',EPSG:4326';
     let j = null, err = '연결 실패';
