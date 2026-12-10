@@ -551,11 +551,131 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .stk-th small{font-size:10px;color:#456;white-space:nowrap}
 .stk-pv{display:flex;align-items:center;justify-content:center;flex:1;pointer-events:none}.stk-pv .a-stk svg{filter:none}
 .stk-title{margin:10px 0 4px;font-size:12px;font-weight:700;color:#345}.stk-title.editing{color:#1f6feb}
+/* ===== v3.45 화면 다듬기 (정렬·여백·위계·색 통일) — 도면 결과물에는 영향 없음 ===== */
+:root{
+  --g9:#16301f;--g8:#1d3b2a;--g7:#1d6b3a;--g6:#2a7d48;--g1:#e7f1ea;--g0:#f3f8f4;
+  --ink:#1f2a24;--ink2:#4f5d55;--ink3:#76847c;
+  --line:#d3dbd6;--line2:#b9c4bd;--bg:#f5f7f5;--card:#fff;
+  --r:6px;--rs:4px;--ease:cubic-bezier(.2,.8,.2,1);
+}
+html,body{color:var(--ink);-webkit-font-smoothing:antialiased}
+::selection{background:#cfe6d6;color:var(--g9)}
+*{scrollbar-width:thin;scrollbar-color:#b9c4bd transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c3ccc6;border-radius:10px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:#9fada4}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 버튼: 높이·모서리·상태 통일 */
+button{min-height:26px;border:1px solid var(--line2);border-radius:var(--rs);padding:3px 9px;color:var(--ink);background:#fff;
+  transition:background-color .12s var(--ease),border-color .12s var(--ease),color .12s var(--ease),box-shadow .12s var(--ease),transform .08s var(--ease)}
+button:hover:not(:disabled){background:var(--g0);border-color:#9fb3a6}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--g6);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--g7);border-color:var(--g7);color:#fff;font-weight:600}
+button.pri:hover:not(:disabled){background:var(--g6);border-color:var(--g6)}
+button.on{background:var(--g8);border-color:var(--g8);color:#fff}
+button.on:hover:not(:disabled){background:var(--g9);border-color:var(--g9)}
+
+/* 입력칸 */
+input[type=text],input[type=password],input[type=number],select,textarea{min-height:26px;border:1px solid var(--line2);border-radius:var(--rs);padding:3px 7px;background:#fff;color:var(--ink);
+  transition:border-color .12s var(--ease),box-shadow .12s var(--ease)}
+input[type=text]:hover,input[type=password]:hover,input[type=number]:hover,select:hover,textarea:hover{border-color:#9fb3a6}
+input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:none;border-color:var(--g7);box-shadow:0 0 0 3px rgba(29,107,58,.15)}
+::placeholder{color:#8a968f}
+input,select,textarea{accent-color:var(--g7)}
+.lh .nm{min-height:0}
+
+/* 위 도구줄 */
+#topbar{box-shadow:0 1px 0 rgba(0,0,0,.18)}
+#tbRow1{padding:6px 12px;gap:10px}
+#tbBrand{font-size:14px;font-weight:700;letter-spacing:-.01em}
+#tbBrand small{opacity:.68;font-size:10.5px;letter-spacing:.02em}
+#tbRow1 button:not(.pri):not(.on){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff}
+#tbRow1 button:not(.pri):not(.on):hover:not(:disabled){background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45)}
+#tbRow1 button.on{background:#fff;color:var(--g8);border-color:#fff}
+#tbRow1 button.pri,#tbRow1 #btnSaveProj{background:#fff;color:var(--g8);border-color:#fff}
+#tbRow1 button.pri:hover:not(:disabled),#tbRow1 #btnSaveProj:hover:not(:disabled){background:var(--g1);border-color:var(--g1)}
+#tbRow1 .sep,#tbRow1 #workbar .sep{background:rgba(255,255,255,.25)}
+#tbRow2{padding:6px 12px;gap:6px;background:#eef2ef;border-bottom:1px solid var(--line2)}
+#tbRow2 button{min-height:30px;padding:4px 11px;border-radius:var(--r);border-color:var(--line);color:var(--ink);gap:5px}
+#tbRow2 button:hover:not(:disabled){border-color:#9fb3a6}
+#tbRow2 button.on{background:var(--g8);color:#fff;border-color:var(--g8)}
+#tbRow2 .sep{background:var(--line2);margin:3px 4px}
+
+/* 창 머리줄(레이어·도구·주제도·위치도) 높이 통일 */
+#lyrDock .wh,#toolHead,#themeDock .wh2,#kmHead{min-height:38px;padding:6px 10px 6px 12px;background:var(--g8);font-size:13.5px;font-weight:700;letter-spacing:-.01em;gap:8px}
+#lyrDock .wh button,#toolHead button,#themeDock .wh2 button,#kmHead button{min-height:24px;border-radius:var(--rs);background:transparent;color:#fff;border-color:rgba(255,255,255,.35);font-weight:500;padding:1px 8px}
+#lyrDock .wh button:hover:not(:disabled),#toolHead button:hover:not(:disabled),#themeDock .wh2 button:hover:not(:disabled),#kmHead button:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}
+#lyrDock,#toolPane,#themeDock,body.v3 #side{background:var(--bg)}
+#lyrDock .wb{padding:8px 10px}
+#themeDock{border-left-color:var(--line2)}
+#vSplit{background:#dfe5e1;border-color:var(--line2);height:6px;transition:background .12s}
+#vSplit:hover{background:#c9d4cd}
+#sideGrip:hover,#themeGrip:hover{background:rgba(29,107,58,.25)}
+#themeHandle{background:var(--g8);width:20px;height:56px;border-radius:var(--r) 0 0 var(--r);box-shadow:-2px 2px 8px rgba(0,0,0,.25)}
+#themeHandle:hover{background:var(--g7)}
+
+/* 구역(섹션) 간격과 제목 위계 */
+.sec{padding:14px 14px 16px;border-bottom:1px solid var(--line)}
+.sec>h2{font-size:14px;font-weight:700;color:var(--g8);margin:0 0 10px;letter-spacing:-.01em}
+.sec:not(.folded)>h2.fold{margin-bottom:10px}
+.sec>h2.fold .tgl{width:22px;height:22px;min-height:22px;border-radius:var(--rs)}
+.row{gap:6px;margin:7px 0}
+.grid{gap:7px 8px}
+.hint{color:var(--ink3);line-height:1.55}
+.sec details{border-color:var(--line);border-radius:var(--r);padding:6px 10px;margin:8px 0}
+.sec details>summary{color:var(--ink);font-weight:600;padding:2px 0}
+.sec details[open]>summary{margin-bottom:6px}
+
+/* 카드형 줄(레이어·배경지도·주제도 출처 등) */
+.lyr,.li,.ai,.bi,.src{border-color:var(--line);border-radius:var(--r)}
+.lyr,.li{padding:5px 7px;margin:6px 0}
+.bi{padding:6px 8px;margin:6px 0}
+.src{padding:9px 11px;margin:10px 0}
+.lyr:hover,.bi:hover{border-color:var(--line2)}
+.lyr.sel{background:#e5efff!important;border-color:#6f9ee0!important}
+.grp{border-color:var(--line2);border-radius:var(--r);background:#eef2ef}
+.badge{border-radius:var(--rs);padding:1px 5px;background:var(--g7)}
+.badge.gray{background:#93a097}
+#drop{border-color:#a9bab0;border-radius:var(--r);padding:16px 12px;color:var(--ink2);background:#fff;transition:background .12s,border-color .12s}
+#drop:hover{border-color:var(--g7);background:var(--g0)}
+#drop.over{background:var(--g1);border-color:var(--g7)}
+
+/* 대화상자(설정 등) */
+#modal,#settings,.modalx{background:rgba(16,28,21,.42)}
+.mbox{border-radius:10px;padding:20px 22px 18px;min-width:380px;max-width:560px;box-shadow:0 18px 48px rgba(10,25,16,.28),0 2px 6px rgba(10,25,16,.12)}
+.mbox h3{font-size:16px;font-weight:700;color:var(--g8);margin:0 0 14px;letter-spacing:-.01em}
+#settings .mbox{max-width:600px}
+#settings .grid{grid-template-columns:132px 1fr;margin-top:12px}
+#settings .grid>label{font-weight:600;color:var(--ink);word-break:keep-all}
+#settings .hint{margin:4px 0 2px 140px}
+.mbtn{display:flex;justify-content:flex-end;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.mbtn button{min-height:30px;padding:4px 14px}
+.mlist{border-color:var(--line);border-radius:var(--r)}
+
+/* 알림·진행 표시 */
+#msg{border-radius:var(--r);border-color:#e3c46a;box-shadow:0 6px 20px rgba(0,0,0,.14)}
+#busy,#toast{border-radius:999px;padding:7px 16px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+#boardMenu,#ctxMenu,#lyrNewMenu{border-color:var(--line2);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+#boardMenu button,#ctxMenu button,#lyrNewMenu button{border-radius:var(--rs);min-height:28px}
+#boardMenu button:hover:not(:disabled),#ctxMenu button:hover,#lyrDock #lyrNewMenu button:hover{background:var(--g1)}
+
+/* 지도 위 컨트롤 */
+#work .leaflet-bar{border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#work .leaflet-bar a{color:var(--ink)}
+#coordBar{border-color:var(--line);border-radius:var(--rs);font-variant-numeric:tabular-nums}
+.idp .pt .v,.pv{font-variant-numeric:tabular-nums}
+
+/* 작은 보조 버튼은 낮게 */
+.lh button,.bi button,.grp-h button,.stb,.seltools button,.symrow .sb button,.ai button,.idp button,.adm-t button,.dpre,#foldBar button{min-height:22px;padding-top:1px;padding-bottom:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.44.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.45.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
