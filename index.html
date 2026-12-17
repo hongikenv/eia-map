@@ -551,6 +551,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .stk-th small{font-size:10px;color:#456;white-space:nowrap}
 .stk-pv{display:flex;align-items:center;justify-content:center;flex:1;pointer-events:none}.stk-pv .a-stk svg{filter:none}
 .stk-title{margin:10px 0 4px;font-size:12px;font-weight:700;color:#345}.stk-title.editing{color:#1f6feb}
+body.grayPv #work{filter:grayscale(1)}
 /* ===== v3.45 화면 다듬기 (정렬·여백·위계·색 통일) — 도면 결과물에는 영향 없음 ===== */
 :root{
   --g9:#16301f;--g8:#1d3b2a;--g7:#1d6b3a;--g6:#2a7d48;--g1:#e7f1ea;--g0:#f3f8f4;
@@ -675,7 +676,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.45.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.45.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1017,7 +1018,7 @@ input,select,textarea{accent-color:var(--g7)}
 
   <div class="sec">
     <h2>3. 저장</h2>
-    <div class="row"><label style="display:flex;flex-direction:row;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="saveGray"> 흑백으로 저장 (JPEG·PDF)</label></div>
+    <div class="row"><label style="display:flex;flex-direction:row;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="saveGray"> 흑백으로 저장 (화면도 흑백으로 미리보기)</label></div>
     <div class="row"><button class="pri" id="btnJpg">JPEG 저장</button><button class="pri" id="btnPdf">PDF 저장</button></div>
     <p class="hint">PDF는 위 도면 크기(mm) 그대로 만들어집니다.</p>
   </div>
@@ -4997,6 +4998,7 @@ $('#fileIn').onchange = e => { handleFiles(e.target.files); e.target.value = '';
 /* ================= 저장 ================= */
 function download(name, url){ const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 const fileBase = () => ($('#titleIn').value || '도면').replace(/[\\/:*?"<>|]/g, '_');
+$('#saveGray').onchange = e => document.body.classList.toggle('grayPv', e.target.checked);
 async function capture(){
   const cv = await capture2(), g = $('#saveGray');
   if (g && g.checked){
