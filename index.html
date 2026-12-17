@@ -676,7 +676,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.45.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.45.2</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -6928,7 +6928,8 @@ document.addEventListener('dblclick', e => {
   });
   const showTip = e => { const t = e.target.closest && e.target.closest('.hi'); if (!t){ tip.style.display = 'none'; return; } tip.textContent = t.dataset.tip; tip.style.display = 'block';
     const r = t.getBoundingClientRect(); tip.style.left = Math.max(6, Math.min(innerWidth - 310, r.left)) + 'px'; tip.style.top = (r.bottom + 6) + 'px'; };
-  document.addEventListener('mouseover', showTip); document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.hi')){ e.stopPropagation(); showTip(e); } });
+  /* 마우스를 올렸을 때는 위쪽 공통 말풍선(#uiTip)이 보여 주므로, 이 말풍선은 눌렀을 때(터치 포함)만 표시 */
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.hi')){ e.stopPropagation(); showTip(e); } else tip.style.display = 'none'; }, true);
   const ht = $('#helpTgl'); if (ht) ht.remove();
 })();
 
