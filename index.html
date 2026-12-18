@@ -561,6 +561,18 @@ body.grayPv #work{filter:grayscale(1)}
 #toolPane input,#toolPane select,#toolPane textarea,#lyrDock input,#lyrDock select,#themeDock input,#themeDock select,#side input,#side select,#side textarea{color:#0b130e;font-weight:500}
 #toolPane input::placeholder,#side input::placeholder,#side textarea::placeholder{color:#66746b;font-weight:400}
 #toolPane h2,#side h2,#themeDock b,#lyrDock .lyr .nm{font-weight:700}
+/* 위쪽 도구줄(배경지도·파일·거리재기 …) 글씨 */
+#tbRow2 button{color:#0b130e;font-weight:700;font-size:13px}
+#tbRow2 button.on{color:#fff}
+#tbRow1 button{font-weight:700}
+/* 배경지도 목록 */
+.bi .bn{color:#111c16;font-weight:600}
+.bi.off .bn{color:#4a5850;font-weight:500}
+.bi .gr,.bi .pv{color:#2c3a32;font-weight:600}
+.bi button{font-weight:700;color:#111c16}
+#baseList,#baseList *,.tshow .hint{font-weight:inherit}
+#baseList .hint,#baseList small,#baseList .srcl{color:#2c3a32!important;font-weight:500}
+#baseList summary,.sec details>summary{color:#111c16;font-weight:700}
 /* ===== v3.45 화면 다듬기 (정렬·여백·위계·색 통일) — 도면 결과물에는 영향 없음 ===== */
 :root{
   --g9:#16301f;--g8:#1d3b2a;--g7:#1d6b3a;--g6:#2a7d48;--g1:#e7f1ea;--g0:#f3f8f4;
@@ -685,7 +697,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.6</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.8</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
