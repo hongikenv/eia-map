@@ -676,7 +676,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.0</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -5013,7 +5013,7 @@ async function capture(){
 }
 async function capture2(){
   if (!cfg.paper.hasBoard) throw new Error('대지가 없습니다. ▭ 대지 그리기로 출력할 곳을 먼저 그려 주세요.');
-  if (geoPin){ map.removeLayer(geoPin); geoPin = null; const gx = $('#geoX'); if (gx) gx.style.display = 'none'; }
+  if (geoPin){ map.removeLayer(geoPin); geoPin = null; const gx = $('#adrFindX'); if (gx) gx.style.display = 'none'; }
   vtxGroup.clearLayers(); map.closePopup(); map.removeLayer(selHL); map.removeLayer(pickHL); map.removeLayer(editHL); if (sketch) map.removeLayer(sketch.tmp);
   /* 대지가 축척을 따라 커지거나 작아져 있으면, 저장할 때는 기준 축척으로 잠깐 되돌려 같은 범위를 찍음 */
   let back = null;
@@ -6601,23 +6601,23 @@ $('#addrGo').onclick = async () => {
 let geoPin = null;
 (function(){
   const st = document.createElement('style');
-  st.textContent = `#geoBox{position:absolute;left:58px;top:10px;z-index:1200;display:flex;align-items:center;background:#fff;border:1px solid #b9c4bd;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;width:min(360px,calc(100% - 140px))}
-  #geoBox input{flex:1;min-width:0;border:0!important;box-shadow:none!important;outline:none;padding:7px 10px;font-size:13px;background:transparent;min-height:32px}
-  #geoBox button{border:0;border-radius:0;background:#1d6b3a;color:#fff;min-height:32px;padding:0 12px;font-weight:600}
-  #geoBox button:hover:not(:disabled){background:#2a7d48}
-  #geoBox .gx{background:transparent;color:#76847c;padding:0 8px;font-weight:400}
-  #geoBox .gx:hover:not(:disabled){background:#eef2ef;color:#333}
-  #geoMsg{position:absolute;left:58px;top:48px;z-index:1200;background:rgba(255,255,255,.96);border:1px solid #d3dbd6;border-radius:6px;padding:4px 9px;font-size:12px;color:#444;display:none;max-width:min(360px,calc(100% - 140px))}
+  st.textContent = `#adrFind{position:absolute;left:58px;top:10px;z-index:1200;display:flex;align-items:center;background:#fff;border:1px solid #b9c4bd;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;width:min(360px,calc(100% - 140px))}
+  #adrFind input{flex:1;min-width:0;border:0!important;box-shadow:none!important;outline:none;padding:7px 10px;font-size:13px;background:transparent;min-height:32px}
+  #adrFind button{border:0;border-radius:0;background:#1d6b3a;color:#fff;min-height:32px;padding:0 12px;font-weight:600}
+  #adrFind button:hover:not(:disabled){background:#2a7d48}
+  #adrFind .gx{background:transparent;color:#76847c;padding:0 8px;font-weight:400}
+  #adrFind .gx:hover:not(:disabled){background:#eef2ef;color:#333}
+  #adrFindMsg{position:absolute;left:58px;top:48px;z-index:1200;background:rgba(255,255,255,.96);border:1px solid #d3dbd6;border-radius:6px;padding:4px 9px;font-size:12px;color:#444;display:none;max-width:min(360px,calc(100% - 140px))}
   .geoPin{font-size:30px;line-height:30px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}`;
   document.head.appendChild(st);
-  const box = document.createElement('div'); box.id = 'geoBox';
-  box.innerHTML = '<input type="text" id="geoIn" placeholder="주소·장소 검색 (예: 경기도 용인시 처인구 모현읍 왕산로 13)" autocomplete="off"><button type="button" class="gx" id="geoX" title="핀 지우기" style="display:none">✕</button><button type="button" id="geoGo">이동</button>';
-  const msg = document.createElement('div'); msg.id = 'geoMsg';
+  const box = document.createElement('div'); box.id = 'adrFind';
+  box.innerHTML = '<input type="text" id="adrFindIn" placeholder="주소·장소 검색" autocomplete="off"><button type="button" class="gx" id="adrFindX" title="핀 지우기" style="display:none">✕</button><button type="button" id="adrFindGo">이동</button>';
+  const msg = document.createElement('div'); msg.id = 'adrFindMsg';
   $('#work').appendChild(box); $('#work').appendChild(msg);
   ['keydown', 'keyup', 'keypress', 'mousedown', 'dblclick', 'wheel', 'contextmenu'].forEach(ev => { box.addEventListener(ev, e => e.stopPropagation()); msg.addEventListener(ev, e => e.stopPropagation()); });
   const say = (t, ms) => { msg.textContent = t; msg.style.display = t ? 'block' : 'none'; if (t && ms) setTimeout(() => { if (msg.textContent === t) msg.style.display = 'none'; }, ms); };
-  const clearPin = () => { if (geoPin){ map.removeLayer(geoPin); geoPin = null; } $('#geoX').style.display = 'none'; };
-  $('#geoX').onclick = clearPin;
+  const clearPin = () => { if (geoPin){ map.removeLayer(geoPin); geoPin = null; } $('#adrFindX').style.display = 'none'; };
+  $('#adrFindX').onclick = clearPin;
   async function place(q){   // 장소·건물 이름 (브이월드 장소 검색)
     const url = 'https://api.vworld.kr/req/search?service=search&request=search&version=2.0&crs=EPSG:4326&size=3&page=1&type=place&format=json'
       + `&query=${encodeURIComponent(q)}&key=${encodeURIComponent(getKey())}`;
@@ -6626,9 +6626,9 @@ let geoPin = null;
     return { lng: +it.point.x, lat: +it.point.y, text: it.title || q };
   }
   const go = async () => {
-    const q = $('#geoIn').value.trim(); if (!q) return;
+    const q = $('#adrFindIn').value.trim(); if (!q) return;
     if (!getKey()){ say('브이월드 키가 필요합니다. ⚙ 설정에서 넣어주세요.', 6000); return; }
-    const b = $('#geoGo'); b.disabled = true; say('찾는 중…');
+    const b = $('#adrFindGo'); b.disabled = true; say('찾는 중…');
     try {
       let r = null;
       for (const t of ['road', 'parcel']){ r = await addrCoord(q, t); if (r) break; }
@@ -6638,11 +6638,11 @@ let geoPin = null;
       map.setView([r.lat, r.lng], Math.max(map.getZoom(), 17), { animate: true });
       geoPin = L.marker([r.lat, r.lng], { icon: L.divIcon({ className: '', html: '<div class="geoPin">📍</div>', iconSize: [30, 30], iconAnchor: [15, 28] }), interactive: true, keyboard: false })
         .addTo(map).bindTooltip(esc(r.text), { direction: 'top', offset: [0, -26] });
-      $('#geoX').style.display = ''; say('');
+      $('#adrFindX').style.display = ''; say('');
     } catch(e){ say('검색하지 못했습니다: ' + (e.message || e), 6000); }
     finally { b.disabled = false; }
   };
-  $('#geoGo').onclick = go; $('#geoIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } });
+  $('#adrFindGo').onclick = go; $('#adrFindIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } });
 })();
 
 /* ================= 엑셀 주소 → 좌표 일괄 변환 ================= */
