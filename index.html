@@ -676,7 +676,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.2</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -6597,24 +6597,25 @@ $('#addrGo').onclick = async () => {
 };
 
 
-/* ================= 지도 위 주소 검색 (입력하면 그 자리로 확대) ================= */
+/* ================= 레이어 창 위쪽 주소 검색 (입력하면 그 자리로 확대) ================= */
 let geoPin = null;
 (function(){
   const st = document.createElement('style');
-  st.textContent = `#adrFind{position:absolute;left:58px;top:10px;z-index:1200;display:flex;align-items:center;background:#fff;border:1px solid #b9c4bd;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;width:min(360px,calc(100% - 140px))}
+  st.textContent = `#adrFindWrap{padding:7px 10px 6px;background:var(--bg,#f5f7f5);border-bottom:1px solid #d3dbd6}
+  #adrFind{display:flex;align-items:center;background:#fff;border:1px solid #b9c4bd;border-radius:8px;overflow:hidden}
   #adrFind input{flex:1;min-width:0;border:0!important;box-shadow:none!important;outline:none;padding:7px 10px;font-size:13px;background:transparent;min-height:32px}
   #adrFind button{border:0;border-radius:0;background:#1d6b3a;color:#fff;min-height:32px;padding:0 12px;font-weight:600}
   #adrFind button:hover:not(:disabled){background:#2a7d48}
   #adrFind .gx{background:transparent;color:#76847c;padding:0 8px;font-weight:400}
   #adrFind .gx:hover:not(:disabled){background:#eef2ef;color:#333}
-  #adrFindMsg{position:absolute;left:58px;top:48px;z-index:1200;background:rgba(255,255,255,.96);border:1px solid #d3dbd6;border-radius:6px;padding:4px 9px;font-size:12px;color:#444;display:none;max-width:min(360px,calc(100% - 140px))}
+  #adrFindMsg{margin-top:5px;font-size:12px;color:#444;display:none;line-height:1.4}
   .geoPin{font-size:30px;line-height:30px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}`;
   document.head.appendChild(st);
   const box = document.createElement('div'); box.id = 'adrFind';
   box.innerHTML = '<input type="text" id="adrFindIn" placeholder="주소·장소 검색" autocomplete="off"><button type="button" class="gx" id="adrFindX" title="핀 지우기" style="display:none">✕</button><button type="button" id="adrFindGo">이동</button>';
   const msg = document.createElement('div'); msg.id = 'adrFindMsg';
-  $('#work').appendChild(box); $('#work').appendChild(msg);
-  ['keydown', 'keyup', 'keypress', 'mousedown', 'dblclick', 'wheel', 'contextmenu'].forEach(ev => { box.addEventListener(ev, e => e.stopPropagation()); msg.addEventListener(ev, e => e.stopPropagation()); });
+  const wrap = document.createElement('div'); wrap.id = 'adrFindWrap'; wrap.append(box, msg); $('#lyrDock .wh').after(wrap);
+  ['keydown', 'keyup', 'keypress', 'mousedown', 'dblclick', 'wheel', 'contextmenu'].forEach(ev => { wrap.addEventListener(ev, e => e.stopPropagation()); });
   const say = (t, ms) => { msg.textContent = t; msg.style.display = t ? 'block' : 'none'; if (t && ms) setTimeout(() => { if (msg.textContent === t) msg.style.display = 'none'; }, ms); };
   const clearPin = () => { if (geoPin){ map.removeLayer(geoPin); geoPin = null; } $('#adrFindX').style.display = 'none'; };
   $('#adrFindX').onclick = clearPin;
