@@ -697,7 +697,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.8</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.9</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1831,6 +1831,11 @@ function labelPoint(g){
   return [bx, c[1]];
 }
 /* 브이월드 2D 데이터 API: 범위 안 자료를 쪽(page)마다 받아 onFeature로 넘김 */
+/* 같은 속성을 가진 여러 조각(예: 국립공원의 육지·해상 구역)이 하나로 합쳐져 사라지지 않도록, 속성 + 도형 모양으로 구분 */
+function featKey(f){
+  const p = JSON.stringify((f && f.properties) || {}), g = f && f.geometry ? JSON.stringify(f.geometry) : '';
+  return p + '|' + g.length + '|' + g.slice(30, 90) + g.slice(-50);
+}
 async function vwData(code, b, onFeature, maxPage = 5, attr = ''){
   const box = b ? [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => v.toFixed(5)).join(',') : '';
   let page = 1, total = 1;
@@ -2206,11 +2211,11 @@ async function updateThemes(){
       const b = map.getBounds().pad(0.1);
       o._fetched = o._fetched || [];
       if (o._fetched.some(fb => fb.contains(b))) continue;
-      o._keys = o._keys || new Set(o.gj.features.map(f => JSON.stringify(f.properties)));
+      o._keys = o._keys || new Set(o.gj.features.map(featKey));
       let added = 0;
       try {
         await vwData(o.src.code, b, f => {
-          const k = JSON.stringify(f.properties || {}) + (f.properties && Object.keys(f.properties).length ? '' : JSON.stringify(f.geometry).slice(0, 80));
+          const k = featKey(f);
           if (o._keys.has(k)) return;
           o._keys.add(k); o.gj.features.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {} }); added++;
        }, o.src.code === 'LT_L_MOCTLINK' ? 12 : 5);
@@ -4645,7 +4650,7 @@ function identify(e, withPoint){
           map.closePopup(); showToast(`'${name}'을(를) 브이월드에서 찾는 중…`);
           const got = [], seen = new Set();
           try {
-            await vwData(h.o.src.code, null, f => { const k = JSON.stringify(f.properties || {}); if (seen.has(k) || !f.geometry) return; seen.add(k); got.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {} }); }, 30, `${fk}:like:${name}`);
+            await vwData(h.o.src.code, null, f => { const k = featKey(f); if (seen.has(k) || !f.geometry) return; seen.add(k); got.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {} }); }, 30, `${fk}:like:${name}`);
           } catch (er){ showToast(`받지 못했습니다: ${er.message || er}`); return; }
           const exact = got.filter(x => String((x.properties || {})[fk]).trim() === name);
           if (!exact.length){ showToast('같은 이름의 자료를 찾지 못했습니다.'); return; }
