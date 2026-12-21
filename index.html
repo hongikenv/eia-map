@@ -697,7 +697,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.9</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.46.10</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -868,35 +868,35 @@ input,select,textarea{accent-color:var(--g7)}
     </div>
     <div class="src" id="ecoBox">
       <div class="srch"><b>에코뱅크 (국립생태원)</b><span class="badge">실시간</span><div class="srcl">출처: 국립생태원 생태자연도 (공공데이터포털 WFS)</div></div>
-      <details class="thgrp" open><summary><input type="checkbox" id="eco_all" title="전체 켜기/끄기"> 생태자연도 <small class="hint" id="eco_cnt"></small></summary>
+      <details class="thgrp"><summary><input type="checkbox" id="eco_all" title="전체 켜기/끄기"> 생태자연도 <small class="hint" id="eco_cnt"></small></summary>
         <div id="ecoList"></div>
       </details>
       <p class="hint" id="eco_msg"></p>
     </div>
     <div class="src" id="egisBox">
       <div class="srch"><b>환경공간정보서비스 (기후에너지환경부)</b><span class="badge">실시간</span><span class="badge gray">중계</span><div class="srcl">출처: 기후에너지환경부 환경공간정보서비스 (GeoServer WFS)</div></div>
-      <details class="thgrp" open><summary><input type="checkbox" id="egis_all" title="전체 켜기/끄기"> 환경주제도 <small class="hint" id="egis_cnt"></small></summary>
+      <details class="thgrp"><summary><input type="checkbox" id="egis_all" title="전체 켜기/끄기"> 환경주제도 <small class="hint" id="egis_cnt"></small></summary>
         <div id="egisList"></div>
       </details>
       <p class="hint" id="egis_msg"></p>
     </div>
     <div class="src" id="rivBox">
       <div class="srch"><b>하천 (국가 · 지방 · 소하천)</b><span class="badge">실시간</span><span class="badge gray">중계</span><div class="srcl">출처: 하천정보관리시스템(RIMGIS) · 환경공간정보서비스(소하천)</div></div>
-      <details class="thgrp" open><summary><input type="checkbox" id="riv_all" title="전체 켜기/끄기"> 하천 <small class="hint" id="riv_cnt"></small></summary>
+      <details class="thgrp"><summary><input type="checkbox" id="riv_all" title="전체 켜기/끄기"> 하천 <small class="hint" id="riv_cnt"></small></summary>
         <div id="rivList"></div>
       </details>
       <p class="hint" id="riv_msg">국가하천은 처음 받을 때 하천 하나씩 통째로 받아 시간이 걸리고, 그 뒤로는 이 PC에 보관해 두어 빠릅니다.</p>
     </div>
     <div class="src" id="keiBox">
       <div class="srch"><b>KEI 지역환경정보시스템 · 산줄기</b><span class="badge">실시간</span><span class="badge gray">중계</span><div class="srcl">출처: 한국환경연구원 지역환경정보시스템 · 신산경표 산줄기(박성태, 2010)</div></div>
-      <details class="thgrp" open><summary><input type="checkbox" id="kei_all" title="전체 켜기/끄기"> 백두대간 및 산줄기 <small class="hint" id="kei_cnt"></small></summary>
+      <details class="thgrp"><summary><input type="checkbox" id="kei_all" title="전체 켜기/끄기"> 백두대간 및 산줄기 <small class="hint" id="kei_cnt"></small></summary>
         <div id="keiList"></div>
       </details>
       <p class="hint" id="kei_msg"></p>
     </div>
     <div class="src" id="lcBox">
       <div class="srch"><b>토지피복지도</b><span class="badge gray">환경공간정보서비스</span><div class="srcl">출처: 기후에너지환경부 환경공간정보서비스 토지피복지도</div><div class="hint hlp">환경부 환경공간정보서비스 지도 서비스를 그림으로 겹쳐 보여줍니다. 체크하면 레이어로 올라오고, 투명도는 레이어 패널에서 조절합니다. 세분류는 2024년 영상 기준으로 현행화한 자료라 현재와 일부 차이가 있을 수 있습니다.</div></div>
-      <details class="thgrp" open><summary>대분류 <small class="hint" id="lc1_cnt"></small></summary><div id="lcList1"></div></details>
+      <details class="thgrp"><summary>대분류 <small class="hint" id="lc1_cnt"></small></summary><div id="lcList1"></div></details>
       <details class="thgrp"><summary>중분류 <small class="hint" id="lc2_cnt"></small></summary><div id="lcList2"></div></details>
       <details class="thgrp"><summary>세분류 <small class="hint" id="lc3_cnt"></small></summary><div id="lcList3"></div></details>
       <p class="hint" id="lc_msg"></p>
@@ -926,7 +926,7 @@ input,select,textarea{accent-color:var(--g7)}
     </div>
     <div class="src" id="fileBox">
       <div class="srch"><b>사이트에 올려 둔 자료 (data 폴더)</b><span class="badge gray">파일</span><div class="srcl">출처: 국립생물자원관·물환경정보시스템 등에서 받은 지도파일</div></div>
-      <details class="thgrp" open><summary>조사지역 · 유역 <small class="hint" id="fl_cnt"></small></summary>
+      <details class="thgrp"><summary>조사지역 · 유역 <small class="hint" id="fl_cnt"></small></summary>
         <div id="fileList"></div>
       </details>
       <p class="hint" id="fl_msg"></p>
@@ -1648,8 +1648,8 @@ function defaultBaseState(){
   return BASES.map(([id]) => ({ id, on: key ? id === 'vBase' : id === 'osm', op: id === 'vSat' || id === 'esriSat' || id === 'vHyb' || id === 'vBase' ? 100 : 70, gray: 0 }));
 }
 let baseState;
-try { baseState = JSON.parse(store.get('baseState', 'null')); } catch(e){ baseState = null; }
-if (!Array.isArray(baseState)) baseState = defaultBaseState();
+/* 열 때마다 기본 배경지도(브이월드 일반지도 100%·세밀)로 시작 — 예전에 바꿔 둔 값은 불러오지 않음 */
+baseState = defaultBaseState();
 BASES.forEach(([id]) => { if (!baseState.some(b => b.id === id)) baseState.push({ id, on: false, op: 70 }); });
 baseState = baseState.filter(b => BASES.some(x => x[0] === b.id));
 if (!baseState.some(b => b.on)) (baseState.find(b => b.id === (vwKey ? 'vBase' : 'osm')) || {}).on = true;
@@ -1715,7 +1715,7 @@ function setBase(){
   store.set('baseState', JSON.stringify(baseState));
 }
 let baseOpen = null, baseBuilding = false;
-try { baseOpen = JSON.parse(store.get('baseOpen', 'null')); } catch(e){}
+
 const BASE_GRP = [['브이월드', ['vBase', 'vWhite', 'vSat', 'vHyb']], ['영상·오픈스트리트맵 등', null]];
 function buildBaseList(){
   const box = $('#baseList'), key = getKey(); box.innerHTML = '';
@@ -1845,7 +1845,7 @@ async function vwData(code, b, onFeature, maxPage = 5, attr = ''){
       + `&data=${code}&key=${encodeURIComponent(getKey())}&domain=${encodeURIComponent(location.origin)}`;
     const d = await jsonp(url), r = d && d.response;
     if (!r) throw new Error('응답 없음');
-    if (r.status === 'NOT_FOUND') return;
+    if (r.status === 'NOT_FOUND') return 'empty';
     if (r.status !== 'OK'){
       const err = new Error((r.error && (r.error.text || r.error.code)) || r.status);
       err.code = (r.error && r.error.code) || ''; throw err;
@@ -2150,7 +2150,7 @@ function themeStyle(type, color, code){
   if (type === 'line') return { symbols: [S('stroke', { color, w: 2, dash: 'solid' })], label: labelDefaults() };
   return { symbols: [S('fill', { color, op: 40 }), S('stroke', { color, w: 1.2, dash: 'solid' })], label: labelDefaults() };
 }
-const thOpen = new Set(JSON.parse(store.get('thOpen', '[]')));
+const thOpen = new Set();   // 열 때마다 모두 접힌 상태로 시작
 function buildThemeList(){
   const box = $('#themeList'); box.innerHTML = '';
   const groups = THEMES.map(([grp, list]) => [grp, list.filter(t => !themeUnavail.has(t[0]))]);
@@ -2165,7 +2165,7 @@ function buildThemeList(){
     gcb.checked = onCnt === list.length; gcb.indeterminate = onCnt > 0 && onCnt < list.length;
     gcb.onclick = e => e.stopPropagation();
     gcb.onchange = () => { list.forEach(([code, name, type, color]) => toggleTheme(code, name, type, color, gcb.checked, true)); afterThemeToggle(gcb.checked); };
-    det.addEventListener('toggle', () => { det.open ? thOpen.add(grp) : thOpen.delete(grp); store.set('thOpen', JSON.stringify([...thOpen])); });
+    det.addEventListener('toggle', () => { det.open ? thOpen.add(grp) : thOpen.delete(grp);  });
     list.forEach(([code, name, type, color]) => {
       const o = themeLayer(code), d = document.createElement('div');
       const col = color || (o && ((o.style.symbols.find(x => x.color) || {}).color)) || '#888888';
@@ -2211,15 +2211,17 @@ async function updateThemes(){
       const b = map.getBounds().pad(0.1);
       o._fetched = o._fetched || [];
       if (o._fetched.some(fb => fb.contains(b))) continue;
+      if (o._retryAt && o._retryAt > Date.now()) continue;
       o._keys = o._keys || new Set(o.gj.features.map(featKey));
       let added = 0;
       try {
-        await vwData(o.src.code, b, f => {
+        const res = await vwData(o.src.code, b, f => {
           const k = featKey(f);
           if (o._keys.has(k)) return;
           o._keys.add(k); o.gj.features.push({ type: 'Feature', geometry: f.geometry, properties: f.properties || {} }); added++;
        }, o.src.code === 'LT_L_MOCTLINK' ? 12 : 5);
-        o._fetched.push(b); o.src.err = '';
+        /* 서버가 '없음'이라고 답했는데 받은 게 없으면 일시적 오류일 수 있어 '받아둔 범위'로 기록하지 않고 20초 뒤 다시 시도 */
+        if (res === 'empty' && !added){ o._retryAt = Date.now() + 20000; o.src.err = ''; } else { o._fetched.push(b); o.src.err = ''; }
       } catch(e){
         const msg = e.message || '';
         if (/key|domain|인증|도메인/i.test(msg + e.code)){
@@ -6050,7 +6052,7 @@ buildCenList();
 /* 물환경정보시스템(mulmoa) GeoServer: wqp 작업공간 — 도형(WFS) 우선, 막히면 그림(WMS) */
 var GSV = 'https://www.mulmoa.go.kr/geoserver/wqp/';
 var GSV_GROUPS = [
-  ['수계', true, [['han_step2_specialbasin', '한강 특대유역', '#2e9d3a'], ['geum_step4_specialbasin', '금강 특대유역', '#2e9d3a'], ['han_step2_basin', '한강 단위유역', '#e60012'], ['nd_step4_basin', '낙동강 단위유역', '#e60012'],
+  ['수계', false, [['han_step2_specialbasin', '한강 특대유역', '#2e9d3a'], ['geum_step4_specialbasin', '금강 특대유역', '#2e9d3a'], ['han_step2_basin', '한강 단위유역', '#e60012'], ['nd_step4_basin', '낙동강 단위유역', '#e60012'],
     ['geum_step4_basin', '금강 단위유역', '#e60012'], ['ys_step4_basin', '영산강·섬진강 단위유역', '#e60012'], ['jw_step2_basin', '진위천 단위유역', '#e60012'], ['sg_step1_basin', '삽교호 단위유역', '#e60012']]],
   ['수질측정지점', false, [['4suji_ha', '하천'], ['4suji_ho', '호소'], ['4suji_do', '도 측정망'], ['4suji_gong', '공단'], ['4suji_nong', '농업'], ['14bo', '보']]],
   ['수질자동측정지점', false, [['5suzi_ja', '자동측정망'], ['5suzi_tms', 'TMS']]],
@@ -6787,18 +6789,18 @@ $('#xgSave').onclick = () => {
 var GIMS_WFS = 'https://new.gims.go.kr/igis/gis-server/wfs';
 var GIMS_MON_TNS = ['igis_WFS:WT_DREAM_NATIONAL','igis_WFS:WT_DREAM_SEC','igis_WFS:WT_GENERAL_WGS','igis_WFS:WT_WRCCT_WGS'];
 var GIMS_GROUPS = [
-  ['개발이용관정', true, [
+  ['개발이용관정', false, [
     ['igis_WFS:WT_PERMWELL_WGS_20260630#허가', '허가공', '#e8590c', 'pt', 11, '허가', 'perm'],
     ['igis_WFS:WT_PERMWELL_WGS_20260630#신고', '신고공', '#1c7ed6', 'pt', 11, '신고', 'perm'],
     ['igis_WFS:WT_PERMWELL_WGS_20260630#기타', '기타공', '#9c36b5', 'pt', 11, '기타', 'perm']]],
-  ['공공관정', true, [
+  ['공공관정', false, [
     ['igis_WFS:TWN_WTR_SPLY_WEB', '마을상수도', '#1c7ed6', 'pt', 10],
     ['igis_WFS:WT_PERMWELL_MIN', '민방위시설', '#2f9e44', 'pt', 10],
     ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC#허가', '기타공공관정(허가공)', '#1971c2', 'pt', 10, '허가', 'perm'],
     ['igis_WFS:WT_DREAM_PERMWELL_PUBLIC#신고', '기타공공관정(신고공)', '#d9480f', 'pt', 10, '신고', 'perm']]],
-  ['약수터', true, [
+  ['약수터', false, [
     ['igis_WFS:WT_WRCCT_WGS', '약수터', '#0ca678', 'pt', 10]]],
-  ['측정망', true, [
+  ['측정망', false, [
     ['igis_WFS:WT_DREAM_NATIONAL', '국가관리측정망', '#1e3a8a', 'pt', 8]]],
 ];
 
@@ -7244,7 +7246,8 @@ document.addEventListener('dblclick', e => {
     <span class="pvg" title="변형 기준점 (크기·회전의 중심). 도면 위 ⊕ 를 끌어도 됩니다">기준점<span id="grPvg">${[0, .5, 1].map(v => [0, .5, 1].map(u => `<i data-pv="${u},${v}"></i>`).join('')).join('')}</span></span>
     <button id="grEdit" class="on" title="켜면 도면을 끌어 옮기고, 모서리로 크기, 위 동그라미로 회전">↔ 옮기기·크기·회전</button>
     <button id="grTwo" title="도면의 기준점 2곳과 지도의 같은 위치 2곳을 눌러 자동으로 맞춤 (가장 정확)">🎯 두 점으로 맞추기</button>
-    <button id="grPoly" title="도면 위에서 사업지구를 따라 그릴 면 레이어를 새로 만듦">✏ 사업지구 따기</button>
+    <button id="grPoly" title="도면 위에서 사업지구를 따라 그릴 면 레이어를 새로 만듦">✏ 사업지구 따기 (면)</button>
+    <button id="grLine" title="도면 위에서 도로·철도 같은 선형 사업지구를 따라 그릴 선 레이어를 새로 만듦">〰 선형 따기 (선)</button>
     <button id="grVis" title="도면 보이기/숨기기">👁 보이기</button>
     <label title="켜면 출력(JPEG·PDF)에도 도면이 같이 찍힘"><input type="checkbox" id="grOut"> 출력에 포함</label>
     <button id="grDel" title="올린 도면 지우기">🗑 지우기</button>
@@ -7365,6 +7368,12 @@ document.addEventListener('dblclick', e => {
     let n = '사업지구', i = 1; while (layers.some(o => o.name === n)) n = '사업지구 ' + (++i);
     const o = addLayer(n, { type: 'FeatureCollection', features: [] }, { type: 'polygon' }); startSketch(o);
     hint('도면 경계를 따라 점을 찍으세요. 더블클릭 또는 Enter로 끝냅니다. 도면이 안 보이면 투명도를 올리세요.');
+  };
+  $('#grLine').onclick = () => {
+    if (!gr) return; stopTwo(); gr.edit = false; syncBar(); upd();
+    let n = '선형 사업지구', i = 1; while (layers.some(o => o.name === n)) n = '선형 사업지구 ' + (++i);
+    const o = addLayer(n, { type: 'FeatureCollection', features: [] }, { type: 'line', style: { symbols: [S('stroke', { color: '#ffffff', w: 5, dash: 'solid' }), S('stroke', { color: '#e60012', w: 3, dash: 'solid' })], label: labelDefaults() } }); startSketch(o);
+    hint('도면의 선(도로·철도 등)을 따라 점을 찍으세요. 더블클릭 또는 Enter로 선 하나가 끝납니다. 도면이 안 보이면 투명도를 올리세요.');
   };
   /* 올리기 버튼 (대지 버튼 옆) + 파일 선택 */
   const fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/*'; fin.hidden = true; document.body.appendChild(fin);
