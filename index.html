@@ -327,6 +327,7 @@ body.lyr-dragging,body.lyr-dragging *{cursor:grabbing!important;user-select:none
 .switch input:checked+i{background:#1d6b3a}
 .switch input:checked+i:after{left:18px}
 #openSettings{margin-left:0!important}
+body:not(.admMode) #openSettings{display:none!important}
 .hbtn{margin-left:auto;background:transparent;color:#fff;border-color:rgba(255,255,255,.6);font-size:12px}
 .hbtn:hover{background:rgba(255,255,255,.15)}
 .thg{font-weight:600;color:#345;margin:8px 0 3px}
@@ -697,7 +698,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small style="font-weight:400;opacity:.7;font-size:10px">v3.47.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small id="verTag" style="font-weight:400;opacity:.7;font-size:10px">v3.48.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1097,7 +1098,9 @@ input,select,textarea{accent-color:var(--g7)}
   <p class="hint">지질도(한국지질자원연구원 지오빅데이터)에 씁니다. 이 PC의 브라우저에만 저장되고, 저장소나 도면 파일에는 들어가지 않습니다.</p>
   <div class="grid"><label>중계 서버 주소</label><span><input type="text" id="relayIn" style="flex:1;min-width:230px" placeholder="예: https://eia-relay.아이디.workers.dev"><button id="relayTest">확인</button></span></div>
   <p class="hint" id="relayHint">환경공간정보서비스처럼 브라우저에서 바로 받을 수 없는 자료를 받아올 때 씁니다. 팀원 모두 같은 주소를 넣으면 됩니다.</p>
-  <div class="mbtn"><button id="vkeyDel">개인 키 지우기</button> <button id="vkeySave" class="pri">저장</button> <button id="settingsClose">닫기</button></div>
+  <div class="grid"><label>관리자 암호</label><span><button id="adminPw">암호 정하기·바꾸기</button></span></div>
+  <p class="hint" id="adminHint">인증키 [보기]는 관리자 암호를 입력해야 열립니다. 이 잠금은 화면에서 키를 가리는 용도입니다.</p>
+  <div class="mbtn"><button id="admOff">설정 버튼 숨기기</button> <button id="vkeyDel">개인 키 지우기</button> <button id="vkeySave" class="pri">저장</button> <button id="settingsClose">닫기</button></div>
 </div></div>
 <div id="busy" hidden>처리 중…</div>
 <div id="msg" hidden><span id="msgText"></span><button id="msgClose" title="닫기">확인 ✕</button></div>
@@ -1610,9 +1613,8 @@ let dataKey = pick('dataGoKey', 'dataGoKey');
 const getDataKey = () => dataKey;
 const getKigamKey = () => store.get('kigamKey', '') || '';
 $('#openSettings').onclick = () => {
-  $('#vkey').value = vwKey; $('#vkey').type = 'password'; $('#vkeyShow').textContent = '보기';
-  $('#dkey').value = dataKey; $('#dkey').type = 'password'; $('#dkeyShow').textContent = '보기';
-  $('#kkey').value = store.get('kigamKey', ''); $('#kkey').type = 'password'; $('#kkeyShow').textContent = '보기';
+  KEYF.forEach(([id, btn, cur]) => { const i = $(id); i.type = 'password'; $(btn).textContent = '보기'; i.value = adminOK ? cur() : ''; i.placeholder = (!adminOK && cur()) ? '●●●●●●●● 저장된 키 있음 (바꾸려면 새로 입력, 보려면 [보기])' : i.dataset.ph; });
+  $('#adminHint').textContent = '';
   $('#relayIn').value = relayUrl;
   const sh = [SHARED.vworldKey && '브이월드', SHARED.dataGoKey && '공공데이터포털', SHARED.relayUrl && '중계 서버'].filter(Boolean);
   $('#keyHint').innerHTML = (sh.length ? `<b>팀 공용 설정 사용 중:</b> ${sh.join(' · ')} (config.js). 칸을 비워 두면 공용 키를 씁니다. 개인 키를 넣으면 이 PC에서만 그 키가 우선합니다.<br>` : '')
@@ -1620,14 +1622,49 @@ $('#openSettings').onclick = () => {
   $('#settings').hidden = false;
 };
 $('#settingsClose').onclick = () => { $('#settings').hidden = true; };
-$('#vkeyShow').onclick = () => { const i = $('#vkey'); i.type = i.type === 'password' ? 'text' : 'password'; $('#vkeyShow').textContent = i.type === 'password' ? '보기' : '숨기기'; };
+
 function applyKeyChange(){ keepOwn('vworldKey', vwKey, 'vworldKey'); updateKeyState(); setBase(); buildBaseList(); updateAdmin(); updateThemes(); updateInset(true); }
-$('#kkeyShow').onclick = () => { const i = $('#kkey'); i.type = i.type === 'password' ? 'text' : 'password'; $('#kkeyShow').textContent = i.type === 'password' ? '보기' : '숨기기'; };
-$('#dkeyShow').onclick = () => { const i = $('#dkey'); i.type = i.type === 'password' ? 'text' : 'password'; $('#dkeyShow').textContent = i.type === 'password' ? '보기' : '숨기기'; };
+/* ---- 관리자 암호: 인증키 보기·바꾸기 잠금 (암호 해시는 config.js 의 adminHash 또는 이 PC에 저장) ---- */
+async function sha256(t){ try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('eia:' + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (e){ let h = 5381; for (const c of 'eia:' + t) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'x' + h.toString(16); } }
+function adminAsk(msg){ return new Promise(res => {
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100000;display:flex;align-items:center;justify-content:center';
+  d.innerHTML = `<div style="background:#fff;border-radius:10px;padding:16px 18px;min-width:290px;box-shadow:0 8px 30px rgba(0,0,0,.3)"><div style="font-weight:700;margin-bottom:8px">${msg}</div><input type="password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:6px"><div style="margin-top:10px;text-align:right"><button data-c>취소</button> <button class="pri" data-o>확인</button></div></div>`;
+  document.body.appendChild(d); const i = d.querySelector('input'); i.focus(); const done = v => { d.remove(); res(v); };
+  d.querySelector('[data-c]').onclick = () => done(null); d.querySelector('[data-o]').onclick = () => done(i.value);
+  i.onkeydown = e => { if (e.key === 'Enter') done(i.value); else if (e.key === 'Escape') done(null); }; }); }
+let adminOK = false;
+const adminHashNow = () => (SHARED.adminHash || '') || store.get('adminHash', '');
+async function adminSetNew(){
+  const a = await adminAsk('새 관리자 암호'); if (!a) return false;
+  const b = await adminAsk('한 번 더 입력'); if (a !== b){ showToast('두 번 입력한 암호가 다릅니다.'); return false; }
+  const h = await sha256(a); store.set('adminHash', h);
+  $('#adminHint').innerHTML = `이 PC에 저장했습니다. 팀 전체에 적용하려면 config.js에 <code>adminHash: '${h}'</code> 한 줄을 넣어 올리세요. (config.js 값이 있으면 그 암호가 우선합니다.)`;
+  return true; }
+async function adminUnlock(){
+  if (adminOK) return true;
+  if (!adminHashNow()){ if (!(await adminSetNew())) return false; adminOK = true; showToast('관리자 암호를 정했습니다.'); return true; }
+  const a = await adminAsk('관리자 암호'); if (a == null) return false;
+  if ((await sha256(a)) === adminHashNow()){ adminOK = true; return true; }
+  showToast('암호가 맞지 않습니다.'); return false; }
+const KEYF = [['#vkey', '#vkeyShow', () => vwKey], ['#dkey', '#dkeyShow', () => dataKey], ['#kkey', '#kkeyShow', () => getKigamKey()]];
+KEYF.forEach(([id, btn, cur]) => { $(id).dataset.ph = $(id).placeholder;
+  $(btn).onclick = async () => { const i = $(id);
+    if (i.type === 'password'){ if (!(await adminUnlock())) return; if (!i.value) i.value = cur() || ''; i.type = 'text'; $(btn).textContent = '숨기기'; }
+    else { i.type = 'password'; $(btn).textContent = '보기'; } }; });
+/* 설정(⚙) 버튼은 평소 숨김: 버전 글자를 4초 안에 5번 누르고 관리자 암호를 맞추면 이 PC에서만 나타남 */
+const admView = on => { document.body.classList.toggle('admMode', !!on); store.set('adminMode', on ? '1' : ''); };
+admView(store.get('adminMode', '') === '1');
+{ let n = 0, t0 = 0; document.addEventListener('click', async e => { if (!e.target.closest || !e.target.closest('#verTag')) return; const now = Date.now(); if (now - t0 > 4000) n = 0; t0 = now; if (++n < 5) return; n = 0;
+  if (document.body.classList.contains('admMode')) return showToast('이미 관리자 모드입니다.');
+  if (await adminUnlock()){ admView(true); showToast('이 PC에서 설정(⚙) 버튼이 나타납니다.'); } }); }
+$('#admOff').onclick = () => { admView(false); adminOK = false; $('#settings').hidden = true; showToast('설정(⚙) 버튼을 숨겼습니다.'); };
+$('#adminPw').onclick = async () => { if (adminHashNow() && !(await adminUnlock())) return; await adminSetNew(); };
 function applyDataKey(){ keepOwn('dataGoKey', dataKey, 'dataGoKey'); ecoFetched = []; updateEcoBox(); updateEco(); }
 $('#vkeySave').onclick = () => {
-  store.set('kigamKey', $('#kkey').value.trim());
-  vwKey = $('#vkey').value.trim() || SHARED.vworldKey; dataKey = $('#dkey').value.trim() || SHARED.dataGoKey;
+  const kvOr = (id, cur, sh) => { const v = $(id).value.trim(); return v || (adminOK ? sh : cur); };   /* 잠긴 상태에서 비워 두면 기존 키 유지 */
+  store.set('kigamKey', kvOr('#kkey', getKigamKey(), ''));
+  vwKey = kvOr('#vkey', vwKey, SHARED.vworldKey); dataKey = kvOr('#dkey', dataKey, SHARED.dataGoKey);
   const nr = $('#relayIn').value.trim() || SHARED.relayUrl; if (nr !== relayUrl){ relayUrl = nr; keepOwn('relayUrl', relayUrl, 'relayUrl'); layers.forEach(o => { if (o.src && /^(egis|kei|rim)$/.test(o.src.kind)){ o._fetched = []; o.src.err = ''; } }); }
   applyKeyChange(); applyDataKey(); updateEgis(); buildEgisList(); buildKeiList(); buildRiverList(); $('#settings').hidden = true;
 };
