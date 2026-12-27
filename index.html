@@ -698,7 +698,7 @@ input,select,textarea{accent-color:var(--g7)}
 </head>
 <body class="v3">
 <div id="side">
-  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small id="verTag" style="font-weight:400;opacity:.7;font-size:10px">v3.48.1</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
+  <h1><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span style="font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:.5px">홍익기술단</span><span style="white-space:nowrap">환경영향평가 도면작업시스템 <small id="verTag" style="font-weight:400;opacity:.7;font-size:10px">v3.48.2</small></span></div><button id="helpTgl" class="hbtn" title="출처·설명 글을 보이거나 숨깁니다">ⓘ 도움말</button><button id="openSettings" class="hbtn" title="인증키 등 설정">⚙ 설정</button></h1>
   <div id="tabs"><button class="tab on" data-sheet="1">① 작업</button><button class="tab" data-sheet="2">② 주제도</button><button class="tab" data-sheet="4">③ 출력</button></div>
   <div class="sheet" id="sheet1">
 
@@ -1098,7 +1098,7 @@ input,select,textarea{accent-color:var(--g7)}
   <p class="hint">지질도(한국지질자원연구원 지오빅데이터)에 씁니다. 이 PC의 브라우저에만 저장되고, 저장소나 도면 파일에는 들어가지 않습니다.</p>
   <div class="grid"><label>중계 서버 주소</label><span><input type="text" id="relayIn" style="flex:1;min-width:230px" placeholder="예: https://eia-relay.아이디.workers.dev"><button id="relayTest">확인</button></span></div>
   <p class="hint" id="relayHint">환경공간정보서비스처럼 브라우저에서 바로 받을 수 없는 자료를 받아올 때 씁니다. 팀원 모두 같은 주소를 넣으면 됩니다.</p>
-  <div class="grid"><label>관리자 암호</label><span><button id="adminPw">암호 정하기·바꾸기</button></span></div>
+  <div class="grid"><label>관리자 암호</label><span><button id="adminPw">암호 정하기·바꾸기</button> <button id="adminShowHash">config.js용 한 줄 보기</button></span></div>
   <p class="hint" id="adminHint">인증키 [보기]는 관리자 암호를 입력해야 열립니다. 이 잠금은 화면에서 키를 가리는 용도입니다.</p>
   <div class="mbtn"><button id="admOff">설정 버튼 숨기기</button> <button id="vkeyDel">개인 키 지우기</button> <button id="vkeySave" class="pri">저장</button> <button id="settingsClose">닫기</button></div>
 </div></div>
@@ -1659,6 +1659,11 @@ admView(store.get('adminMode', '') === '1');
   if (document.body.classList.contains('admMode')) return showToast('이미 관리자 모드입니다.');
   if (await adminUnlock()){ admView(true); showToast('이 PC에서 설정(⚙) 버튼이 나타납니다.'); } }); }
 $('#admOff').onclick = () => { admView(false); adminOK = false; $('#settings').hidden = true; showToast('설정(⚙) 버튼을 숨겼습니다.'); };
+$('#adminShowHash').onclick = async () => { const h = store.get('adminHash', '');
+  if (!h) return showToast(SHARED.adminHash ? '이미 config.js의 adminHash를 쓰고 있습니다.' : '먼저 [암호 정하기·바꾸기]로 암호를 정하세요.');
+  if (!(await adminUnlock())) return;
+  const line = `adminHash: '${h}',`; $('#adminHint').innerHTML = `config.js에 아래 한 줄을 넣으세요:<br><code style="word-break:break-all;user-select:all">${line}</code>`;
+  try { await navigator.clipboard.writeText(line); showToast('한 줄을 복사했습니다. config.js에 붙여 넣으세요.'); } catch (e) {} };
 $('#adminPw').onclick = async () => { if (adminHashNow() && !(await adminUnlock())) return; await adminSetNew(); };
 function applyDataKey(){ keepOwn('dataGoKey', dataKey, 'dataGoKey'); ecoFetched = []; updateEcoBox(); updateEco(); }
 $('#vkeySave').onclick = () => {
